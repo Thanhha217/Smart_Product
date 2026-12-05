@@ -175,6 +175,7 @@ Mỗi trang bám theo một trang PDF; ô [PRICE]/[STORE]/[CO₂] trong bản v�
 - **p6 Find products `/search`**: không còn cột lọc bên trái; chip danh mục có số đếm + "More filters" (ngăn kéo `SearchFilters`),
   chú thích "About the photos". Không gõ chữ thì sắp xếp `complete` (db-search `SORTS["complete"]`: đủ giá + CO₂ + ảnh riêng trước,
   rồi lần lượt món CO₂ thấp nhất của từng loại — `row_number() OVER (PARTITION BY category)`; chỉ sắp xếp, không lọc).
+  Không còn ghim sản phẩm (đã bỏ `DEMO_PINNED_IDS`, 05/12/2026): `p.id` chỉ dùng để phá thế hòa cuối cùng (`tests/test_default_order.py`).
   Thẻ `common/ProductCard.jsx`: vùng ảnh xám, nhãn "Full info" (`hasFullInfo`: giá + CO₂ + ảnh riêng), nơi bán, viên CO₂ + nguồn ngắn,
   giá, nút so sánh/giỏ tròn. `ProductThumb tone="soft"`: ảnh thay thế ghi "Photo: <mẫu>" (cùng hãng, cùng loại, giá gần nhất).
 - **p7 Ask AI `/assistant`**: ô "Say it in your own words" + Speak, lưới thiết bị, chip What for / Budget / What matters most,
@@ -264,7 +265,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `ranking_system`: `pytest test_rrf.py` | 6 |
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 57 |
 | `gateway`: `pytest tests` | 3 |
-| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py` | 14 |
+| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py` | 18 |
 | `mcp-server`: `pytest` | 17 |
 | `frontend`: `npm run test` (vitest: dữ liệu thiếu, giỏ, so sánh, URL tìm kiếm, công thức CO₂, chọn nhanh) + `npm run build` | 44 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
