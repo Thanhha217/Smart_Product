@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\caption{Ranking quality (LLM-judged, 95\% CI)}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+\textbf{System} & \textbf{NDCG@5} & \textbf{NDCG@10} & \textbf{MAP} & \textbf{MRR} & \textbf{P@10} \\
+\midrule
+FAISS (cosine) & 0.480 & 0.475 & 0.478 & 0.483 & 0.445 \\
+CatBoost & 0.447 & 0.457 & 0.460 & 0.489 & 0.450 \\
+CatBoost + CO$_2$ RRF & 0.461 & 0.469 & 0.454 & 0.469 & 0.445 \\
+\bottomrule
+\end{tabular}
+\end{table}

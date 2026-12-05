@@ -21,11 +21,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from evaluation.llm_judge import LLMJudge
+from evaluation.llm_judge import JUDGE_MODEL, JUDGE_PROVIDER, LLMJudge
 from evaluation.metrics import (
     accuracy, average_precision, bootstrap_ci, ndcg_at_k, paired_randomization_test,
     precision_at_k, quadratic_weighted_kappa, reciprocal_rank,
@@ -64,15 +64,23 @@ def api_usage(judge: LLMJudge) -> dict:
     return total
 
 
-def judge_all(by_query: dict[int, list[dict]], judge: LLMJudge) -> None:
-    total = sum(len(v) for v in by_query.values())
-    done = 0
+def judge_all(by_query: dict[int, list[dict]], judge: LLMJudge, workers: int = 1) -> None:
+    """Judge each distinct (query, name, price) once, in parallel, then copy the label to duplicates."""
+    unique: dict[str, dict] = {}
+    for rows in by_query.values():
+        for row in rows:
+            unique.setdefault(judge.key(row["query"], row), row)
+    todo = [r for k, r in unique.items() if k not in judge.cache]
+    print(f"{len(unique)} distinct pairs, {len(todo)} to judge", flush=True)
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = [pool.submit(judge.judge, r["query"], r) for r in todo]
+        for done, future in enumerate(as_completed(futures), 1):
+            future.result()
+            if done % 25 == 0 or done == len(todo):
+                print(f"judged {done}/{len(todo)}", flush=True)
     for rows in by_query.values():
         for row in rows:
             row["label"] = judge.judge(row["query"], row).label
-            done += 1
-            if done % 50 == 0:
-                print(f"judged {done}/{total}", flush=True)
 
 
 def per_query_scores(by_query: dict[int, list[dict]]) -> dict[str, dict[str, list[float]]]:
@@ -182,6 +190,8 @@ def main() -> None:
     parser.add_argument("--human", type=Path)
     parser.add_argument("--out", type=Path, default=Path("evaluation/out"))
     parser.add_argument("--paid", action="store_true", help="allow paid judge calls for pairs not in the cache")
+    parser.add_argument("--workers", type=int, default=8, help="parallel judge calls")
+    parser.add_argument("--judge-only", action="store_true", help="label the pairs, skip metrics and figures")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -190,9 +200,11 @@ def main() -> None:
     missing = uncached_pairs(by_query, judge)
     if missing and not args.paid:
         raise SystemExit(f"{missing} of {sum(len(v) for v in by_query.values())} pairs have no cached judgement. "
-                         "Re-run with --paid to call the paid judge (model: "
-                         f"{os.environ.get('JUDGE_MODEL', 'claude-opus-5-5')}).")
-    judge_all(by_query, judge)
+                         f"Re-run with --paid to call the paid judge ({JUDGE_PROVIDER}: {JUDGE_MODEL}).")
+    judge_all(by_query, judge, args.workers)
+    if args.judge_only:
+        print(json.dumps(api_usage(judge), indent=2))
+        return
 
     summary = summarise(per_query_scores(by_query))
     summary["n_queries"] = len(by_query)

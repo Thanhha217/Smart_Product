@@ -29,21 +29,26 @@ import numpy as np
 from sklearn.model_selection import GroupKFold
 
 from evaluation.gate import human_label_status, replacement_decision
+from evaluation.llm_judge import _cache_key
 from evaluation.metrics import ndcg_at_k
 from evaluation.run_eval import load_candidates
 
 
 def build_matrix(candidates: Path, labels: Path):
+    """One row per judged (query, product name, price): duplicate listings of the same product are a
+    data defect (T4) and would weight that product several times, so only the first is kept."""
     judged = {}
     for line in labels.read_text(encoding="utf-8").splitlines():
         if line.strip():
             row = json.loads(line)
-            judged[(row["query"], row["product_id"])] = row["label"]
+            judged[row["key"]] = row["label"]
     X, y, groups = [], [], []
     for qid, rows in sorted(load_candidates(candidates).items()):
-        for r in rows:
-            key = (r["query"], r["product_id"])
-            if key in judged:
+        seen = set()
+        for r in sorted(rows, key=lambda r: r["ranks"]["faiss"]):
+            key = _cache_key(r["query"], r)
+            if key in judged and key not in seen:
+                seen.add(key)
                 X.append(r["features"])
                 y.append(judged[key])
                 groups.append(qid)

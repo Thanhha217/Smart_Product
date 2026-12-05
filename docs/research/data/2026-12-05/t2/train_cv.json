@@ -1,0 +1,42 @@
+{
+  "ndcg@10_mean": 0.5105960478487425,
+  "ndcg@10_std": 0.1378820491911386,
+  "folds": [
+    0.4972464569221272,
+    0.7217700453617945,
+    0.466156436069806,
+    0.2987254312156074,
+    0.5690818696743771
+  ],
+  "old_model": {
+    "path": "models/catboost_ranker_model.txt",
+    "ndcg@10_mean": 0.4488528962769188,
+    "ndcg@10_std": 0.140010610945193,
+    "folds": [
+      0.48845824509817837,
+      0.6661955766460004,
+      0.46637806737489,
+      0.23667121270264888,
+      0.3865613795628768
+    ]
+  },
+  "n_rows": 599,
+  "n_queries": 40,
+  "params": {
+    "iterations": 500,
+    "learning_rate": 0.05,
+    "depth": 6,
+    "loss_function": "YetiRank",
+    "eval_metric": "NDCG:top=10",
+    "random_seed": 42,
+    "verbose": false
+  },
+  "human_labels": {
+    "file": "evaluation/human_labels.csv",
+    "rows": 0,
+    "labelled": 0,
+    "complete": false
+  },
+  "replace_running_model": false,
+  "decision": "human labels incomplete (0/0): the LLM judge is not validated yet"
+}
