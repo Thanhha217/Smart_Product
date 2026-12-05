@@ -128,14 +128,46 @@ def test_pool_stats_counts_duplicates_and_top1():
     assert {"name": "watch kr 3", "queries": 1} in stats["most_common_top1"]
 
 
+class _CountingJudge(LLMJudge):
+    def __init__(self, path):
+        super().__init__(path, client=_ExplodingClient(), paid=True)
+        self.calls = 0
+
+    def judge(self, query, product):
+        key = self.key(query, product)
+        if key not in self.cache:
+            self.calls += 1
+            self.cache[key] = {"key": key, "label": 2, "rationale": "fake"}
+        return super().judge(query, product)
+
+
+def test_duplicate_listings_are_judged_once(tmp_path):
+    from evaluation.run_eval import judge_all
+    rows = [_row(1, "laptop", i, i, name="Laptop Dell 15") for i in range(1, 6)] + [_row(1, "laptop", 9, 9)]
+    for r in rows:
+        r["final_price"] = 1000.0
+    judge = _CountingJudge(tmp_path / "labels.jsonl")
+    judge_all({1: rows}, judge, workers=4)
+    assert judge.calls == 2                                   # 5 duplicate listings + 1 other product
+    assert all(r["label"] == 2 for r in rows)
+
+
+def test_cache_key_ignores_product_id_but_not_price():
+    a = _row(1, "laptop", 1, 1, name="Laptop  Dell 15")
+    b = dict(_row(1, "laptop", 2, 2, name="laptop dell 15"), final_price=a["final_price"])
+    assert _cache_key("laptop", a) == _cache_key("laptop", b)
+    assert _cache_key("laptop", a) != _cache_key("laptop", dict(a, final_price=1.0))
+
+
 # ---- training matrix -----------------------------------------------------------------------------
 
 def test_training_matrix_holds_only_judged_real_candidates(tmp_path):
     rows = _pool(1, "laptop gaming", 5) + _pool(2, "iphone 16", 5)
-    _write_jsonl(tmp_path / "candidates.jsonl", rows)
-    judged = [{"query": r["query"], "product_id": r["product_id"], "label": 2} for r in rows[:7]]
+    dup = dict(rows[0], product_id=999, ranks={"faiss": 6, "catboost": 6, "catboost_rrf": 6})
+    _write_jsonl(tmp_path / "candidates.jsonl", rows + [dup])
+    judged = [{"key": _cache_key(r["query"], r), "label": 2} for r in rows[:7]]
     _write_jsonl(tmp_path / "labels.jsonl", judged)
     X, y, groups = build_matrix(tmp_path / "candidates.jsonl", tmp_path / "labels.jsonl")
-    assert X.shape == (7, 7) and list(y) == [2.0] * 7
+    assert X.shape == (7, 7) and list(y) == [2.0] * 7       # duplicate listing (id 999) counted once
     assert sorted(set(groups)) == [1, 2]
     assert len(load_candidates(tmp_path / "candidates.jsonl")) == 2

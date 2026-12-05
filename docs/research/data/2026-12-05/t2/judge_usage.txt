@@ -1,0 +1,9 @@
+judged 581/581
+  "calls": 599,
+  "calls_without_usage": 0,
+  "input_tokens": 250549,
+  "cached_input_tokens": 0,
+  "output_tokens": 180366,
+  "reasoning_tokens": 135296,
+  "models": [
+exit=0 elapsed=331s
