@@ -18,7 +18,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 
 ## GIAI ĐOẠN 1 — Gỡ những gì làm sai kết quả
 
-- [ ] **T1. Bỏ ghim sản phẩm demo**
+- [x] **T1. Bỏ ghim sản phẩm demo** (05/12/2026, nhánh `fix/remove-demo-pin`; bộ lọc `has_specs` để sau T7 vì chưa có bảng `product_spec`)
   - Xóa `DEMO_PINNED_IDS` khỏi `backend/.env.dev`; xóa code ghim trong `backend/services/db-search/search_api.py` (dòng 36–41).
   - Nếu cần lọc máy có thông số: thêm bộ lọc `has_specs=true` do người dùng tự bật.
   - Nghiệm thu: test chứng minh thứ tự mặc định không phụ thuộc id; smoke_e2e vẫn qua.
