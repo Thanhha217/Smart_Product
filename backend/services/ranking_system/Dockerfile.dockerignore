@@ -1,0 +1,4 @@
+**/__pycache__
+**/.pytest_cache
+ranking_system/evaluation/out*
+ranking_system/catboost_info
