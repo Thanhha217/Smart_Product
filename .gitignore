@@ -6,3 +6,7 @@ datasets/
 
 # Local type-checker config: pins an OS-specific interpreter path
 pyrefly.toml
+credentials.json
+
+# Demo scripts, local only
+docs/demo/
