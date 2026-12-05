@@ -16,6 +16,11 @@ could land in both train and test, and (2) 1/3 of the rows were synthetic
 
     python -m evaluation.train_ranker --out evaluation/out --human evaluation/human_labels.csv \
         --save models/catboost_ranker_model.txt
+
+Hybrid ranker (RANKER_MODE=hybrid, 11 features, GPT-5 labels only by project decision):
+
+    python -m evaluation.train_ranker --out evaluation/outh --features base7+query --rank-key hybrid \
+        --skip-human-check --save models/catboost_ranker_hybrid.txt
 """
 
 from __future__ import annotations
@@ -31,12 +36,21 @@ from sklearn.model_selection import GroupKFold
 from evaluation.gate import human_label_status, replacement_decision
 from evaluation.llm_judge import _cache_key
 from evaluation.metrics import ndcg_at_k
+from evaluation.query_features import query_features
 from evaluation.run_eval import load_candidates
 
 
-def build_matrix(candidates: Path, labels: Path):
+FEATURE_SETS = ("base7", "base7+query")
+BASE_FEATURES = 7
+
+
+def build_matrix(candidates: Path, labels: Path, rank_key: str = "faiss", feature_set: str = "base7"):
     """One row per judged (query, product name, price): duplicate listings of the same product are a
-    data defect (T4) and would weight that product several times, so only the first is kept."""
+    data defect (T4) and would weight that product several times, so only the first (by `rank_key`)
+    is kept. feature_set "base7+query" appends the 4 query-match features (hybrid model, 11 columns);
+    a missing similarity (product without a vector) stays NaN, as in the live hybrid ranker."""
+    if feature_set not in FEATURE_SETS:
+        raise ValueError(f"feature_set must be one of {FEATURE_SETS}")
     judged = {}
     for line in labels.read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -45,11 +59,14 @@ def build_matrix(candidates: Path, labels: Path):
     X, y, groups = [], [], []
     for qid, rows in sorted(load_candidates(candidates).items()):
         seen = set()
-        for r in sorted(rows, key=lambda r: r["ranks"]["faiss"]):
+        for r in sorted(rows, key=lambda r: r["ranks"][rank_key]):
             key = _cache_key(r["query"], r)
             if key in judged and key not in seen:
                 seen.add(key)
-                X.append(r["features"])
+                features = [np.nan if v is None else v for v in r["features"]]
+                if feature_set == "base7+query":
+                    features += query_features(r["query"], r.get("name"), r.get("final_price"))
+                X.append(features)
                 y.append(judged[key])
                 groups.append(qid)
     return np.asarray(X, dtype=float), np.asarray(y, dtype=float), np.asarray(groups)
@@ -73,9 +90,17 @@ def main() -> None:
     parser.add_argument("--old", type=Path, default=Path("models/catboost_ranker_model.txt"),
                         help="the running model, scored on the same folds")
     parser.add_argument("--human", type=Path, help="person-graded check set (evaluation/human_labels.csv)")
+    parser.add_argument("--features", choices=FEATURE_SETS, default="base7",
+                        help="base7 = live FAISS ranker; base7+query = hybrid ranker (11 features)")
+    parser.add_argument("--rank-key", default="faiss",
+                        help="candidate order used to keep one row per duplicate (faiss, or hybrid for export_hybrid pools)")
+    parser.add_argument("--skip-human-check", action="store_true",
+                        help="project decision 05/12/2026: accept GPT-5 labels without the person-graded set "
+                             "(the waiver is written into train_cv.json)")
     args = parser.parse_args()
 
-    X, y, groups = build_matrix(args.out / "candidates.jsonl", args.out / "labels.jsonl")
+    X, y, groups = build_matrix(args.out / "candidates.jsonl", args.out / "labels.jsonl",
+                                rank_key=args.rank_key, feature_set=args.features)
     params = dict(iterations=500, learning_rate=0.05, depth=6, loss_function="YetiRank",
                   eval_metric="NDCG:top=10", random_seed=42, verbose=False)
     old_model = catboost.CatBoost()
@@ -89,14 +114,17 @@ def main() -> None:
         model.fit(catboost.Pool(X[tr], y[tr], group_id=groups[tr]))
         per_query = _ndcg_per_query(model, X[te], y[te], groups[te])
         fold_scores.append(float(np.mean(per_query)))
-        old_scores.append(float(np.mean(_ndcg_per_query(old_model, X[te], y[te], groups[te]))))
+        # the running model only knows the 7 production features
+        old_scores.append(float(np.mean(_ndcg_per_query(old_model, X[te][:, :BASE_FEATURES], y[te], groups[te]))))
         print(f"fold {fold}: NDCG@10 new = {fold_scores[-1]:.4f}, old = {old_scores[-1]:.4f} "
               f"({len(per_query)} test queries)")
 
     human = human_label_status(args.human)
-    replace, reason = replacement_decision(fold_scores, old_scores, human)
+    replace, reason = replacement_decision(fold_scores, old_scores, human,
+                                           require_human=not args.skip_human_check)
     report = {"ndcg@10_mean": float(np.mean(fold_scores)), "ndcg@10_std": float(np.std(fold_scores)),
-              "folds": fold_scores,
+              "folds": fold_scores, "features": args.features, "n_features": int(X.shape[1]),
+              "rank_key": args.rank_key, "human_check_required": not args.skip_human_check,
               "old_model": {"path": str(args.old), "ndcg@10_mean": float(np.mean(old_scores)),
                             "ndcg@10_std": float(np.std(old_scores)), "folds": old_scores},
               "n_rows": int(len(y)), "n_queries": int(len(np.unique(groups))),

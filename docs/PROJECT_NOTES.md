@@ -30,7 +30,7 @@ mcp-server:8100/mcp ──▶ gateway /api/* (+ /query)
 | gateway | `backend/services/gateway/main.py` | `/query`, `/product/{id}`, `/assistant` (cũ) + `/api/*` chuyển tiếp (giữ status + header `X-Confirm-Source`) |
 | etl-worker | `backend/services/etl-worker/` | Kafka consumer 5 shop; tính CO₂ lúc nhập; chứa package dùng chung **`green/`** |
 | db-search | `backend/services/db-search/` | `get_product_data_from_ids` (trả cả co2e_detail/breakdown/confidence); `co2_queries.py`: related, category stats (percentile_cont) |
-| ranking_system | `backend/services/ranking_system/` | `ranker.py`, `rrf.py` (k=60, w=0,2, thiếu CO₂ → hạng giữa), `evaluation/` (LLM judge, NDCG) |
+| ranking_system | `backend/services/ranking_system/` | `ranker.py`, `rrf.py` (k=60, w=0,2, thiếu CO₂ → hạng giữa), `hybrid_retrieval.py`, `evaluation/` (LLM judge, NDCG). `RANKER_MODE` trong `.env.dev`: `faiss` (mặc định, FAISS + CatBoost 7 đặc trưng) hoặc `hybrid` (FAISS + từ khóa db-search gộp RRF, CatBoost 11 đặc trưng `models/catboost_ranker_hybrid.txt`; db-search lỗi → chỉ FAISS). Build context `backend/services` để chép `db-search/search_query.py` |
 | clip-provider | `backend/services/clip-provider/` | OpenCLIP ViT-B-32 laion2b; `/encode-text`, `/encode-image-*` |
 | assistant | `backend/services/assistant/` | **Mới thêm vào compose.** Build context `backend/services` (copy `green`). Trang AI, CO₂ giải thích, compare, đơn thử |
 | mcp-server | `backend/services/mcp-server/` | **Mới.** SDK `mcp` 2.x (`MCPServer`), streamable HTTP stateless, widget ChatGPT |
@@ -262,7 +262,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 |---|---|
 | `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py` | 52 |
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
-| `ranking_system`: `pytest test_rrf.py test_evaluation.py` (đánh giá ngoại tuyến, không cần catboost/khóa API) | 19 |
+| `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py` (đánh giá ngoại tuyến + chế độ hybrid, không cần catboost/khóa API) | 34 |
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 57 |
 | `gateway`: `pytest tests` | 3 |
 | `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py` | 18 |

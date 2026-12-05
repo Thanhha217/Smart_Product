@@ -2,7 +2,33 @@
 
 **Trạng thái:** mô hình mới đã train và đo, **chưa thay mô hình đang chạy**. Thiếu bộ ~200 cặp do người gán để kiểm chứng nhãn GPT-5 (T2 bước 3). Mọi số dưới đây là **nhãn do GPT-5 gán, chưa có người kiểm chứng**.
 
-## Kết quả
+> **Cập nhật:** thí nghiệm lấy ứng viên hybrid (FAISS + từ khóa/danh mục) nâng NDCG@10 từ 0,539 (đang chạy) lên 0,772 — xem [hybrid-retrieval.md](hybrid-retrieval.md). Bộ câu chính giờ là 39 câu (bỏ thêm "phụ kiện điện thoại giá sỉ").
+
+## Bộ đánh giá chính: 40 câu trong phạm vi 6 danh mục (`evaluation/queries_6cat.txt`)
+
+Quy tắc (05/12/2026): câu đánh giá phải tìm một sản phẩm thuộc 6 danh mục đang bán. Từ `query_list.txt` bỏ 8 câu tìm hàng catalogue không có (anker power bank, mechanical gaming keyboard, portable ssd 1tb, tempered glass screen protector, gậy tripod chụp ảnh điện thoại, loa bluetooth bass mạnh, bao da ipad air, usb c hub for laptop) và thêm 8 câu mới, viết **trước khi** xem kết quả: màn hình 27 inch 2K cho đồ họa · màn hình gaming 144Hz giá rẻ · đồng hồ thông minh theo dõi giấc ngủ · apple watch series 10 · tai nghe chống ồn sony · tai nghe bluetooth nhét tai dưới 1 triệu · samsung galaxy tab s9 · điện thoại xiaomi dưới 5 triệu. Câu "phụ kiện điện thoại giá sỉ" (tìm phụ kiện) tạm giữ, chờ người dùng quyết định.
+
+Nhãn GPT-5 cho 8 câu mới: 130 lần gọi, 54.025 token vào / 54.220 token ra, **≈ $0,61**. 32 câu cũ dùng lại nhãn đã có (FAISS trả đúng ứng viên cũ). File: `data/2026-12-05/t2-6cat/`.
+
+| | NDCG@10 | Ghi chú |
+|---|---|---|
+| FAISS (cosine) | 0,577 (CI 0,454–0,702) | |
+| CatBoost cũ | 0,578 (CI 0,456–0,695) | không khác FAISS (p = 0,98) |
+| CatBoost cũ + CO₂ RRF (đang chạy) | 0,586 (CI 0,457–0,705) | |
+| Câu không có ứng viên liên quan | 10/40 | đúng 10 câu tiếng Việt FAISS lấy sai; cả 8 câu mới đều có ứng viên liên quan |
+
+GroupKFold 5 fold, 571 dòng (mỗi (câu, tên, giá) một dòng), cùng fold:
+
+| Mô hình | NDCG@10 | Câu có ứng viên liên quan | p so với "mới, 7 đặc trưng" |
+|---|---|---|---|
+| Cũ (đang chạy) | 0,573 ± 0,102 | | |
+| Mới, 7 đặc trưng | 0,631 ± 0,095 | 0,798 | — |
+| Mới, 7 + 4 khớp truy vấn | 0,664 ± 0,110 | 0,848 | 0,087 |
+| Mới, 3 còn dữ liệu + 4 khớp truy vấn | **0,677 ± 0,116** | **0,860** | **0,009** |
+
+Mới (7 đặc trưng) hơn cũ ở 3/5 fold, thua ở 2/5. Đặc trưng khớp truy vấn cải thiện ở cả hai bộ câu và cả hai biến thể, nhưng mức ý nghĩa thống kê đổi theo bộ câu (bộ cũ: biến thể 7+4 có p = 0,011; bộ mới: biến thể 3+4 có p = 0,009) → với 40 câu, chênh lệch giữa hai biến thể chưa phân định được.
+
+## Kết quả trên bộ câu cũ (`query_list.txt`, giữ để đối chiếu)
 
 ### 1. Chất lượng xếp hạng hiện tại (bộ ứng viên như người dùng thấy, gồm cả bản trùng)
 
@@ -29,7 +55,32 @@ Mới ≥ cũ ở 5/5 fold (4 hơn, 1 bằng). Mô hình cũ đã được train
 
 Tham số: CatBoostRanker YetiRank, 500 vòng, lr 0,05, depth 6, seed 42; 7 đặc trưng `product_featurer.compute_features`.
 
-### 3. Chi phí API thực tế
+### 3. Chẩn đoán: NDCG thấp đến từ đâu (`data/2026-12-05/t2/diagnose.json`)
+
+Lệnh: `python -m evaluation.diagnose --out evaluation/out` (không gọi API).
+
+- **18/40 truy vấn không có ứng viên liên quan nào (nhãn ≥ 2) trong 50 ứng viên FAISS** → NDCG = 0 với mọi bộ xếp hạng. Đây là lỗi tầng lấy ứng viên, không phải tầng xếp hạng.
+  - 8 câu là hàng catalogue không có hoặc ngoài 6 danh mục: bàn phím cơ, sạc dự phòng Anker, SSD, kính cường lực, tripod, loa bluetooth, bao da iPad, hub USB-C.
+  - 10 câu đúng phạm vi nhưng FAISS lấy sai (chủ yếu câu tiếng Việt: "máy tính xách tay giá rẻ", "máy tính bảng học sinh", "laptop đồ họa mỏng nhẹ"…): CLIP đọc tiếng Việt kém (T12/A4) + bản trùng chiếm chỗ (T4).
+- Trên 22 câu có ứng viên liên quan, NDCG@10 ≈ 0,80–0,84 (FAISS 0,837; CatBoost cũ 0,804): tầng xếp hạng làm khá tốt.
+- **3/7 đặc trưng gần như không có dữ liệu**: seller_rating hằng số ở 40/40 câu, days_for_return 39/40, warranty 39/40 (khớp nghi ngờ của T20); free_delivery hằng số ở 21/40.
+- Nhãn GPT ở các câu thất bại kiểm tra bằng mắt là đúng (ví dụ đồng hồ thông minh cho "máy tính xách tay giá rẻ" → 0). Độ tin cậy nhãn vẫn cần bộ 200 cặp người gán để đo.
+
+### 4. Thí nghiệm: thêm đặc trưng khớp truy vấn (`data/2026-12-05/t2/experiment_features.json`)
+
+4 đặc trưng mới (`evaluation/query_features.py`, dùng bộ hiểu câu `db-search/search_query.parse_query` cho cả câu tìm và tên sản phẩm): đúng loại, đúng hãng, tỷ lệ từ của câu có trong tên, giá trong ngân sách. Cùng 5 fold, cùng tham số:
+
+| Bộ đặc trưng | NDCG@10 | Câu có ứng viên liên quan | p so với 7 hiện tại |
+|---|---|---|---|
+| 7 hiện tại | 0,511 ± 0,138 | 0,809 | — |
+| **7 + 4 khớp truy vấn** | **0,568 ± 0,179** | **0,876** | **0,011** |
+| 3 còn dữ liệu + 4 khớp truy vấn | 0,560 ± 0,192 | 0,866 | 0,063 |
+
+Tốt hơn ở 5/5 fold. Lệnh: `python -m evaluation.experiment_features --out evaluation/out` (container ranking-system + scikit-learn, gắn `db-search` vào `/db-search`). **Chưa đưa vào service đang chạy**: cần sửa `ranker.py` để tính cùng đặc trưng lúc phục vụ, và vẫn chờ nhãn người trước khi thay mô hình.
+
+Trần của tầng xếp hạng với bộ ứng viên hiện tại: 13 câu có nhãn cao nhất = 0 luôn cho NDCG = 0, nên trung bình tối đa ≈ 27/40. Muốn vượt qua phải sửa tầng lấy ứng viên (T4 xóa trùng, lấy ứng viên kết hợp FAISS + từ khóa + danh mục, mô hình văn bản đa ngôn ngữ T12).
+
+### 5. Chi phí API thực tế
 
 | | |
 |---|---|

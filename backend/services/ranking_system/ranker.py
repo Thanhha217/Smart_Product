@@ -1,14 +1,18 @@
 
+import os
+
 import catboost
 import numpy as np
 import re
+import requests
 import unicodedata
 
 
 from product_embeddings import create_text_embedding, create_image_embedding
 from product_featurer import compute_features
-from product_searcher import get_products_from_ids, get_similar_products_indices
+from product_searcher import _load_faiss, get_products_from_ids, get_similar_products_indices
 from explanation_generator import generate_ranking_explanations
+import hybrid_retrieval
 
 MAX_RELEVANT_PRODUCTS = 20
 from rrf import CARBON_RRF_WEIGHT, RRF_K, _ranks_from_scores, _rrf_fuse  # noqa: F401 (re-exported)
@@ -16,6 +20,19 @@ from rrf import CARBON_RRF_WEIGHT, RRF_K, _ranks_from_scores, _rrf_fuse  # noqa:
 new_ranker = catboost.CatBoostRanker()
 new_ranker.load_model('models/catboost_ranker_model.txt')
 print("Model loaded from 'catboost_ranker_model.txt'")
+
+# RANKER_MODE=faiss (default) keeps the ranker above unchanged; hybrid needs its own model file.
+HYBRID_MODEL_PATH = os.environ.get("HYBRID_MODEL_PATH", "models/catboost_ranker_hybrid.txt")
+RANKER_MODE = hybrid_retrieval.ranker_mode()
+hybrid_ranker = None
+if RANKER_MODE == "hybrid":
+    if os.path.exists(HYBRID_MODEL_PATH):
+        hybrid_ranker = catboost.CatBoostRanker()
+        hybrid_ranker.load_model(HYBRID_MODEL_PATH)
+        print(f"RANKER_MODE=hybrid, model loaded from '{HYBRID_MODEL_PATH}'")
+    else:
+        RANKER_MODE = "faiss"
+        print(f"RANKER_MODE=hybrid but '{HYBRID_MODEL_PATH}' is missing: using the FAISS ranker")
 
 
 def _normalize_text(value):
@@ -53,10 +70,40 @@ def _build_name_boosts(query, product_list):
     return np.array(boosts, dtype=float)
 
 
+def _query_hybrid(query, limit):
+    """Text query, RANKER_MODE=hybrid: FAISS + db-search candidates (RRF), 11-feature model, CO2 RRF."""
+    pool = max(limit, hybrid_retrieval.HYBRID_POOL)
+    query_vec = create_text_embedding(query)
+    indices, _ = get_similar_products_indices(query_vec, pool)
+    sem_ids = [int(i) for i in indices[0].tolist() if int(i) >= 0]
+    lex_ids, lex_mode = hybrid_retrieval.safe_lexical_ids(query, pool, requests.get)
+    fused = hybrid_retrieval.fuse(sem_ids, lex_ids, pool)
+    by_id = {int(p.product_id): p for p in get_products_from_ids(fused)}
+    product_list = [by_id[i] for i in fused if i in by_id and by_id[i].final_price and by_id[i].final_price > 0]
+    print(f"hybrid: faiss {len(sem_ids)}, lexical {len(lex_ids)} ({lex_mode}), pool {len(product_list)}")
+    if not product_list:
+        return [], []
+
+    text_index, _ = _load_faiss()
+    similarity = np.array([hybrid_retrieval.cosine(text_index, query_vec, int(p.product_id)) for p in product_list])
+    base = compute_features(product_list, np.nan_to_num(similarity, nan=0.0))
+    features = hybrid_retrieval.hybrid_features(query, product_list, base, similarity)
+    scores = hybrid_ranker.predict(features)
+
+    co2e_values = np.array([p.co2e_kg if p.co2e_kg is not None else np.nan for p in product_list], dtype=float)
+    fused_order = list(_rrf_fuse(scores, co2e_values))[:limit]
+    product_ids = [product_list[i].product_id for i in fused_order]
+    reasons = generate_ranking_explanations(query, [product_list[i] for i in fused_order[:4]])
+    return product_ids, reasons
+
+
 def query_ranking_system(query, limit, image_base64=None):
 
     if not query and not image_base64:
         raise ValueError("Either query or image_base64 must be provided")
+
+    if RANKER_MODE == "hybrid" and query and not image_base64:
+        return _query_hybrid(query, limit)
 
     text_embedding = None
     image_embedding = None

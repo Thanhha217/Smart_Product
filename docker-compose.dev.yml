@@ -458,9 +458,10 @@ services:
     restart: always
 
   ranking-system:
+    # Build context is backend/services so db-search/search_query.py is copied in (hybrid mode).
     build:
-      context: ./backend/services/ranking_system
-      dockerfile: Dockerfile
+      context: ./backend/services
+      dockerfile: ranking_system/Dockerfile
     container_name: smartproductfinder-ranking-system
     ports:
       - "8008:8008"

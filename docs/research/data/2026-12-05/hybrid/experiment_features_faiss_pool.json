@@ -1,0 +1,57 @@
+{
+  "rows": 567,
+  "queries": 39,
+  "queries_with_relevant": 29,
+  "params": {
+    "iterations": 500,
+    "learning_rate": 0.05,
+    "depth": 6,
+    "loss_function": "YetiRank",
+    "eval_metric": "NDCG:top=10",
+    "random_seed": 42,
+    "verbose": false
+  },
+  "variants": {
+    "base7": {
+      "features": 7,
+      "ndcg@10_mean": 0.6159,
+      "ndcg@10_std": 0.0867,
+      "folds": [
+        0.5322,
+        0.7512,
+        0.5739,
+        0.5389,
+        0.6835
+      ],
+      "ndcg@10_queries_with_relevant": 0.7961
+    },
+    "base7+query": {
+      "features": 11,
+      "ndcg@10_mean": 0.667,
+      "ndcg@10_std": 0.0956,
+      "folds": [
+        0.6169,
+        0.7853,
+        0.609,
+        0.5485,
+        0.7755
+      ],
+      "ndcg@10_queries_with_relevant": 0.8592,
+      "p_value_vs_base7": 0.0113
+    },
+    "live3+query": {
+      "features": 7,
+      "ndcg@10_mean": 0.667,
+      "ndcg@10_std": 0.0928,
+      "folds": [
+        0.6087,
+        0.7864,
+        0.5975,
+        0.5699,
+        0.7726
+      ],
+      "ndcg@10_queries_with_relevant": 0.8625,
+      "p_value_vs_base7": 0.0081
+    }
+  }
+}

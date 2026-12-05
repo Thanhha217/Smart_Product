@@ -19,15 +19,22 @@ def human_label_status(path: Path | None) -> dict:
     return {"file": str(path), "rows": rows, "labelled": labelled, "complete": rows > 0 and labelled == rows}
 
 
-def replacement_decision(new_folds: list[float], old_folds: list[float], human: dict) -> tuple[bool, str]:
-    """Replace only when a person has graded the whole check set AND the new model is not worse."""
-    if not human.get("complete"):
+HUMAN_CHECK_SKIPPED = ("human check skipped by project decision (05/12/2026): labels are from the "
+                       "GPT-5 judge only, not validated by a person")
+
+
+def replacement_decision(new_folds: list[float], old_folds: list[float], human: dict,
+                         require_human: bool = True) -> tuple[bool, str]:
+    """Replace only when the new model is not worse AND (unless the project waived it) a person has
+    graded the whole check set. A waived check is written into the reason, so it shows in train_cv.json."""
+    if require_human and not human.get("complete"):
         return False, (f"human labels incomplete ({human.get('labelled', 0)}/{human.get('rows', 0)}): "
                        "the LLM judge is not validated yet")
     if len(new_folds) != len(old_folds) or not new_folds:
         return False, "new and old models were not scored on the same folds"
     new_mean = sum(new_folds) / len(new_folds)
     old_mean = sum(old_folds) / len(old_folds)
+    note = "" if require_human else f"; {HUMAN_CHECK_SKIPPED}"
     if new_mean < old_mean:
-        return False, f"new NDCG@10 {new_mean:.4f} < old {old_mean:.4f}"
-    return True, f"new NDCG@10 {new_mean:.4f} >= old {old_mean:.4f}"
+        return False, f"new NDCG@10 {new_mean:.4f} < old {old_mean:.4f}{note}"
+    return True, f"new NDCG@10 {new_mean:.4f} >= old {old_mean:.4f}{note}"
