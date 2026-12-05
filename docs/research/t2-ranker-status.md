@@ -2,7 +2,31 @@
 
 **Trạng thái:** mô hình mới đã train và đo, **chưa thay mô hình đang chạy**. Thiếu bộ ~200 cặp do người gán để kiểm chứng nhãn GPT-5 (T2 bước 3). Mọi số dưới đây là **nhãn do GPT-5 gán, chưa có người kiểm chứng**.
 
-## Kết quả
+## Bộ đánh giá chính: 40 câu trong phạm vi 6 danh mục (`evaluation/queries_6cat.txt`)
+
+Quy tắc (05/12/2026): câu đánh giá phải tìm một sản phẩm thuộc 6 danh mục đang bán. Từ `query_list.txt` bỏ 8 câu tìm hàng catalogue không có (anker power bank, mechanical gaming keyboard, portable ssd 1tb, tempered glass screen protector, gậy tripod chụp ảnh điện thoại, loa bluetooth bass mạnh, bao da ipad air, usb c hub for laptop) và thêm 8 câu mới, viết **trước khi** xem kết quả: màn hình 27 inch 2K cho đồ họa · màn hình gaming 144Hz giá rẻ · đồng hồ thông minh theo dõi giấc ngủ · apple watch series 10 · tai nghe chống ồn sony · tai nghe bluetooth nhét tai dưới 1 triệu · samsung galaxy tab s9 · điện thoại xiaomi dưới 5 triệu. Câu "phụ kiện điện thoại giá sỉ" (tìm phụ kiện) tạm giữ, chờ người dùng quyết định.
+
+Nhãn GPT-5 cho 8 câu mới: 130 lần gọi, 54.025 token vào / 54.220 token ra, **≈ $0,61**. 32 câu cũ dùng lại nhãn đã có (FAISS trả đúng ứng viên cũ). File: `data/2026-12-05/t2-6cat/`.
+
+| | NDCG@10 | Ghi chú |
+|---|---|---|
+| FAISS (cosine) | 0,577 (CI 0,454–0,702) | |
+| CatBoost cũ | 0,578 (CI 0,456–0,695) | không khác FAISS (p = 0,98) |
+| CatBoost cũ + CO₂ RRF (đang chạy) | 0,586 (CI 0,457–0,705) | |
+| Câu không có ứng viên liên quan | 10/40 | đúng 10 câu tiếng Việt FAISS lấy sai; cả 8 câu mới đều có ứng viên liên quan |
+
+GroupKFold 5 fold, 571 dòng (mỗi (câu, tên, giá) một dòng), cùng fold:
+
+| Mô hình | NDCG@10 | Câu có ứng viên liên quan | p so với "mới, 7 đặc trưng" |
+|---|---|---|---|
+| Cũ (đang chạy) | 0,573 ± 0,102 | | |
+| Mới, 7 đặc trưng | 0,631 ± 0,095 | 0,798 | — |
+| Mới, 7 + 4 khớp truy vấn | 0,664 ± 0,110 | 0,848 | 0,087 |
+| Mới, 3 còn dữ liệu + 4 khớp truy vấn | **0,677 ± 0,116** | **0,860** | **0,009** |
+
+Mới (7 đặc trưng) hơn cũ ở 3/5 fold, thua ở 2/5. Đặc trưng khớp truy vấn cải thiện ở cả hai bộ câu và cả hai biến thể, nhưng mức ý nghĩa thống kê đổi theo bộ câu (bộ cũ: biến thể 7+4 có p = 0,011; bộ mới: biến thể 3+4 có p = 0,009) → với 40 câu, chênh lệch giữa hai biến thể chưa phân định được.
+
+## Kết quả trên bộ câu cũ (`query_list.txt`, giữ để đối chiếu)
 
 ### 1. Chất lượng xếp hạng hiện tại (bộ ứng viên như người dùng thấy, gồm cả bản trùng)
 

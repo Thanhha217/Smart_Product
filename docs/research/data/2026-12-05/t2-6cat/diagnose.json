@@ -1,0 +1,488 @@
+{
+  "queries": 40,
+  "rows": 571,
+  "queries_without_relevant_candidate": 10,
+  "queries_without_perfect_candidate": 21,
+  "ndcg@10_all_queries": {
+    "faiss": 0.649,
+    "catboost": 0.6375,
+    "catboost_rrf": 0.6461
+  },
+  "ndcg@10_queries_with_relevant": {
+    "faiss": 0.8215,
+    "catboost": 0.7989,
+    "catboost_rrf": 0.7922
+  },
+  "features": {
+    "similarity": {
+      "constant_in_queries": 0,
+      "ndcg@10_alone": 0.649
+    },
+    "price_low": {
+      "constant_in_queries": 10,
+      "ndcg@10_alone": 0.5431
+    },
+    "product_rating": {
+      "constant_in_queries": 8,
+      "ndcg@10_alone": 0.5882
+    },
+    "seller_rating": {
+      "constant_in_queries": 40,
+      "ndcg@10_alone": 0.649
+    },
+    "free_delivery": {
+      "constant_in_queries": 21,
+      "ndcg@10_alone": 0.5883
+    },
+    "days_for_return": {
+      "constant_in_queries": 38,
+      "ndcg@10_alone": 0.6479
+    },
+    "warranty": {
+      "constant_in_queries": 38,
+      "ndcg@10_alone": 0.6299
+    }
+  },
+  "per_query": [
+    {
+      "qid": 1,
+      "query": "máy tính xách tay giá rẻ",
+      "candidates": 6,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 2,
+      "query": "điện thoại samsung chính hãng",
+      "candidates": 17,
+      "relevant": 11,
+      "perfect": 10,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.3158,
+      "ndcg@10_catboost": 0.9621,
+      "ndcg@10_catboost_rrf": 0.9621
+    },
+    {
+      "qid": 3,
+      "query": "máy tính bảng học sinh",
+      "candidates": 5,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 4,
+      "query": "laptop đồ họa mỏng nhẹ",
+      "candidates": 4,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 5,
+      "query": "điện thoại dung lượng lớn",
+      "candidates": 3,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 6,
+      "query": "máy tính bảng cũ thanh lý",
+      "candidates": 4,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 7,
+      "query": "laptop văn phòng dell",
+      "candidates": 17,
+      "relevant": 17,
+      "perfect": 17,
+      "max_label": 3,
+      "ndcg@10_faiss": 1.0,
+      "ndcg@10_catboost": 1.0,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 8,
+      "query": "điện thoại chụp ảnh quay phim tốt",
+      "candidates": 4,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 9,
+      "query": "máy tính xách tay core i7",
+      "candidates": 16,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 1,
+      "ndcg@10_faiss": 0.3155,
+      "ndcg@10_catboost": 0.3333,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 10,
+      "query": "tai nghe gaming có mic",
+      "candidates": 10,
+      "relevant": 10,
+      "perfect": 4,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.7784,
+      "ndcg@10_catboost": 0.8063,
+      "ndcg@10_catboost_rrf": 0.8063
+    },
+    {
+      "qid": 11,
+      "query": "smartwatch đo huyết áp",
+      "candidates": 7,
+      "relevant": 6,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.9419,
+      "ndcg@10_catboost": 0.8699,
+      "ndcg@10_catboost_rrf": 0.8699
+    },
+    {
+      "qid": 12,
+      "query": "phụ kiện điện thoại giá sỉ",
+      "candidates": 4,
+      "relevant": 1,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.7967,
+      "ndcg@10_catboost": 0.6885,
+      "ndcg@10_catboost_rrf": 0.5869
+    },
+    {
+      "qid": 13,
+      "query": "iphone bản quốc tế",
+      "candidates": 14,
+      "relevant": 14,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 1.0,
+      "ndcg@10_catboost": 1.0,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 14,
+      "query": "samsung s24 ultra trả góp",
+      "candidates": 15,
+      "relevant": 10,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.897,
+      "ndcg@10_catboost": 0.9048,
+      "ndcg@10_catboost_rrf": 0.9048
+    },
+    {
+      "qid": 15,
+      "query": "gaming phone cấu hình cao",
+      "candidates": 14,
+      "relevant": 14,
+      "perfect": 7,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.7808,
+      "ndcg@10_catboost": 0.71,
+      "ndcg@10_catboost_rrf": 0.7144
+    },
+    {
+      "qid": 16,
+      "query": "laptop màn hình oled",
+      "candidates": 18,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 1,
+      "ndcg@10_faiss": 0.4989,
+      "ndcg@10_catboost": 0.7035,
+      "ndcg@10_catboost_rrf": 0.7286
+    },
+    {
+      "qid": 17,
+      "query": "máy tính bảng pin trâu",
+      "candidates": 4,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 0,
+      "ndcg@10_faiss": 0.0,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 18,
+      "query": "laptop gaming",
+      "candidates": 20,
+      "relevant": 10,
+      "perfect": 1,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.4628,
+      "ndcg@10_catboost": 0.5761,
+      "ndcg@10_catboost_rrf": 0.6724
+    },
+    {
+      "qid": 19,
+      "query": "cheap gaming laptop",
+      "candidates": 16,
+      "relevant": 0,
+      "perfect": 0,
+      "max_label": 1,
+      "ndcg@10_faiss": 0.5015,
+      "ndcg@10_catboost": 0.4961,
+      "ndcg@10_catboost_rrf": 0.3501
+    },
+    {
+      "qid": 20,
+      "query": "iphone 16 pro max",
+      "candidates": 12,
+      "relevant": 9,
+      "perfect": 1,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.9616,
+      "ndcg@10_catboost": 0.9921,
+      "ndcg@10_catboost_rrf": 0.9056
+    },
+    {
+      "qid": 21,
+      "query": "ipad pro m4",
+      "candidates": 22,
+      "relevant": 7,
+      "perfect": 1,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.9817,
+      "ndcg@10_catboost": 0.4425,
+      "ndcg@10_catboost_rrf": 0.2792
+    },
+    {
+      "qid": 22,
+      "query": "macbook air m3 16gb",
+      "candidates": 31,
+      "relevant": 7,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.9879,
+      "ndcg@10_catboost": 0.9688,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 23,
+      "query": "samsung galaxy tab",
+      "candidates": 20,
+      "relevant": 7,
+      "perfect": 7,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.8973,
+      "ndcg@10_catboost": 0.9878,
+      "ndcg@10_catboost_rrf": 0.9565
+    },
+    {
+      "qid": 24,
+      "query": "nubia gaming phone",
+      "candidates": 12,
+      "relevant": 9,
+      "perfect": 2,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.8722,
+      "ndcg@10_catboost": 0.7463,
+      "ndcg@10_catboost_rrf": 0.7463
+    },
+    {
+      "qid": 25,
+      "query": "asus tuf gaming a15",
+      "candidates": 14,
+      "relevant": 14,
+      "perfect": 14,
+      "max_label": 3,
+      "ndcg@10_faiss": 1.0,
+      "ndcg@10_catboost": 1.0,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 26,
+      "query": "sony wireless headphones",
+      "candidates": 11,
+      "relevant": 11,
+      "perfect": 8,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.8531,
+      "ndcg@10_catboost": 0.8622,
+      "ndcg@10_catboost_rrf": 0.8622
+    },
+    {
+      "qid": 27,
+      "query": "4k monitor for macbook",
+      "candidates": 21,
+      "relevant": 19,
+      "perfect": 3,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.583,
+      "ndcg@10_catboost": 0.7457,
+      "ndcg@10_catboost_rrf": 0.8738
+    },
+    {
+      "qid": 28,
+      "query": "refurbished ipad",
+      "candidates": 24,
+      "relevant": 10,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.9364,
+      "ndcg@10_catboost": 0.0,
+      "ndcg@10_catboost_rrf": 0.0
+    },
+    {
+      "qid": 29,
+      "query": "budget smartphone",
+      "candidates": 16,
+      "relevant": 16,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 1.0,
+      "ndcg@10_catboost": 1.0,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 30,
+      "query": "laptop rtx 4060",
+      "candidates": 20,
+      "relevant": 16,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.8611,
+      "ndcg@10_catboost": 0.7489,
+      "ndcg@10_catboost_rrf": 0.7246
+    },
+    {
+      "qid": 31,
+      "query": "noise cancelling earbuds",
+      "candidates": 26,
+      "relevant": 23,
+      "perfect": 5,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.5617,
+      "ndcg@10_catboost": 0.7141,
+      "ndcg@10_catboost_rrf": 0.7927
+    },
+    {
+      "qid": 32,
+      "query": "premium flagship smartphone",
+      "candidates": 14,
+      "relevant": 14,
+      "perfect": 13,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.9513,
+      "ndcg@10_catboost": 0.9552,
+      "ndcg@10_catboost_rrf": 0.9603
+    },
+    {
+      "qid": 33,
+      "query": "màn hình 27 inch 2K cho đồ họa",
+      "candidates": 22,
+      "relevant": 20,
+      "perfect": 1,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.7731,
+      "ndcg@10_catboost": 0.6577,
+      "ndcg@10_catboost_rrf": 0.603
+    },
+    {
+      "qid": 34,
+      "query": "màn hình gaming 144Hz giá rẻ",
+      "candidates": 17,
+      "relevant": 16,
+      "perfect": 1,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.7731,
+      "ndcg@10_catboost": 0.8674,
+      "ndcg@10_catboost_rrf": 0.8674
+    },
+    {
+      "qid": 35,
+      "query": "đồng hồ thông minh theo dõi giấc ngủ",
+      "candidates": 3,
+      "relevant": 2,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 0.9197,
+      "ndcg@10_catboost": 1.0,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 36,
+      "query": "apple watch series 10",
+      "candidates": 18,
+      "relevant": 16,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 1.0,
+      "ndcg@10_catboost": 1.0,
+      "ndcg@10_catboost_rrf": 1.0
+    },
+    {
+      "qid": 37,
+      "query": "tai nghe chống ồn sony",
+      "candidates": 16,
+      "relevant": 13,
+      "perfect": 2,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.6763,
+      "ndcg@10_catboost": 0.9603,
+      "ndcg@10_catboost_rrf": 0.9603
+    },
+    {
+      "qid": 38,
+      "query": "tai nghe bluetooth nhét tai dưới 1 triệu",
+      "candidates": 23,
+      "relevant": 13,
+      "perfect": 4,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.4162,
+      "ndcg@10_catboost": 0.7119,
+      "ndcg@10_catboost_rrf": 0.7119
+    },
+    {
+      "qid": 39,
+      "query": "samsung galaxy tab s9",
+      "candidates": 19,
+      "relevant": 8,
+      "perfect": 0,
+      "max_label": 2,
+      "ndcg@10_faiss": 1.0,
+      "ndcg@10_catboost": 0.243,
+      "ndcg@10_catboost_rrf": 0.1605
+    },
+    {
+      "qid": 40,
+      "query": "điện thoại xiaomi dưới 5 triệu",
+      "candidates": 12,
+      "relevant": 11,
+      "perfect": 1,
+      "max_label": 3,
+      "ndcg@10_faiss": 0.6658,
+      "ndcg@10_catboost": 0.8447,
+      "ndcg@10_catboost_rrf": 0.8447
+    }
+  ]
+}
