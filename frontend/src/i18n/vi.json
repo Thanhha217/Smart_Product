@@ -321,6 +321,7 @@
   "common.scope.cradle_to_grave": "cả vòng đời",
   "common.scope.cradle_to_shelf": "chỉ sản xuất + vận chuyển",
   "common.sampleData": "Dữ liệu mẫu (chế độ demo ngoại tuyến) — không phải kết quả thật",
+  "common.mockBanner": "DỮ LIỆU MẪU — chế độ demo ngoại tuyến, mọi số trên trang không phải kết quả thật",
   "compare.added": "Đang so sánh",
   "compare.full": "So sánh tối đa 4 sản phẩm: hãy bỏ bớt một món trước.",
   "compare.duplicate": "Sản phẩm này đã có trong danh sách so sánh.",

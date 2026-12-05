@@ -2,6 +2,7 @@
 // One look across the app; the text always says what happened and what to do next.
 import Icon from "../ui/Icon";
 import { useI18n } from "../../../i18n/LanguageContext";
+import { MOCK_API } from "../../../api/client";
 
 export function EmptyState({ icon = "search", title, body, children, compact = false }) {
   return (
@@ -55,6 +56,18 @@ export function InlineSpinner({ label }) {
       <span className="w-4 h-4 rounded-full border-2 border-[#2E7D4F] border-t-transparent animate-spin" aria-hidden="true" />
       {label}
     </span>
+  );
+}
+
+/** Site-wide strip on every page while the app runs on fixtures (VITE_MOCK_API=1); renders nothing otherwise. */
+export function MockBanner({ enabled = MOCK_API }) {
+  const { t } = useI18n();
+  if (!enabled) return null;
+  return (
+    <div role="status" data-testid="mock-banner"
+         className="sticky top-0 z-[1000] w-full bg-[#b45309] text-white text-center text-[13px] font-semibold tracking-wide px-3 py-1.5">
+      {t("common.mockBanner")}
+    </div>
   );
 }
 

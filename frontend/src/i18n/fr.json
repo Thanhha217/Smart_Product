@@ -321,6 +321,7 @@
   "common.scope.cradle_to_grave": "cycle de vie",
   "common.scope.cradle_to_shelf": "production + livraison seulement",
   "common.sampleData": "Données d’exemple (démo hors ligne) — pas des résultats réels",
+  "common.mockBanner": "DONNÉES D’EXEMPLE — mode démo hors ligne, aucun chiffre de cette page n’est un résultat réel",
   "compare.added": "Comparé",
   "compare.full": "La comparaison accepte 4 produits au maximum : retirez-en un d’abord.",
   "compare.duplicate": "Ce produit est déjà dans la comparaison.",

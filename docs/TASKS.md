@@ -32,7 +32,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Đánh dấu `dataset_creator.py` là deprecated (xóa hẳn cần người quyết — xem Q3).
   - Nghiệm thu: `train_cv.json` có ndcg@10_mean ± std; bảng so sánh mô hình cũ / mới; ghi chi phí API thực tế.
 
-- [ ] **T3. Chế độ mock của frontend**
+- [x] **T3. Chế độ mock của frontend** (05/12/2026, nhánh `fix/mock-banner`)
   - `VITE_MOCK_API=1` (`frontend/src/api/mock.js`) chỉ là dự phòng: hiện banner "DỮ LIỆU MẪU" khi bật; bảo đảm bản build để thi không bật.
   - Nghiệm thu: test kiểm tra banner.
 

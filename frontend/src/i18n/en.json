@@ -321,6 +321,7 @@
   "common.scope.cradle_to_grave": "whole life",
   "common.scope.cradle_to_shelf": "production + delivery only",
   "common.sampleData": "Sample data (offline demo) — not live results",
+  "common.mockBanner": "SAMPLE DATA — offline demo mode, no number on this page is a live result",
   "compare.added": "In compare",
   "compare.full": "Compare holds 4 products at most: remove one first.",
   "compare.duplicate": "This product is already in compare.",
