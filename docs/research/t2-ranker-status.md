@@ -2,6 +2,8 @@
 
 **Trạng thái:** mô hình mới đã train và đo, **chưa thay mô hình đang chạy**. Thiếu bộ ~200 cặp do người gán để kiểm chứng nhãn GPT-5 (T2 bước 3). Mọi số dưới đây là **nhãn do GPT-5 gán, chưa có người kiểm chứng**.
 
+> **Cập nhật:** thí nghiệm lấy ứng viên hybrid (FAISS + từ khóa/danh mục) nâng NDCG@10 từ 0,539 (đang chạy) lên 0,772 — xem [hybrid-retrieval.md](hybrid-retrieval.md). Bộ câu chính giờ là 39 câu (bỏ thêm "phụ kiện điện thoại giá sỉ").
+
 ## Bộ đánh giá chính: 40 câu trong phạm vi 6 danh mục (`evaluation/queries_6cat.txt`)
 
 Quy tắc (05/12/2026): câu đánh giá phải tìm một sản phẩm thuộc 6 danh mục đang bán. Từ `query_list.txt` bỏ 8 câu tìm hàng catalogue không có (anker power bank, mechanical gaming keyboard, portable ssd 1tb, tempered glass screen protector, gậy tripod chụp ảnh điện thoại, loa bluetooth bass mạnh, bao da ipad air, usb c hub for laptop) và thêm 8 câu mới, viết **trước khi** xem kết quả: màn hình 27 inch 2K cho đồ họa · màn hình gaming 144Hz giá rẻ · đồng hồ thông minh theo dõi giấc ngủ · apple watch series 10 · tai nghe chống ồn sony · tai nghe bluetooth nhét tai dưới 1 triệu · samsung galaxy tab s9 · điện thoại xiaomi dưới 5 triệu. Câu "phụ kiện điện thoại giá sỉ" (tìm phụ kiện) tạm giữ, chờ người dùng quyết định.

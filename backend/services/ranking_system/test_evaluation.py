@@ -198,3 +198,35 @@ def test_diagnosis_separates_retrieval_failures(tmp_path):
     assert report["ndcg@10_queries_with_relevant"]["faiss"] > report["ndcg@10_all_queries"]["faiss"]
     assert report["features"]["seller_rating"]["constant_in_queries"] == 2
     assert report["features"]["similarity"]["constant_in_queries"] == 0
+
+
+# ---- hybrid retrieval ---------------------------------------------------------------------------
+
+def test_rrf_rewards_products_found_by_both_lists():
+    from evaluation.fusion import rrf
+    fused = rrf([[1, 2, 3], [3, 4, 1]])
+    assert fused[:2] == [1, 3]                    # in both lists
+    assert set(fused) == {1, 2, 3, 4}
+    assert rrf([[5, 6]]) == [5, 6]
+
+
+def test_compare_uses_one_ideal_per_query(tmp_path):
+    from evaluation.compare_retrieval import compare
+    faiss_dir, hybrid_dir = tmp_path / "f", tmp_path / "h"
+    faiss_dir.mkdir(), hybrid_dir.mkdir()
+    bad = [_row(1, "laptop", i, i, name=f"Watch {i}") for i in range(1, 4)]          # FAISS: wrong products
+    for r in bad:
+        r["ranks"]["catboost_rrf"] = r["ranks"]["faiss"]
+    good = [dict(_row(1, "laptop", 10 + i, i, name=f"Laptop {i}"),
+                 ranks={"faiss": 1000 + i, "lexical": i, "hybrid": i, "catboost": i, "catboost_rrf": i})
+            for i in range(1, 4)]
+    _write_jsonl(faiss_dir / "candidates.jsonl", bad)
+    _write_jsonl(hybrid_dir / "candidates.jsonl", good)
+    labels = [{"key": _cache_key("laptop", r), "label": 0} for r in bad] + \
+             [{"key": _cache_key("laptop", r), "label": 3} for r in good]
+    _write_jsonl(faiss_dir / "labels.jsonl", labels)
+    _write_jsonl(hybrid_dir / "labels.jsonl", labels)
+    report = compare(faiss_dir, hybrid_dir)
+    assert report["systems"]["faiss"]["ndcg@10"]["mean"] == 0.0
+    assert report["systems"]["hybrid"]["ndcg@10"]["mean"] == 1.0
+    assert report["queries_without_relevant_in_pool"] == {"faiss": ["laptop"], "hybrid": []}

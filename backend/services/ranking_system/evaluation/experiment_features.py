@@ -45,7 +45,7 @@ def matrices(pools):
 
 
 def cross_validate(X, y, groups, folds=5):
-    fold_scores, per_query = [], {}
+    fold_scores, per_query, ranked = [], {}, {}
     for tr, te in GroupKFold(n_splits=folds).split(X, y, groups):
         tr = tr[np.argsort(groups[tr], kind="stable")]
         te = te[np.argsort(groups[te], kind="stable")]
@@ -56,24 +56,29 @@ def cross_validate(X, y, groups, folds=5):
         for g in np.unique(groups[te]):
             m = groups[te] == g
             order = np.argsort(-scores[m], kind="stable")
+            ranked[int(g)] = [int(v) for v in y[te][m][order]]
             per_query[int(g)] = ndcg_at_k(list(y[te][m][order]), 10, list(y[te][m]))
             fold.append(per_query[int(g)])
         fold_scores.append(float(np.mean(fold)))
-    return fold_scores, per_query
+    return fold_scores, per_query, ranked
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("evaluation/out"))
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--dump-top", type=Path, help="write each variant's cross-validated label order per query")
+    parser.add_argument("--tag", default="", help="prefix for variant names in --dump-top (e.g. the pool name)")
     args = parser.parse_args()
     pools = judged_pools(args.out / "candidates.jsonl", args.out / "labels.jsonl")
     X, y, groups = matrices(pools)
     has_relevant = {qid for qid, rows in pools.items() if any(r["label"] >= 2 for r in rows)}
 
-    results, base_q = {}, None
+    query_of = {qid: rows[0]["query"] for qid, rows in pools.items()}
+    results, base_q, dumped = {}, None, {}
     for name in VARIANTS:
-        folds, per_query = cross_validate(X[name], y, groups)
+        folds, per_query, ranked = cross_validate(X[name], y, groups)
+        dumped[f"{args.tag}{name}"] = {query_of[q]: labels for q, labels in ranked.items()}
         qids = sorted(per_query)
         rel = [per_query[q] for q in qids if q in has_relevant]
         results[name] = {
@@ -92,6 +97,8 @@ def main() -> None:
               "queries_with_relevant": len(has_relevant), "params": PARAMS, "variants": results}
     if args.json:
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if args.dump_top:
+        args.dump_top.write_text(json.dumps(dumped, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
