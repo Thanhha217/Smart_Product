@@ -155,6 +155,37 @@
       },
       "p_ndcg@10_vs_faiss": 0.4537
     },
+    "faiss+base7+co2rrf": {
+      "ndcg@10": {
+        "mean": 0.5244,
+        "ci95": [
+          0.4159,
+          0.6315
+        ]
+      },
+      "p@10": {
+        "mean": 0.5692,
+        "ci95": [
+          0.4462,
+          0.6846
+        ]
+      },
+      "relevant_in_top10": {
+        "mean": 0.7436,
+        "ci95": [
+          0.6154,
+          0.8718
+        ]
+      },
+      "relevant_in_pool": {
+        "mean": 9.0513,
+        "ci95": [
+          7.0,
+          10.9487
+        ]
+      },
+      "p_ndcg@10_vs_faiss": 0.443
+    },
     "faiss+base7+query": {
       "ndcg@10": {
         "mean": 0.5671,
@@ -185,6 +216,37 @@
         ]
       },
       "p_ndcg@10_vs_faiss": 0.3277
+    },
+    "faiss+base7+query+co2rrf": {
+      "ndcg@10": {
+        "mean": 0.5655,
+        "ci95": [
+          0.4589,
+          0.6742
+        ]
+      },
+      "p@10": {
+        "mean": 0.6051,
+        "ci95": [
+          0.4846,
+          0.7231
+        ]
+      },
+      "relevant_in_top10": {
+        "mean": 0.7436,
+        "ci95": [
+          0.6154,
+          0.8718
+        ]
+      },
+      "relevant_in_pool": {
+        "mean": 9.0513,
+        "ci95": [
+          7.0,
+          10.9487
+        ]
+      },
+      "p_ndcg@10_vs_faiss": 0.3715
     },
     "faiss+live3+query": {
       "ndcg@10": {
@@ -217,6 +279,37 @@
       },
       "p_ndcg@10_vs_faiss": 0.2696
     },
+    "faiss+live3+query+co2rrf": {
+      "ndcg@10": {
+        "mean": 0.5636,
+        "ci95": [
+          0.4557,
+          0.6762
+        ]
+      },
+      "p@10": {
+        "mean": 0.6051,
+        "ci95": [
+          0.4821,
+          0.7231
+        ]
+      },
+      "relevant_in_top10": {
+        "mean": 0.7436,
+        "ci95": [
+          0.6154,
+          0.8718
+        ]
+      },
+      "relevant_in_pool": {
+        "mean": 9.0513,
+        "ci95": [
+          7.0,
+          10.9487
+        ]
+      },
+      "p_ndcg@10_vs_faiss": 0.4388
+    },
     "hybrid+base7": {
       "ndcg@10": {
         "mean": 0.6802,
@@ -247,6 +340,37 @@
         ]
       },
       "p_ndcg@10_vs_faiss": 0.0699
+    },
+    "hybrid+base7+co2rrf": {
+      "ndcg@10": {
+        "mean": 0.6726,
+        "ci95": [
+          0.5907,
+          0.7468
+        ]
+      },
+      "p@10": {
+        "mean": 0.7744,
+        "ci95": [
+          0.6744,
+          0.8564
+        ]
+      },
+      "relevant_in_top10": {
+        "mean": 0.9487,
+        "ci95": [
+          0.8718,
+          1.0
+        ]
+      },
+      "relevant_in_pool": {
+        "mean": 17.2051,
+        "ci95": [
+          14.7179,
+          19.5128
+        ]
+      },
+      "p_ndcg@10_vs_faiss": 0.0948
     },
     "hybrid+base7+query": {
       "ndcg@10": {
@@ -279,6 +403,37 @@
       },
       "p_ndcg@10_vs_faiss": 0.0019
     },
+    "hybrid+base7+query+co2rrf": {
+      "ndcg@10": {
+        "mean": 0.7715,
+        "ci95": [
+          0.7007,
+          0.8372
+        ]
+      },
+      "p@10": {
+        "mean": 0.8205,
+        "ci95": [
+          0.7282,
+          0.8949
+        ]
+      },
+      "relevant_in_top10": {
+        "mean": 0.9744,
+        "ci95": [
+          0.9231,
+          1.0
+        ]
+      },
+      "relevant_in_pool": {
+        "mean": 17.2051,
+        "ci95": [
+          14.7179,
+          19.5128
+        ]
+      },
+      "p_ndcg@10_vs_faiss": 0.0018
+    },
     "hybrid+live3+query": {
       "ndcg@10": {
         "mean": 0.7691,
@@ -309,6 +464,37 @@
         ]
       },
       "p_ndcg@10_vs_faiss": 0.0017
+    },
+    "hybrid+live3+query+co2rrf": {
+      "ndcg@10": {
+        "mean": 0.7713,
+        "ci95": [
+          0.6995,
+          0.838
+        ]
+      },
+      "p@10": {
+        "mean": 0.8077,
+        "ci95": [
+          0.7154,
+          0.8821
+        ]
+      },
+      "relevant_in_top10": {
+        "mean": 0.9744,
+        "ci95": [
+          0.9231,
+          1.0
+        ]
+      },
+      "relevant_in_pool": {
+        "mean": 17.2051,
+        "ci95": [
+          14.7179,
+          19.5128
+        ]
+      },
+      "p_ndcg@10_vs_faiss": 0.002
     }
   },
   "queries_without_relevant_in_pool": {
@@ -534,6 +720,47 @@
       "điện thoại xiaomi dưới 5 triệu": 0.4772,
       "đồng hồ thông minh theo dõi giấc ngủ": 0.3301
     },
+    "faiss+base7+co2rrf": {
+      "4k monitor for macbook": 0.6357,
+      "apple watch series 10": 1.0,
+      "asus tuf gaming a15": 1.0,
+      "budget smartphone": 0.4286,
+      "cheap gaming laptop": 0.0408,
+      "gaming phone cấu hình cao": 0.8145,
+      "ipad pro m4": 0.3872,
+      "iphone 16 pro max": 0.6902,
+      "iphone bản quốc tế": 1.0,
+      "laptop gaming": 0.2576,
+      "laptop màn hình oled": 0.8626,
+      "laptop rtx 4060": 0.5372,
+      "laptop văn phòng dell": 1.0,
+      "laptop đồ họa mỏng nhẹ": 0.0,
+      "macbook air m3 16gb": 0.4857,
+      "màn hình 27 inch 2K cho đồ họa": 0.553,
+      "màn hình gaming 144Hz giá rẻ": 0.4631,
+      "máy tính bảng cũ thanh lý": 0.0,
+      "máy tính bảng học sinh": 0.0,
+      "máy tính bảng pin trâu": 0.0,
+      "máy tính xách tay core i7": 0.0796,
+      "máy tính xách tay giá rẻ": 0.0,
+      "noise cancelling earbuds": 0.5203,
+      "nubia gaming phone": 0.6321,
+      "premium flagship smartphone": 1.0,
+      "refurbished ipad": 0.6805,
+      "samsung galaxy tab": 0.6195,
+      "samsung galaxy tab s9": 0.9888,
+      "samsung s24 ultra trả góp": 0.817,
+      "smartwatch đo huyết áp": 0.7518,
+      "sony wireless headphones": 0.924,
+      "tai nghe bluetooth nhét tai dưới 1 triệu": 0.4777,
+      "tai nghe chống ồn sony": 0.7301,
+      "tai nghe gaming có mic": 0.6536,
+      "điện thoại chụp ảnh quay phim tốt": 0.0,
+      "điện thoại dung lượng lớn": 0.0,
+      "điện thoại samsung chính hãng": 0.6144,
+      "điện thoại xiaomi dưới 5 triệu": 0.4772,
+      "đồng hồ thông minh theo dõi giấc ngủ": 0.3301
+    },
     "faiss+base7+query": {
       "4k monitor for macbook": 0.6044,
       "apple watch series 10": 1.0,
@@ -575,6 +802,47 @@
       "điện thoại xiaomi dưới 5 triệu": 0.4734,
       "đồng hồ thông minh theo dõi giấc ngủ": 0.359
     },
+    "faiss+base7+query+co2rrf": {
+      "4k monitor for macbook": 0.6161,
+      "apple watch series 10": 1.0,
+      "asus tuf gaming a15": 1.0,
+      "budget smartphone": 0.4286,
+      "cheap gaming laptop": 0.0731,
+      "gaming phone cấu hình cao": 0.7667,
+      "ipad pro m4": 0.9144,
+      "iphone 16 pro max": 0.7489,
+      "iphone bản quốc tế": 1.0,
+      "laptop gaming": 0.3895,
+      "laptop màn hình oled": 0.7247,
+      "laptop rtx 4060": 0.5764,
+      "laptop văn phòng dell": 1.0,
+      "laptop đồ họa mỏng nhẹ": 0.0,
+      "macbook air m3 16gb": 0.7745,
+      "màn hình 27 inch 2K cho đồ họa": 0.5892,
+      "màn hình gaming 144Hz giá rẻ": 0.5241,
+      "máy tính bảng cũ thanh lý": 0.0,
+      "máy tính bảng học sinh": 0.0,
+      "máy tính bảng pin trâu": 0.0,
+      "máy tính xách tay core i7": 0.0,
+      "máy tính xách tay giá rẻ": 0.0,
+      "noise cancelling earbuds": 0.5664,
+      "nubia gaming phone": 0.6196,
+      "premium flagship smartphone": 1.0,
+      "refurbished ipad": 0.7885,
+      "samsung galaxy tab": 0.7885,
+      "samsung galaxy tab s9": 0.9888,
+      "samsung s24 ultra trả góp": 0.9036,
+      "smartwatch đo huyết áp": 0.7518,
+      "sony wireless headphones": 0.924,
+      "tai nghe bluetooth nhét tai dưới 1 triệu": 0.3009,
+      "tai nghe chống ồn sony": 0.9322,
+      "tai nghe gaming có mic": 0.6488,
+      "điện thoại chụp ảnh quay phim tốt": 0.0,
+      "điện thoại dung lượng lớn": 0.0,
+      "điện thoại samsung chính hãng": 0.8822,
+      "điện thoại xiaomi dưới 5 triệu": 0.4734,
+      "đồng hồ thông minh theo dõi giấc ngủ": 0.359
+    },
     "faiss+live3+query": {
       "4k monitor for macbook": 0.7082,
       "apple watch series 10": 1.0,
@@ -604,6 +872,47 @@
       "refurbished ipad": 0.8553,
       "samsung galaxy tab": 0.7968,
       "samsung galaxy tab s9": 1.0,
+      "samsung s24 ultra trả góp": 0.9113,
+      "smartwatch đo huyết áp": 0.7518,
+      "sony wireless headphones": 0.9217,
+      "tai nghe bluetooth nhét tai dưới 1 triệu": 0.2947,
+      "tai nghe chống ồn sony": 0.9023,
+      "tai nghe gaming có mic": 0.6488,
+      "điện thoại chụp ảnh quay phim tốt": 0.0,
+      "điện thoại dung lượng lớn": 0.0,
+      "điện thoại samsung chính hãng": 0.9207,
+      "điện thoại xiaomi dưới 5 triệu": 0.4705,
+      "đồng hồ thông minh theo dõi giấc ngủ": 0.359
+    },
+    "faiss+live3+query+co2rrf": {
+      "4k monitor for macbook": 0.7206,
+      "apple watch series 10": 1.0,
+      "asus tuf gaming a15": 1.0,
+      "budget smartphone": 0.4286,
+      "cheap gaming laptop": 0.056,
+      "gaming phone cấu hình cao": 0.7667,
+      "ipad pro m4": 0.9378,
+      "iphone 16 pro max": 0.7828,
+      "iphone bản quốc tế": 1.0,
+      "laptop gaming": 0.3778,
+      "laptop màn hình oled": 0.5509,
+      "laptop rtx 4060": 0.5803,
+      "laptop văn phòng dell": 1.0,
+      "laptop đồ họa mỏng nhẹ": 0.0,
+      "macbook air m3 16gb": 0.7524,
+      "màn hình 27 inch 2K cho đồ họa": 0.562,
+      "màn hình gaming 144Hz giá rẻ": 0.5093,
+      "máy tính bảng cũ thanh lý": 0.0,
+      "máy tính bảng học sinh": 0.0,
+      "máy tính bảng pin trâu": 0.0,
+      "máy tính xách tay core i7": 0.0,
+      "máy tính xách tay giá rẻ": 0.0,
+      "noise cancelling earbuds": 0.5889,
+      "nubia gaming phone": 0.6283,
+      "premium flagship smartphone": 1.0,
+      "refurbished ipad": 0.7859,
+      "samsung galaxy tab": 0.7792,
+      "samsung galaxy tab s9": 0.9918,
       "samsung s24 ultra trả góp": 0.9113,
       "smartwatch đo huyết áp": 0.7518,
       "sony wireless headphones": 0.9217,
@@ -657,6 +966,47 @@
       "điện thoại xiaomi dưới 5 triệu": 0.6415,
       "đồng hồ thông minh theo dõi giấc ngủ": 1.0
     },
+    "hybrid+base7+co2rrf": {
+      "4k monitor for macbook": 0.6713,
+      "apple watch series 10": 0.9074,
+      "asus tuf gaming a15": 1.0,
+      "budget smartphone": 0.4286,
+      "cheap gaming laptop": 0.7239,
+      "gaming phone cấu hình cao": 0.7182,
+      "ipad pro m4": 0.2223,
+      "iphone 16 pro max": 0.7223,
+      "iphone bản quốc tế": 0.7799,
+      "laptop gaming": 0.8136,
+      "laptop màn hình oled": 0.2214,
+      "laptop rtx 4060": 0.693,
+      "laptop văn phòng dell": 1.0,
+      "laptop đồ họa mỏng nhẹ": 0.8383,
+      "macbook air m3 16gb": 0.8003,
+      "màn hình 27 inch 2K cho đồ họa": 0.6153,
+      "màn hình gaming 144Hz giá rẻ": 0.7342,
+      "máy tính bảng cũ thanh lý": 1.0,
+      "máy tính bảng học sinh": 1.0,
+      "máy tính bảng pin trâu": 0.8447,
+      "máy tính xách tay core i7": 0.0829,
+      "máy tính xách tay giá rẻ": 1.0,
+      "noise cancelling earbuds": 0.3664,
+      "nubia gaming phone": 0.2815,
+      "premium flagship smartphone": 0.3831,
+      "refurbished ipad": 0.6768,
+      "samsung galaxy tab": 0.3483,
+      "samsung galaxy tab s9": 0.5772,
+      "samsung s24 ultra trả góp": 0.8379,
+      "smartwatch đo huyết áp": 1.0,
+      "sony wireless headphones": 0.8742,
+      "tai nghe bluetooth nhét tai dưới 1 triệu": 0.4036,
+      "tai nghe chống ồn sony": 0.7571,
+      "tai nghe gaming có mic": 0.3709,
+      "điện thoại chụp ảnh quay phim tốt": 0.7238,
+      "điện thoại dung lượng lớn": 0.7229,
+      "điện thoại samsung chính hãng": 0.4503,
+      "điện thoại xiaomi dưới 5 triệu": 0.6415,
+      "đồng hồ thông minh theo dõi giấc ngủ": 1.0
+    },
     "hybrid+base7+query": {
       "4k monitor for macbook": 0.26,
       "apple watch series 10": 0.9432,
@@ -698,6 +1048,47 @@
       "điện thoại xiaomi dưới 5 triệu": 0.7444,
       "đồng hồ thông minh theo dõi giấc ngủ": 1.0
     },
+    "hybrid+base7+query+co2rrf": {
+      "4k monitor for macbook": 0.1378,
+      "apple watch series 10": 0.9477,
+      "asus tuf gaming a15": 1.0,
+      "budget smartphone": 0.4286,
+      "cheap gaming laptop": 0.8447,
+      "gaming phone cấu hình cao": 0.7391,
+      "ipad pro m4": 0.976,
+      "iphone 16 pro max": 0.8311,
+      "iphone bản quốc tế": 0.9216,
+      "laptop gaming": 1.0,
+      "laptop màn hình oled": 0.5059,
+      "laptop rtx 4060": 0.9553,
+      "laptop văn phòng dell": 1.0,
+      "laptop đồ họa mỏng nhẹ": 0.8567,
+      "macbook air m3 16gb": 0.7838,
+      "màn hình 27 inch 2K cho đồ họa": 0.6796,
+      "màn hình gaming 144Hz giá rẻ": 0.7686,
+      "máy tính bảng cũ thanh lý": 1.0,
+      "máy tính bảng học sinh": 0.9513,
+      "máy tính bảng pin trâu": 0.7731,
+      "máy tính xách tay core i7": 0.5213,
+      "máy tính xách tay giá rẻ": 1.0,
+      "noise cancelling earbuds": 0.5871,
+      "nubia gaming phone": 0.3197,
+      "premium flagship smartphone": 0.4063,
+      "refurbished ipad": 0.9364,
+      "samsung galaxy tab": 0.9306,
+      "samsung galaxy tab s9": 0.8985,
+      "samsung s24 ultra trả góp": 0.7118,
+      "smartwatch đo huyết áp": 0.9511,
+      "sony wireless headphones": 1.0,
+      "tai nghe bluetooth nhét tai dưới 1 triệu": 0.4429,
+      "tai nghe chống ồn sony": 0.8394,
+      "tai nghe gaming có mic": 0.4431,
+      "điện thoại chụp ảnh quay phim tốt": 0.6217,
+      "điện thoại dung lượng lớn": 0.7606,
+      "điện thoại samsung chính hãng": 0.8742,
+      "điện thoại xiaomi dưới 5 triệu": 0.7444,
+      "đồng hồ thông minh theo dõi giấc ngủ": 1.0
+    },
     "hybrid+live3+query": {
       "4k monitor for macbook": 0.0854,
       "apple watch series 10": 0.9537,
@@ -736,6 +1127,47 @@
       "điện thoại chụp ảnh quay phim tốt": 0.5192,
       "điện thoại dung lượng lớn": 0.7664,
       "điện thoại samsung chính hãng": 0.8048,
+      "điện thoại xiaomi dưới 5 triệu": 0.6618,
+      "đồng hồ thông minh theo dõi giấc ngủ": 0.9558
+    },
+    "hybrid+live3+query+co2rrf": {
+      "4k monitor for macbook": 0.0583,
+      "apple watch series 10": 0.9558,
+      "asus tuf gaming a15": 1.0,
+      "budget smartphone": 0.4286,
+      "cheap gaming laptop": 0.7731,
+      "gaming phone cấu hình cao": 0.7173,
+      "ipad pro m4": 0.9168,
+      "iphone 16 pro max": 0.7941,
+      "iphone bản quốc tế": 0.8611,
+      "laptop gaming": 1.0,
+      "laptop màn hình oled": 0.5108,
+      "laptop rtx 4060": 0.9511,
+      "laptop văn phòng dell": 1.0,
+      "laptop đồ họa mỏng nhẹ": 0.8699,
+      "macbook air m3 16gb": 0.9089,
+      "màn hình 27 inch 2K cho đồ họa": 0.6851,
+      "màn hình gaming 144Hz giá rẻ": 0.9049,
+      "máy tính bảng cũ thanh lý": 1.0,
+      "máy tính bảng học sinh": 0.9371,
+      "máy tính bảng pin trâu": 0.7731,
+      "máy tính xách tay core i7": 0.8262,
+      "máy tính xách tay giá rẻ": 0.9337,
+      "noise cancelling earbuds": 0.5576,
+      "nubia gaming phone": 0.2528,
+      "premium flagship smartphone": 0.5465,
+      "refurbished ipad": 0.7917,
+      "samsung galaxy tab": 0.9364,
+      "samsung galaxy tab s9": 0.9963,
+      "samsung s24 ultra trả góp": 0.7105,
+      "smartwatch đo huyết áp": 1.0,
+      "sony wireless headphones": 1.0,
+      "tai nghe bluetooth nhét tai dưới 1 triệu": 0.4182,
+      "tai nghe chống ồn sony": 0.8417,
+      "tai nghe gaming có mic": 0.4472,
+      "điện thoại chụp ảnh quay phim tốt": 0.5203,
+      "điện thoại dung lượng lớn": 0.764,
+      "điện thoại samsung chính hãng": 0.8735,
       "điện thoại xiaomi dưới 5 triệu": 0.6618,
       "đồng hồ thông minh theo dõi giấc ngủ": 0.9558
     }
