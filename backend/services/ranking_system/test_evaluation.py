@@ -171,3 +171,30 @@ def test_training_matrix_holds_only_judged_real_candidates(tmp_path):
     assert X.shape == (7, 7) and list(y) == [2.0] * 7       # duplicate listing (id 999) counted once
     assert sorted(set(groups)) == [1, 2]
     assert len(load_candidates(tmp_path / "candidates.jsonl")) == 2
+
+
+# ---- diagnosis and query features -------------------------------------------------------------
+
+def test_query_features_detect_type_brand_terms_and_budget():
+    from evaluation.query_features import query_features
+    assert query_features("máy tính xách tay giá rẻ", "Đồng hồ thông minh KR 3", 5e5)[0] == 0.0
+    assert query_features("máy tính xách tay giá rẻ", "Laptop Acer Aspire 3", 9e6)[0] == 1.0
+    assert query_features("laptop văn phòng dell", "Laptop HP 15s", 1.2e7)[1] == 0.0
+    assert query_features("laptop văn phòng dell", "Laptop Dell Inspiron 15", 1.2e7)[1] == 1.0
+    assert query_features("iphone 16 pro max", "Điện thoại iPhone 16 Pro Max 256GB", 3e7)[2] == 1.0
+    assert query_features("laptop dưới 15 triệu", "Laptop HP 15s", 1.2e7)[3] == 1.0
+    assert query_features("laptop dưới 15 triệu", "Laptop HP 15s", 2.2e7)[3] == 0.0
+    assert query_features("laptop gaming", "Laptop HP 15s", 2.2e7)[3] == 0.5
+
+
+def test_diagnosis_separates_retrieval_failures(tmp_path):
+    from evaluation.diagnose import diagnose
+    good = [dict(_row(1, "laptop", i, i), label=3 if i == 2 else 0) for i in range(1, 6)]
+    empty = [dict(_row(2, "ssd", 10 + i, i), label=0) for i in range(1, 6)]
+    for r in good + empty:
+        r["features"] = [r["product_id"] / 100, 0.5, 0.5, 0.75, 0, 0.5, 0.5]   # seller_rating constant
+    report = diagnose({1: good, 2: empty})
+    assert report["queries_without_relevant_candidate"] == 1
+    assert report["ndcg@10_queries_with_relevant"]["faiss"] > report["ndcg@10_all_queries"]["faiss"]
+    assert report["features"]["seller_rating"]["constant_in_queries"] == 2
+    assert report["features"]["similarity"]["constant_in_queries"] == 0
