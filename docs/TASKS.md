@@ -1,0 +1,165 @@
+# CarbonSense AI — Checklist đưa bản demo lên bản thi thật
+
+Nguyên tắc chung: mọi chức năng mock, dữ liệu gõ tay, dữ liệu ghim hoặc minh họa phải chạy bằng dữ liệu thật, hoặc bị gỡ bỏ. Mọi con số trình bày khi thi phải đo được và chạy lại được. Chi tiết dịch vụ, cách tính CO₂ và lệnh test: xem [PROJECT_NOTES.md](PROJECT_NOTES.md).
+
+Tiêu chí nghiệm thu chung ("làm thật"):
+
+- Không còn dữ liệu sản phẩm gõ cứng trong frontend hoặc backend.
+- Không còn cơ chế ghim hay ưu tiên sản phẩm ngoài thuật toán xếp hạng.
+- Mọi con số trên giao diện truy được về: một dòng trong database, một hệ số có nguồn, hoặc một lần chạy đánh giá có file kết quả và ngày chạy.
+- Phần ước lượng / mô phỏng có nhãn rõ trên giao diện, kèm khoảng sai số nếu có.
+- Mọi kết quả đánh giá sinh bằng script trong repo, chạy lại cùng dữ liệu ra cùng số (ghi seed).
+
+Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách từ `main`; commit tiếng Anh có phạm vi (`CO2:`, `Web:`, `Data:`, `Ranking:`, `MCP:`, `Docs:`). Mọi thay đổi phải có test; các bộ test hiện có phải vẫn qua (etl-worker 52, ranking 6, assistant 57, gateway 3, db-search 14, mcp 17, frontend 111, smoke_e2e 18 bước).
+
+---
+
+## GIAI ĐOẠN 1 — Gỡ những gì làm sai kết quả
+
+- [ ] **T1. Bỏ ghim sản phẩm demo**
+  - Xóa `DEMO_PINNED_IDS` khỏi `backend/.env.dev`; xóa code ghim trong `backend/services/db-search/search_api.py` (dòng 36–41).
+  - Nếu cần lọc máy có thông số: thêm bộ lọc `has_specs=true` do người dùng tự bật.
+  - Nghiệm thu: test chứng minh thứ tự mặc định không phụ thuộc id; smoke_e2e vẫn qua.
+
+- [ ] **T2. Huấn luyện lại mô hình xếp hạng không dùng dòng giả**
+  - `export_candidates.py`: lấy ứng viên FAISS thật (pool 50, chỉ `final_price > 0`).
+  - `llm_judge.py`: gán nhãn 0–3.
+  - Tạo ~200 cặp để người gán nhãn (`human_labels.template.csv`). Chưa có nhãn người thì DỪNG và báo, không tự điền.
+  - `train_ranker.py` với GroupKFold 5 fold theo truy vấn, chỉ dùng ứng viên thật.
+  - Chỉ thay mô hình đang chạy khi NDCG@10 không thấp hơn mô hình cũ trên cùng bộ đánh giá.
+  - Đánh dấu `dataset_creator.py` là deprecated (xóa hẳn cần người quyết — xem Q3).
+  - Nghiệm thu: `train_cv.json` có ndcg@10_mean ± std; bảng so sánh mô hình cũ / mới; ghi chi phí API thực tế.
+
+- [ ] **T3. Chế độ mock của frontend**
+  - `VITE_MOCK_API=1` (`frontend/src/api/mock.js`) chỉ là dự phòng: hiện banner "DỮ LIỆU MẪU" khi bật; bảo đảm bản build để thi không bật.
+  - Nghiệm thu: test kiểm tra banner.
+
+## GIAI ĐOẠN 2 — Dữ liệu thật, đầy đủ, mới
+
+- [ ] **T4. Dọn database** (hiện trạng: 74,5 % trùng URL; 42,5 % giá = 0; 78,9 % mô tả rỗng)
+  - Sao lưu → xóa trùng theo (product_url, platform_id), giữ bản mới nhất có giá → thêm unique index `ux_product_url_platform` → giá 0 thành NULL → loại sản phẩm không giá khỏi FAISS → dựng lại FAISS.
+  - Nghiệm thu: script audit in số trước/sau, lưu vào `docs/research/data/` kèm ngày.
+
+- [ ] **T5. Cào lại dữ liệu mới, pipeline định kỳ chạy thật**
+  - Sửa airflow-scheduler (đang unhealthy); bật DAG FPT, CellphoneS, Phong Vũ, Điện Máy Xanh, TGDĐ.
+  - Chạy trọn Airflow → Kafka → etl-worker → Postgres/FAISS.
+  - Lazada/Shopee/Tiki: làm thật hoặc gỡ khỏi giới thiệu và README.
+  - Tôn trọng robots.txt, giới hạn tốc độ cào hợp lý.
+  - Nghiệm thu: số sản phẩm mới theo sàn và danh mục kèm ngày cào; mọi giá trên giao diện có "cập nhật lúc …" từ `scraped_at`.
+
+- [ ] **T6. Ảnh sản phẩm thật** (hiện trạng: 592/14.356 có ảnh)
+  - Sửa bộ cào lưu `image_url`, tải ảnh về `product_images`; dựng `images.faiss`.
+  - Nghiệm thu: bảng tỷ lệ có ảnh theo danh mục trước/sau; ảnh mượn chỉ còn cho sản phẩm thật sự không có ảnh trên sàn, vẫn giữ nhãn.
+
+- [ ] **T7. Thông số kỹ thuật thật cho mọi sản phẩm** (thay teardown gõ tay 5 laptop)
+  - Cào bảng "Thông số kỹ thuật" từng sản phẩm; bảng `product_spec` (product_id, nhóm, khóa, giá trị, source_url, scraped_at, approx); parser chuẩn hóa (màn hình, CPU, RAM, ổ cứng, pin, khối lượng, xuất xứ, công suất W, kWh/năm, số sao nhãn năng lượng).
+  - API `GET /api/products/{id}/specs`; trang linh kiện đọc từ API cho mọi sản phẩm có thông số.
+  - Bỏ tọa độ gõ tay trong `PhotoMachine.jsx`: dùng hình vẽ chung IsoMachine, hoặc phát hiện vùng bằng mô hình có kiểm định.
+  - TUYỆT ĐỐI không thêm số CO₂ cho từng linh kiện (không hãng nào công bố).
+  - Nghiệm thu: tỷ lệ sản phẩm có thông số theo danh mục; 5 máy demo cũ ra đúng thông số như bản gõ tay (test đối chiếu); xóa TEARDOWN khỏi frontend.
+
+- [ ] **T8. Mở đồ điện gia dụng** (hiện trạng: "máy lạnh", "tủ lạnh" trả 0 kết quả)
+  - Cào danh mục gia dụng Điện Máy Xanh/TGDĐ (máy lạnh, tủ lạnh, máy giặt, tivi, quạt, nồi cơm, máy lọc không khí…); lấy kWh/năm, công suất, số sao.
+  - Mở các danh mục trong `search_query.py` và ô tìm; backfill CO₂.
+  - Nghiệm thu: "máy lạnh 1 HP tiết kiệm điện" ra kết quả thật; tỷ lệ sản phẩm có AEC theo nhãn / công suất / mặc định.
+
+## GIAI ĐOẠN 3 — CO₂: thay giả định bằng số có nguồn
+
+- [ ] **T9. Tỷ lệ theo chặng vòng đời của hãng** (hiện trạng: toàn catalogue `lifecycle.basis = "typical_share"`)
+  - Bổ sung stage_share và lifetime_years từ báo cáo PCF/EPD cho các mẫu trong `carbon_reference_seed_expanded.json`; sản phẩm khớp mẫu dùng tỷ lệ của hãng; tính lại phần dùng điện theo lưới điện Việt Nam 0,681.
+  - Nghiệm thu: số sản phẩm có basis "manufacturer_share"; phần còn lại vẫn ghi "tỷ lệ điển hình — giả định".
+
+- [ ] **T10. Kiểm định công thức đồ gia dụng**
+  - Thu ≥ 5 số PCF/EPD thật mỗi loại gia dụng (có link); so với `estimate_co2`; hiệu chỉnh `CATEGORY_PARAMS`.
+  - Nghiệm thu: `docs/research/a2-appliance-validation.md` có MdAPE theo loại; loại chưa đủ 5 số thì ghi rõ và giữ nhãn "giả định".
+
+- [ ] **T11. Quét lại ngưỡng cosine 0,66**
+  - Chạy với 1.450 mẫu và đúng CLIP đang chạy (laion2b_s34b_b79k); quét nhiều ngưỡng.
+  - Nghiệm thu: `docs/research/a1-threshold.md`; đổi `CO2E_SIM_THRESHOLD` chỉ khi có số chứng minh.
+
+- [ ] **T12. Tên tiếng Việt và bước trùng mẫu**
+  - A4: thử 3 cách (giữ nguyên / dịch / mô hình đa ngôn ngữ), chọn bằng số đo.
+  - A5: sửa 2 khớp nhầm do dấu "-"; bỏ qua khác biệt dung lượng 128/256GB.
+  - Nghiệm thu: test từng ca; độ phủ trùng đúng mẫu trước/sau.
+
+- [ ] **T13. Hiệu chỉnh độ tin cậy** (hiện trạng: 0,9 / 0,5 / 0,35 / 0,25 / 0,15 đặt tay)
+  - Suy từ sai số đo được của từng bước (leave-one-family-out, bộ 28 sản phẩm).
+  - Nghiệm thu: bảng sai số → độ tin cậy trong docs.
+
+- [ ] **T14. Mô phỏng nếu–thì có nguồn** (`frontend/src/pages/components/world/worldModel.js`)
+  - Xuất xứ và khối lượng lấy từ `product_spec` (T7); mọi hệ số (ORIGINS, FREIGHT, điện mặt trời, LIFETIME) có trích dẫn trong `docs/co2-method` và hiện nguồn trên giao diện; phần suy đoán giữ nhãn "mô phỏng".
+  - Nghiệm thu: không còn hằng số không nguồn.
+
+- [ ] **T15. Trang WEFE / đô thị thông minh** (`storyText.js`)
+  - Nước: hệ số nước mỗi kWh điện lưới Việt Nam, có nguồn; lương thực / hệ sinh thái: chỉ giữ ý có số liệu có nguồn; số hộ trong kịch bản: từ thống kê có nguồn hoặc để người dùng nhập.
+  - Không có nguồn thì bỏ câu đó. Giữ nhãn "kịch bản minh họa".
+
+- [ ] **T16. Kiểm tra tay bộ 10.000 sản phẩm**
+  - Chọn ngẫu nhiên 200 dòng (ghi seed) trong 8.550 số mới; xuất file để NGƯỜI kiểm, không tự kết luận thay người.
+  - Nghiệm thu: `docs/research/a8-manual-review.md` sau khi có kết quả kiểm của người.
+
+## GIAI ĐOẠN 4 — Hai mục tiêu đề bài còn thiếu
+
+- [ ] **T17. Tìm kiếm bằng ảnh**
+  - Thêm ô tải ảnh / chụp ảnh vào trang Find products; tìm qua `images.faiss` (sau T6).
+  - Nghiệm thu: bộ ≥ 50 ảnh truy vấn có nhãn đúng; báo top-1 / top-5 accuracy. Đề bài yêu cầu > 90 %: báo đúng số đo, kể cả khi chưa đạt.
+
+- [ ] **T18. Đo độ chính xác tìm kiếm chữ**
+  - 40 truy vấn trong `evaluation/eval_queries.txt` (cộng truy vấn đồ điện tử hiện có) với nhãn từ T2.
+  - Nghiệm thu: P@5, P@10, NDCG@10, MRR, CI 95 % (bootstrap n=2000, seed 42).
+
+- [ ] **T19. Gom giá nhiều sàn**
+  - Ghép sản phẩm giữa các sàn theo mã model; bảng `price_history`; trang sản phẩm / so sánh hiện giá từng sàn kèm thời điểm; tăng tần suất cào cho sản phẩm đang được xem.
+  - Nghiệm thu: đo độ trễ thật (sàn đổi giá → web hiện giá mới). Đề bài yêu cầu < 5 phút: báo đúng số đo.
+
+- [ ] **T20. Điểm uy tín người bán**
+  - Kiểm tra tỷ lệ các cột seller_rating, free_delivery, days_for_return, warranty có dữ liệu thật.
+  - Đủ: định nghĩa công thức minh bạch, hiển thị kèm thành phần, viết test. Không đủ: sửa bộ cào để lấy, hoặc báo chưa làm được. KHÔNG điền giá trị mặc định giả.
+
+## GIAI ĐOẠN 5 — Đánh giá đầy đủ (số để trình bày khi thi)
+
+- [ ] **T21. Chạy E1–E6** (advisor-requirements §3.3)
+  - E1 giám khảo so với người; E2 FAISS vs CatBoost vs CatBoost+RRF; E3 huấn luyện lại GroupKFold; E4 w_c ∈ {0; 0,1; 0,2; 0,5; 1}; E5 công thức CO₂ vs LLM 0,8B vs LLM trả phí vs trung bình láng giềng; E6 phân tích độ nhạy, tornado.
+  - Nghiệm thu: file kết quả, bảng LaTeX và hình trong repo; ghi chi phí API thật.
+
+- [ ] **T22. Chạy lại bộ thử 28 sản phẩm** với 1.450 mẫu và CLIP thật — thay số cũ (121 mẫu, CLIP thay thế) trong bản nộp.
+
+- [ ] **T23. Trang AI**
+  - Đo number_check_failures (mục tiêu 0) và thời gian trang (phần 1–2 ≤ 5 s, cả trang ≤ 20 s) trên 12 câu `scripts/research/demo_queries.txt`. Câu cần đồ gia dụng chạy sau T8.
+
+- [ ] **T24. Cập nhật bài báo và bản nộp**
+  - Bỏ "95 %"; thay mọi số bằng số đo ở T2, T11, T18, T21–T23, kèm ngày chạy và lệnh chạy lại.
+
+## GIAI ĐOẠN 6 — Vận hành, bảo mật, triển khai
+
+- [ ] **T25. Một lệnh tạo báo cáo đánh giá**
+  - `scripts/research/run_all_evals.py`: chạy mọi đánh giá CO₂ và xếp hạng, ghi `docs/research/data/<ngày>/` cùng bảng tổng hợp. Không gọi API trả phí nếu chưa có cờ `--paid`.
+
+- [ ] **T26. Bảng chất lượng dữ liệu trên web (trang System)**
+  - Số đo trực tiếp từ database: tổng sản phẩm, % có giá, % có ảnh, % có thông số, % có CO₂; phân theo nguồn CO₂ (manufacturer / neighbor / formula / category / eeio / trống); ngày cào gần nhất từng sàn. Không có số nào gõ tay.
+
+- [ ] **T27. Khoảng sai số cho mọi con số CO₂**
+  - Thêm khoảng cho các bước ngoài công thức vòng đời, lấy từ sai số đo được (T13). Hiển thị: "≈ X kg (Y–Z)".
+
+- [ ] **T28. Bảo mật khi đưa lên mạng**
+  - Đăng nhập thật cho bước xác nhận đơn thử (header X-Confirm-Source chỉ là chặn theo chính sách); giới hạn tần suất cho `/api`; kiểm tra đầu vào; CORS đúng miền; không log thông tin cá nhân.
+
+- [ ] **T29. Triển khai công khai**
+  - Thêm assistant và mcp-server vào `docker-compose.prod.*.yml`; HTTPS; sao lưu / khôi phục database; đặt giới hạn bộ nhớ từng dịch vụ (Kafka từng bị tắt do hết RAM, exit 137); kiểm thử tải nhẹ, báo p50 / p95.
+
+- [ ] **T30. CI và công cụ**
+  - GitHub Actions chạy mọi bộ test; sửa `npm run lint` (thêm `eslint.config.js`); sửa 4 test TestParserIntegration hỏng.
+
+- [ ] **T31. ChatGPT / MCP**
+  - Thử thật qua đường hầm HTTPS và Developer mode; ghi rõ gói tài khoản nào làm được gì (Plus chỉ đọc; tạo đơn thử cần Business/Enterprise/Edu). Không làm thanh toán thật.
+
+- [ ] **T32. Tài liệu**
+  - Thống nhất tên CarbonSense AI trong README, docs, giao diện, MCP; cập nhật PROJECT_NOTES (số test, API mới, bảng mới); sửa `docs/demo/video-script.md` (bỏ cảnh máy lạnh tới khi T8 xong); gom nguồn hệ số vào `docs/co2-method/sources.md`; rà các chỗ tài liệu lịch sử (14.130 / 14.356; 7.389 / 7.515; MdAPE 18,5 % / 20,9 %…) và thống nhất bằng số đo mới.
+
+---
+
+## Việc cần người quyết định trước, không tự làm
+
+- [ ] **Q1. Phần cứng IoT**: dự án không có cảm biến. Nếu cuộc thi bắt buộc: đề xuất ổ cắm đo điện năng để đo kWh thật, đối chiếu với AEC của công thức. Cần quyết định và thiết bị.
+- [ ] **Q2. Thanh toán thật**: đang cấm; chỉ đổi khi quy định được sửa.
+- [ ] **Q3. Xóa hẳn `dataset_creator.py` và dữ liệu huấn luyện cũ**: cần đồng ý trước khi xóa.
