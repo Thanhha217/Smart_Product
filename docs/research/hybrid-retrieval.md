@@ -1,8 +1,8 @@
 # Thí nghiệm: lấy ứng viên kiểu hybrid (FAISS + từ khóa/danh mục) — 05/12/2026
 
-**Kết luận:** lấy ứng viên kết hợp FAISS (ngữ nghĩa) với tìm kiếm từ khóa/danh mục của db-search, rồi xếp lại bằng CatBoost có thêm đặc trưng khớp truy vấn, nâng NDCG@10 từ **0,539 (hệ thống đang chạy) lên 0,772** (kiểm định hoán vị cặp, p = 0,0035). Số câu không có sản phẩm đúng nào trong 50 ứng viên giảm từ **10/39 xuống 1/39**. Đây là thí nghiệm ngoại tuyến, **chưa đưa vào web**.
+**Kết luận:** lấy ứng viên kết hợp FAISS (ngữ nghĩa) với tìm kiếm từ khóa/danh mục của db-search, rồi xếp lại bằng CatBoost có thêm đặc trưng khớp truy vấn, nâng NDCG@10 từ **0,539 (hệ thống đang chạy) lên 0,772** (kiểm định hoán vị cặp, p = 0,0035). Số câu không có sản phẩm đúng nào trong 50 ứng viên giảm từ **10/39 xuống 1/39**. Đã có trong code sau công tắc `RANKER_MODE` (mặc định tắt, xem mục "Đưa vào code"), **chưa bật trên web**.
 
-Nhãn do GPT-5 gán (`gpt-5-2025-08-07`), **chưa có người kiểm chứng** (bộ 200 cặp người gán chờ sau T4).
+Nhãn do GPT-5 gán (`gpt-5-2025-08-07`), **không có người kiểm chứng** (nhóm quyết định bỏ bộ 200 cặp người gán, 05/12/2026).
 
 ## Bối cảnh
 
@@ -56,6 +56,27 @@ Câu không có sản phẩm đúng nào trong 50 ứng viên: FAISS **10/39** �
 | samsung galaxy tab s9 | 0,16 → 1,00 | tai nghe bluetooth nhét tai dưới 1 triệu | 0,67 → 0,44 |
 
 Câu thua chủ yếu là câu mô tả (thường tiếng Anh) mà tìm từ khóa phải lùi về "chỉ danh mục/hãng" và đổ vào sản phẩm chung chung: "4k monitor for macbook" bị hiểu là danh mục laptop (từ "macbook"); "nubia" không có trong danh sách hãng. Hướng sửa (chưa làm, cần bộ câu kiểm tra riêng để tránh khớp quá mức với bộ này): giảm trọng số danh sách từ khóa khi phải lùi, bổ sung hãng thiếu, xử lý câu có cả hai danh mục.
+
+## Đưa vào code (05/12/2026) — có sẵn, **chưa bật trên web**
+
+- `ranking_system/hybrid_retrieval.py` + `ranker.py`: cùng logic với `export_hybrid.py`. Chỉ áp dụng cho câu tìm bằng chữ; tìm bằng ảnh giữ cách cũ. Lấy 50 ứng viên, trả `limit` sản phẩm đầu. Nếu không gọi được db-search thì dùng FAISS một mình (ghi log), tìm kiếm không bị lỗi.
+- Công tắc `RANKER_MODE` trong `backend/.env.dev`: `"faiss"` (mặc định = hệ thống đang chạy) hoặc `"hybrid"`. Thiếu file mô hình hybrid thì tự quay về `faiss`.
+- Mô hình `models/catboost_ranker_hybrid.txt`: 7 + 4 đặc trưng, train trên toàn bộ 1.016 cặp (39 câu) của bộ ứng viên hybrid, nhãn GPT-5, seed 42.
+  - CV 5 fold theo câu (`data/2026-12-05/hybrid/train_cv_hybrid.json`): NDCG@10 **0,788 ± 0,045**, mô hình cũ trên cùng fold 0,671 ± 0,062 (mới hơn cũ ở 5/5 fold).
+  - **Không có nhãn người**: nhóm quyết định 05/12/2026 dùng nhãn GPT-5 thay cho bộ 200 cặp người gán (`--skip-human-check`; lý do ghi trong `train_cv_hybrid.json`).
+- Thứ tự web trả về khi bật hybrid = điểm CatBoost **gộp CO₂ bằng RRF** (w = 0,2) như hiện nay. Đo cùng chuẩn với bảng trên: **0,771** (CI 0,701–0,837), P@10 0,821; so với hệ thống đang chạy p = 0,0032, hơn/thua/bằng 22/14/3 câu. Gộp CO₂ gần như không làm giảm độ liên quan (0,772 → 0,771).
+- Kiểm tra trên Docker local:
+  - `RANKER_MODE="faiss"` sau khi build lại cho kết quả **giống hệt** image cũ (2 câu thử).
+  - `RANKER_MODE="hybrid"` (container thử, cổng 8018): "điện thoại xiaomi dưới 5 triệu" → Redmi A7 Pro 3,89 tr, Redmi A5 2,74 tr (bản cũ: Xiaomi 17T 16,59 tr); "máy tính xách tay giá rẻ" → laptop HP (bản cũ: đồng hồ KR 3). Còn tồn tại: "giá rẻ" chưa được hiểu thành ngân sách nên laptop trả về giá 24–32 tr; bản trùng (T4) vẫn hiện.
+
+**Bật trên máy GPU (sau khi BGK chấm xong):** đổi `RANKER_MODE="hybrid"` trong `backend/.env.dev` → `docker compose -f docker-compose.dev.yml up -d --no-deps --build ranking-system`. Quay lại: đặt `"faiss"` rồi chạy cùng lệnh. Khi dữ liệu đổi nhiều (sau T4, sau crawl) cần xuất ứng viên, gán nhãn phần mới và train lại; riêng khâu lấy ứng viên đọc thẳng database nên tự dùng dữ liệu mới.
+
+Lệnh train:
+
+```
+python -m evaluation.train_ranker --out evaluation/outh --features base7+query --rank-key hybrid \
+    --skip-human-check --save models/catboost_ranker_hybrid.txt
+```
 
 ## Chi phí API (GPT-5, giá $1,25 / 1M token vào, $10 / 1M token ra, truy cập 05/12/2026)
 

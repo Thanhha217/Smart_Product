@@ -23,10 +23,10 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Nếu cần lọc máy có thông số: thêm bộ lọc `has_specs=true` do người dùng tự bật.
   - Nghiệm thu: test chứng minh thứ tự mặc định không phụ thuộc id; smoke_e2e vẫn qua.
 
-- [ ] **T2. Huấn luyện lại mô hình xếp hạng không dùng dòng giả** — đang dở (05/12/2026, nhánh `feature/ranker-real-candidates`): đã gán nhãn GPT-5 (≈ $2,12) và train: NDCG@10 mới 0,511 ± 0,138 vs cũ 0,449 ± 0,140; chưa thay mô hình vì chưa có 200 nhãn người (tạo sau T4). Xem [research/t2-ranker-status.md](research/t2-ranker-status.md)
+- [x] **T2. Huấn luyện lại mô hình xếp hạng không dùng dòng giả** — xong 05/12/2026 (nhánh `feature/ranker-real-candidates`). Quyết định của nhóm (05/12/2026): **bỏ bộ 200 nhãn người, dùng nhãn GPT-5** (ghi rõ là giới hạn trong báo cáo). Mô hình hybrid 11 đặc trưng (`models/catboost_ranker_hybrid.txt`): NDCG@10 CV 0,788 ± 0,045 vs mô hình cũ 0,671 ± 0,062 trên cùng fold; so cùng chuẩn với web hiện tại 0,539 → 0,771 (p = 0,003). **Chưa bật trên web**: `RANKER_MODE="faiss"` mặc định; bật bằng `RANKER_MODE="hybrid"` + build lại `ranking-system` sau khi BGK chấm xong. Xem [research/hybrid-retrieval.md](research/hybrid-retrieval.md), [research/t2-ranker-status.md](research/t2-ranker-status.md)
   - `export_candidates.py`: lấy ứng viên FAISS thật (pool 50, chỉ `final_price > 0`).
   - `llm_judge.py`: gán nhãn 0–3.
-  - Tạo ~200 cặp để người gán nhãn (`human_labels.template.csv`). Chưa có nhãn người thì DỪNG và báo, không tự điền.
+  - Tạo ~200 cặp để người gán nhãn (`human_labels.template.csv`). Chưa có nhãn người thì DỪNG và báo, không tự điền. → Bỏ theo quyết định nhóm 05/12/2026 (`train_ranker --skip-human-check`, ghi vào `train_cv.json`); công cụ vẫn giữ nếu sau này có thời gian.
   - `train_ranker.py` với GroupKFold 5 fold theo truy vấn, chỉ dùng ứng viên thật.
   - Chỉ thay mô hình đang chạy khi NDCG@10 không thấp hơn mô hình cũ trên cùng bộ đánh giá.
   - Đánh dấu `dataset_creator.py` là deprecated (xóa hẳn cần người quyết — xem Q3).
