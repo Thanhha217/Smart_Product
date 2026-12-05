@@ -16,7 +16,6 @@ import json
 import os
 from pathlib import Path
 
-import anthropic
 from pydantic import BaseModel, Field
 
 JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "claude-opus-5-5")
@@ -70,9 +69,14 @@ def _cache_key(query: str, product: dict) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+class NotCached(Exception):
+    """A pair has no cached judgement and paid calls are not allowed."""
+
+
 class LLMJudge:
-    def __init__(self, cache_path: Path, client: anthropic.Anthropic | None = None):
-        self.client = client or anthropic.Anthropic()
+    def __init__(self, cache_path: Path, client=None, paid: bool = True):
+        self.paid = paid
+        self._client = client
         self.cache_path = cache_path
         self.cache: dict[str, dict] = {}
         if cache_path.exists():
@@ -81,10 +85,22 @@ class LLMJudge:
                     row = json.loads(line)
                     self.cache[row["key"]] = row
 
+    @property
+    def client(self):
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        return self._client
+
+    def is_cached(self, query: str, product: dict) -> bool:
+        return _cache_key(query, product) in self.cache
+
     def judge(self, query: str, product: dict) -> Judgement:
         key = _cache_key(query, product)
         if key in self.cache:
             return Judgement(label=self.cache[key]["label"], rationale=self.cache[key]["rationale"])
+        if not self.paid:
+            raise NotCached(f"{query!r} / {product.get('product_id')}")
 
         response = self.client.beta.messages.create(
             model=JUDGE_MODEL,
@@ -104,8 +120,11 @@ class LLMJudge:
         text = next(b.text for b in response.content if b.type == "text")
         judgement = Judgement.model_validate_json(text)
 
+        usage = getattr(response, "usage", None)
         row = {"key": key, "query": query, "product_id": product.get("product_id"),
-               "label": judgement.label, "rationale": judgement.rationale, "model": response.model}
+               "label": judgement.label, "rationale": judgement.rationale, "model": response.model,
+               "usage": {k: getattr(usage, k, None) or 0 for k in
+                         ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")}}
         self.cache[key] = row
         with self.cache_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 
@@ -41,6 +42,26 @@ def load_candidates(path: Path) -> dict[int, list[dict]]:
             row = json.loads(line)
             by_query[row["qid"]].append(row)
     return by_query
+
+
+def uncached_pairs(by_query: dict[int, list[dict]], judge: LLMJudge) -> int:
+    return sum(1 for rows in by_query.values() for r in rows if not judge.is_cached(r["query"], r))
+
+
+def api_usage(judge: LLMJudge) -> dict:
+    """Tokens actually billed for the judgements in the cache (rows written before usage logging count as unknown)."""
+    total = {"calls": 0, "calls_without_usage": 0}
+    for row in judge.cache.values():
+        total["calls"] += 1
+        usage = row.get("usage")
+        if not usage:
+            total["calls_without_usage"] += 1
+            continue
+        for k, v in usage.items():
+            total[k] = total.get(k, 0) + int(v or 0)
+    models = sorted({row.get("model") for row in judge.cache.values() if row.get("model")})
+    total["models"] = models
+    return total
 
 
 def judge_all(by_query: dict[int, list[dict]], judge: LLMJudge) -> None:
@@ -88,6 +109,8 @@ def human_agreement(by_query, human_csv: Path) -> dict:
     pairs = []
     with human_csv.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            if not (row.get("label") or "").strip():
+                continue    # not graded by the person yet
             key = (row["query"], int(row["product_id"]))
             if key in llm:
                 pairs.append((int(row["label"]), llm[key]))
@@ -158,17 +181,25 @@ def main() -> None:
     parser.add_argument("--candidates", type=Path, default=Path("evaluation/out/candidates.jsonl"))
     parser.add_argument("--human", type=Path)
     parser.add_argument("--out", type=Path, default=Path("evaluation/out"))
+    parser.add_argument("--paid", action="store_true", help="allow paid judge calls for pairs not in the cache")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
     by_query = load_candidates(args.candidates)
-    judge_all(by_query, LLMJudge(args.out / "labels.jsonl"))
+    judge = LLMJudge(args.out / "labels.jsonl", paid=args.paid)
+    missing = uncached_pairs(by_query, judge)
+    if missing and not args.paid:
+        raise SystemExit(f"{missing} of {sum(len(v) for v in by_query.values())} pairs have no cached judgement. "
+                         "Re-run with --paid to call the paid judge (model: "
+                         f"{os.environ.get('JUDGE_MODEL', 'claude-opus-5-5')}).")
+    judge_all(by_query, judge)
 
     summary = summarise(per_query_scores(by_query))
     summary["n_queries"] = len(by_query)
     summary["n_pairs"] = sum(len(v) for v in by_query.values())
     agreement = human_agreement(by_query, args.human) if args.human else {}
     summary["judge_vs_human"] = agreement
+    summary["api_usage"] = api_usage(judge)
 
     (args.out / "results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     write_latex(summary, args.out / "results_table.tex")

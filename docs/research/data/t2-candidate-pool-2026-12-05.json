@@ -1,0 +1,304 @@
+{
+  "queries": 40,
+  "rows": 2000,
+  "unique_product_ids": 950,
+  "rows_without_price": 0,
+  "mean_distinct_names_per_query": 13.75,
+  "duplicate_share": 0.725,
+  "most_common_top1": [
+    {
+      "name": "đồng hồ thông minh kr 3 nhựa + thép không gỉ silicone",
+      "queries": 7
+    },
+    {
+      "name": "iphone 16 128gb",
+      "queries": 4
+    },
+    {
+      "name": "laptop dell 16 dc16250 71076092",
+      "queries": 2
+    }
+  ],
+  "per_query": [
+    {
+      "qid": 1,
+      "query": "máy tính xách tay giá rẻ",
+      "candidates": 50,
+      "distinct_names": 6,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 2,
+      "query": "điện thoại samsung chính hãng",
+      "candidates": 50,
+      "distinct_names": 14,
+      "faiss_top1": "Màn hình thông minh Samsung M8 UHD 32 inch"
+    },
+    {
+      "qid": 3,
+      "query": "máy tính bảng học sinh",
+      "candidates": 50,
+      "distinct_names": 5,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 4,
+      "query": "laptop đồ họa mỏng nhẹ",
+      "candidates": 50,
+      "distinct_names": 4,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 5,
+      "query": "điện thoại dung lượng lớn",
+      "candidates": 50,
+      "distinct_names": 3,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 6,
+      "query": "máy tính bảng cũ thanh lý",
+      "candidates": 50,
+      "distinct_names": 4,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 7,
+      "query": "laptop văn phòng dell",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Laptop Dell 16 Plus DB16250 DB6U5387W1"
+    },
+    {
+      "qid": 8,
+      "query": "điện thoại chụp ảnh quay phim tốt",
+      "candidates": 50,
+      "distinct_names": 4,
+      "faiss_top1": "Tai nghe KZ EDX"
+    },
+    {
+      "qid": 9,
+      "query": "máy tính xách tay core i7",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Màn hình Gaming E-DRA EGM27Q200 27 inch"
+    },
+    {
+      "qid": 10,
+      "query": "tai nghe gaming có mic",
+      "candidates": 50,
+      "distinct_names": 10,
+      "faiss_top1": "Tai nghe chụp tai Gaming có dây DareU EH925"
+    },
+    {
+      "qid": 11,
+      "query": "smartwatch đo huyết áp",
+      "candidates": 50,
+      "distinct_names": 7,
+      "faiss_top1": "Đồng hồ thông minh Smart Calling Watch Kr Ultra 3 Nhựa + Thép không gỉ Da/Silicone"
+    },
+    {
+      "qid": 12,
+      "query": "phụ kiện điện thoại giá sỉ",
+      "candidates": 50,
+      "distinct_names": 4,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 13,
+      "query": "loa bluetooth bass mạnh",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Tai nghe Bluetooth chụp tai Trusmi BH01"
+    },
+    {
+      "qid": 14,
+      "query": "bao da ipad air",
+      "candidates": 50,
+      "distinct_names": 24,
+      "faiss_top1": "Máy tính bảng iPad Air 5 M1 WiFi Cellular 256GB"
+    },
+    {
+      "qid": 15,
+      "query": "iphone bản quốc tế",
+      "candidates": 50,
+      "distinct_names": 12,
+      "faiss_top1": "iPhone 16 128GB"
+    },
+    {
+      "qid": 16,
+      "query": "samsung s24 ultra trả góp",
+      "candidates": 50,
+      "distinct_names": 12,
+      "faiss_top1": "Samsung Galaxy S26 Ultra 5G 16GB 1TB"
+    },
+    {
+      "qid": 17,
+      "query": "gaming phone cấu hình cao",
+      "candidates": 50,
+      "distinct_names": 12,
+      "faiss_top1": "iPhone 16 128GB"
+    },
+    {
+      "qid": 18,
+      "query": "laptop màn hình oled",
+      "candidates": 50,
+      "distinct_names": 17,
+      "faiss_top1": "Màn hình Samsung Odyssey OLED G9 G95SC LS49CG954 49 inch"
+    },
+    {
+      "qid": 19,
+      "query": "gậy tripod chụp ảnh điện thoại",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Nhẫn thông minh Samsung Galaxy Ring Size 8"
+    },
+    {
+      "qid": 20,
+      "query": "máy tính bảng pin trâu",
+      "candidates": 50,
+      "distinct_names": 4,
+      "faiss_top1": "Đồng hồ thông minh KR 3 Nhựa + Thép không gỉ Silicone"
+    },
+    {
+      "qid": 21,
+      "query": "laptop gaming",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Laptop Masstel E140 Celeron"
+    },
+    {
+      "qid": 22,
+      "query": "cheap gaming laptop",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Màn hình Gaming VSP IP2709SG (27 inch Full HD, IPS, 144Hz, 1ms)"
+    },
+    {
+      "qid": 23,
+      "query": "iphone 16 pro max",
+      "candidates": 50,
+      "distinct_names": 12,
+      "faiss_top1": "Điện thoại iPhone 16 Pro Max 256GB"
+    },
+    {
+      "qid": 24,
+      "query": "ipad pro m4",
+      "candidates": 50,
+      "distinct_names": 22,
+      "faiss_top1": "Máy tính bảng iPad Pro M4 13 inch Nano 5G 1TB"
+    },
+    {
+      "qid": 25,
+      "query": "macbook air m3 16gb",
+      "candidates": 50,
+      "distinct_names": 27,
+      "faiss_top1": "Laptop MacBook Air 13 inch M5 24GB/1TB 35W"
+    },
+    {
+      "qid": 26,
+      "query": "samsung galaxy tab",
+      "candidates": 50,
+      "distinct_names": 17,
+      "faiss_top1": "Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB"
+    },
+    {
+      "qid": 27,
+      "query": "nubia gaming phone",
+      "candidates": 50,
+      "distinct_names": 12,
+      "faiss_top1": "Nubia Neo 2 5G"
+    },
+    {
+      "qid": 28,
+      "query": "asus tuf gaming a15",
+      "candidates": 50,
+      "distinct_names": 14,
+      "faiss_top1": "Laptop Asus TUF Gaming A15 A15 FA507RR-HN835W"
+    },
+    {
+      "qid": 29,
+      "query": "sony wireless headphones",
+      "candidates": 50,
+      "distinct_names": 11,
+      "faiss_top1": "Tai nghe Sony MDR E9LP"
+    },
+    {
+      "qid": 30,
+      "query": "anker power bank",
+      "candidates": 50,
+      "distinct_names": 14,
+      "faiss_top1": "Laptop Dell 16 DC16250 71076092"
+    },
+    {
+      "qid": 31,
+      "query": "mechanical gaming keyboard",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Màn hình Gaming E-DRA EGM24F75 24 inch"
+    },
+    {
+      "qid": 32,
+      "query": "4k monitor for macbook",
+      "candidates": 50,
+      "distinct_names": 20,
+      "faiss_top1": "Màn hình SingPC P27F100-IPS 27 inch FHD/IPS/100Hz/5ms"
+    },
+    {
+      "qid": 33,
+      "query": "refurbished ipad",
+      "candidates": 50,
+      "distinct_names": 23,
+      "faiss_top1": "Máy tính bảng iPad Air M4 13 inch WiFi 128GB"
+    },
+    {
+      "qid": 34,
+      "query": "budget smartphone",
+      "candidates": 50,
+      "distinct_names": 14,
+      "faiss_top1": "iPhone 16 128GB"
+    },
+    {
+      "qid": 35,
+      "query": "laptop rtx 4060",
+      "candidates": 50,
+      "distinct_names": 16,
+      "faiss_top1": "Laptop Dell 16 DC16250 71076092"
+    },
+    {
+      "qid": 36,
+      "query": "noise cancelling earbuds",
+      "candidates": 50,
+      "distinct_names": 26,
+      "faiss_top1": "Tai nghe Bluetooth Open-Ear OWS Rezo MuseGo 2"
+    },
+    {
+      "qid": 37,
+      "query": "usb c hub for laptop",
+      "candidates": 50,
+      "distinct_names": 31,
+      "faiss_top1": "EarPods jack cắm USB-C"
+    },
+    {
+      "qid": 38,
+      "query": "portable ssd 1tb",
+      "candidates": 50,
+      "distinct_names": 14,
+      "faiss_top1": "iPhone 16 128GB"
+    },
+    {
+      "qid": 39,
+      "query": "tempered glass screen protector",
+      "candidates": 50,
+      "distinct_names": 13,
+      "faiss_top1": "iPhone Air 256GB"
+    },
+    {
+      "qid": 40,
+      "query": "premium flagship smartphone",
+      "candidates": 50,
+      "distinct_names": 10,
+      "faiss_top1": "Điện thoại Samsung Galaxy S25 Plus 5G 12GB/512GB"
+    }
+  ]
+}

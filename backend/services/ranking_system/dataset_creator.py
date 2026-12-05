@@ -1,3 +1,12 @@
+"""DEPRECATED -- do not use to train or evaluate the ranker.
+
+It mixes synthetic rows into every query (generate_garbage_mock_features, "mock_product":
+4 of 12 rows per query are fake) and relies on LLM labels with query leakage, which is how the
+old "95 %" figure was produced (real NDCG is about 50 %). Use the real-candidate pipeline instead:
+evaluation/export_candidates.py -> evaluation/run_eval.py -> evaluation/train_ranker.py.
+Kept only until deleting it and the old training data is approved (TASKS.md Q3).
+"""
+import warnings
 import os
 import random
 import numpy as np
@@ -14,6 +23,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def create_dataset():
+    warnings.warn("dataset_creator.py is deprecated: it writes synthetic rows; use evaluation/train_ranker.py",
+                  DeprecationWarning, stacklevel=2)
     content = ""
     metadata = ""
 

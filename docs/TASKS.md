@@ -23,7 +23,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Nếu cần lọc máy có thông số: thêm bộ lọc `has_specs=true` do người dùng tự bật.
   - Nghiệm thu: test chứng minh thứ tự mặc định không phụ thuộc id; smoke_e2e vẫn qua.
 
-- [ ] **T2. Huấn luyện lại mô hình xếp hạng không dùng dòng giả**
+- [ ] **T2. Huấn luyện lại mô hình xếp hạng không dùng dòng giả** — đang dở (05/12/2026, nhánh `feature/ranker-real-candidates`): code xong, chờ T4, nhãn người và quyết định chi phí giám khảo. Xem [research/t2-ranker-status.md](research/t2-ranker-status.md)
   - `export_candidates.py`: lấy ứng viên FAISS thật (pool 50, chỉ `final_price > 0`).
   - `llm_judge.py`: gán nhãn 0–3.
   - Tạo ~200 cặp để người gán nhãn (`human_labels.template.csv`). Chưa có nhãn người thì DỪNG và báo, không tự điền.
