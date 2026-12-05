@@ -12,6 +12,8 @@ Tiêu chí nghiệm thu chung ("làm thật"):
 
 Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách từ `main`; commit tiếng Anh có phạm vi (`CO2:`, `Web:`, `Data:`, `Ranking:`, `MCP:`, `Docs:`). Mọi thay đổi phải có test; các bộ test hiện có phải vẫn qua (etl-worker 52, ranking 6, assistant 57, gateway 3, db-search 14, mcp 17, frontend 111, smoke_e2e 18 bước).
 
+**Phạm vi crawl dữ liệu (quyết định 05/12/2026):** chỉ cào 6 danh mục đang có trên trang Find products — **Laptop, Màn hình, Máy tính bảng, Điện thoại, Đồng hồ, Tai nghe**. Không cào đồ điện gia dụng; vì vậy T8 và T10 tạm hoãn cho tới khi phạm vi được mở lại.
+
 ---
 
 ## GIAI ĐOẠN 1 — Gỡ những gì làm sai kết quả
@@ -41,24 +43,24 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Nghiệm thu: script audit in số trước/sau, lưu vào `docs/research/data/` kèm ngày.
 
 - [ ] **T5. Cào lại dữ liệu mới, pipeline định kỳ chạy thật**
-  - Sửa airflow-scheduler (đang unhealthy); bật DAG FPT, CellphoneS, Phong Vũ, Điện Máy Xanh, TGDĐ.
+  - Sửa airflow-scheduler (đang unhealthy); bật DAG FPT, CellphoneS, Phong Vũ, Điện Máy Xanh, TGDĐ — chỉ cho 6 danh mục trong phạm vi (Laptop, Màn hình, Máy tính bảng, Điện thoại, Đồng hồ, Tai nghe).
   - Chạy trọn Airflow → Kafka → etl-worker → Postgres/FAISS.
   - Lazada/Shopee/Tiki: làm thật hoặc gỡ khỏi giới thiệu và README.
   - Tôn trọng robots.txt, giới hạn tốc độ cào hợp lý.
   - Nghiệm thu: số sản phẩm mới theo sàn và danh mục kèm ngày cào; mọi giá trên giao diện có "cập nhật lúc …" từ `scraped_at`.
 
-- [ ] **T6. Ảnh sản phẩm thật** (hiện trạng: 592/14.356 có ảnh)
+- [ ] **T6. Ảnh sản phẩm thật** (hiện trạng: 592/14.356 có ảnh; màn hình, máy tính bảng, đồng hồ: 0) — cho 6 danh mục trong phạm vi
   - Sửa bộ cào lưu `image_url`, tải ảnh về `product_images`; dựng `images.faiss`.
   - Nghiệm thu: bảng tỷ lệ có ảnh theo danh mục trước/sau; ảnh mượn chỉ còn cho sản phẩm thật sự không có ảnh trên sàn, vẫn giữ nhãn.
 
 - [ ] **T7. Thông số kỹ thuật thật cho mọi sản phẩm** (thay teardown gõ tay 5 laptop)
-  - Cào bảng "Thông số kỹ thuật" từng sản phẩm; bảng `product_spec` (product_id, nhóm, khóa, giá trị, source_url, scraped_at, approx); parser chuẩn hóa (màn hình, CPU, RAM, ổ cứng, pin, khối lượng, xuất xứ, công suất W, kWh/năm, số sao nhãn năng lượng).
+  - Cào bảng "Thông số kỹ thuật" từng sản phẩm thuộc 6 danh mục trong phạm vi; bảng `product_spec` (product_id, nhóm, khóa, giá trị, source_url, scraped_at, approx); parser chuẩn hóa (màn hình, CPU, RAM, ổ cứng, pin, khối lượng, xuất xứ, công suất W, kWh/năm, số sao nhãn năng lượng).
   - API `GET /api/products/{id}/specs`; trang linh kiện đọc từ API cho mọi sản phẩm có thông số.
   - Bỏ tọa độ gõ tay trong `PhotoMachine.jsx`: dùng hình vẽ chung IsoMachine, hoặc phát hiện vùng bằng mô hình có kiểm định.
   - TUYỆT ĐỐI không thêm số CO₂ cho từng linh kiện (không hãng nào công bố).
   - Nghiệm thu: tỷ lệ sản phẩm có thông số theo danh mục; 5 máy demo cũ ra đúng thông số như bản gõ tay (test đối chiếu); xóa TEARDOWN khỏi frontend.
 
-- [ ] **T8. Mở đồ điện gia dụng** (hiện trạng: "máy lạnh", "tủ lạnh" trả 0 kết quả)
+- [ ] **T8. Mở đồ điện gia dụng** — ⏸ TẠM HOÃN: ngoài phạm vi crawl hiện tại (chỉ 6 danh mục). Giữ lại để làm nếu phạm vi được mở. Trong lúc hoãn: ô tìm vẫn báo "chưa hỗ trợ" cho truy vấn gia dụng, không hiện kết quả giả. (hiện trạng: "máy lạnh", "tủ lạnh" trả 0 kết quả)
   - Cào danh mục gia dụng Điện Máy Xanh/TGDĐ (máy lạnh, tủ lạnh, máy giặt, tivi, quạt, nồi cơm, máy lọc không khí…); lấy kWh/năm, công suất, số sao.
   - Mở các danh mục trong `search_query.py` và ô tìm; backfill CO₂.
   - Nghiệm thu: "máy lạnh 1 HP tiết kiệm điện" ra kết quả thật; tỷ lệ sản phẩm có AEC theo nhãn / công suất / mặc định.
@@ -69,7 +71,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Bổ sung stage_share và lifetime_years từ báo cáo PCF/EPD cho các mẫu trong `carbon_reference_seed_expanded.json`; sản phẩm khớp mẫu dùng tỷ lệ của hãng; tính lại phần dùng điện theo lưới điện Việt Nam 0,681.
   - Nghiệm thu: số sản phẩm có basis "manufacturer_share"; phần còn lại vẫn ghi "tỷ lệ điển hình — giả định".
 
-- [ ] **T10. Kiểm định công thức đồ gia dụng**
+- [ ] **T10. Kiểm định công thức đồ gia dụng** — ⏸ TẠM HOÃN cùng T8 (không có sản phẩm gia dụng trong database)
   - Thu ≥ 5 số PCF/EPD thật mỗi loại gia dụng (có link); so với `estimate_co2`; hiệu chỉnh `CATEGORY_PARAMS`.
   - Nghiệm thu: `docs/research/a2-appliance-validation.md` có MdAPE theo loại; loại chưa đủ 5 số thì ghi rõ và giữ nhãn "giả định".
 
@@ -125,7 +127,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 - [ ] **T22. Chạy lại bộ thử 28 sản phẩm** với 1.450 mẫu và CLIP thật — thay số cũ (121 mẫu, CLIP thay thế) trong bản nộp.
 
 - [ ] **T23. Trang AI**
-  - Đo number_check_failures (mục tiêu 0) và thời gian trang (phần 1–2 ≤ 5 s, cả trang ≤ 20 s) trên 12 câu `scripts/research/demo_queries.txt`. Câu cần đồ gia dụng chạy sau T8.
+  - Đo number_check_failures (mục tiêu 0) và thời gian trang (phần 1–2 ≤ 5 s, cả trang ≤ 20 s) trên 12 câu `scripts/research/demo_queries.txt`. Câu nào cần đồ gia dụng thì thay bằng câu thuộc 6 danh mục trong phạm vi (ghi rõ thay đổi), vì T8 đang hoãn.
 
 - [ ] **T24. Cập nhật bài báo và bản nộp**
   - Bỏ "95 %"; thay mọi số bằng số đo ở T2, T11, T18, T21–T23, kèm ngày chạy và lệnh chạy lại.
@@ -154,7 +156,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Thử thật qua đường hầm HTTPS và Developer mode; ghi rõ gói tài khoản nào làm được gì (Plus chỉ đọc; tạo đơn thử cần Business/Enterprise/Edu). Không làm thanh toán thật.
 
 - [ ] **T32. Tài liệu**
-  - Thống nhất tên CarbonSense AI trong README, docs, giao diện, MCP; cập nhật PROJECT_NOTES (số test, API mới, bảng mới); sửa `docs/demo/video-script.md` (bỏ cảnh máy lạnh tới khi T8 xong); gom nguồn hệ số vào `docs/co2-method/sources.md`; rà các chỗ tài liệu lịch sử (14.130 / 14.356; 7.389 / 7.515; MdAPE 18,5 % / 20,9 %…) và thống nhất bằng số đo mới.
+  - Thống nhất tên CarbonSense AI trong README, docs, giao diện, MCP; cập nhật PROJECT_NOTES (số test, API mới, bảng mới); sửa `docs/demo/video-script.md` (bỏ cảnh máy lạnh, vì T8 đang hoãn); README và phần giới thiệu chỉ nhắc 6 danh mục đang hỗ trợ; gom nguồn hệ số vào `docs/co2-method/sources.md`; rà các chỗ tài liệu lịch sử (14.130 / 14.356; 7.389 / 7.515; MdAPE 18,5 % / 20,9 %…) và thống nhất bằng số đo mới.
 
 ---
 
