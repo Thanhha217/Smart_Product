@@ -260,7 +260,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 ## 9. Test (không cần Docker)
 | Lệnh | Số test |
 |---|---|
-| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py` | 55 |
+| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py` | 64 |
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
 | `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py` (đánh giá ngoại tuyến + chế độ hybrid, không cần catboost/khóa API) | 37 |
 | `airflow/scrapers`: `python -m pytest -q tests` (cần scrapy 2.16.0; không cần mạng — 6 danh mục, robots.txt, giá FPT, điểm đánh giá, lọc hàng cũ, link ảnh) | 58 |
@@ -271,6 +271,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 108 |
 | `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 161 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
+- Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).
 - `npm run lint` hỏng sẵn vì repo không có `eslint.config.js`.
 
