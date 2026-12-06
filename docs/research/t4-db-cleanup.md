@@ -46,6 +46,6 @@ Dựng lại bằng `python -m tools.backfill --keep-co2` (chỉ sản phẩm `f
 
 ## Chưa làm / lưu ý
 
-- Chưa chạy trên máy GPU (database thật đang phục vụ web). Thứ tự ở đó: `pg_dump` → audit (ghi số TRƯỚC) → `--apply` → `backfill --keep-co2` → khởi động lại etl-worker, db-search, ranking-system bằng `--no-deps` (rebuild etl-worker để có code loader mới) → audit lại.
+- Chưa chạy trên máy GPU (database thật đang phục vụ web). Lệnh từng bước: [t4-gpu-runbook.md](t4-gpu-runbook.md). Thứ tự ở đó: `pg_dump` → audit (ghi số TRƯỚC) → `--apply` → `backfill --keep-co2` → khởi động lại etl-worker, db-search, ranking-system bằng `--no-deps` (rebuild etl-worker để có code loader mới) → audit lại.
 - Database local còn sản phẩm ngoài 6 danh mục và dữ liệu cũ; T4 không xóa theo danh mục (không có trong yêu cầu T4).
 - Trùng **giữa các sàn** (cùng một máy bán ở nhiều sàn) không phải là trùng: mỗi sàn là một dòng. Gộp hiển thị (vd. TGDĐ và ĐMX dùng chung một bộ đánh giá) là việc khác, chưa làm.
