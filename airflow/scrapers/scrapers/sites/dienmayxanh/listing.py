@@ -12,16 +12,7 @@ CATEGORIES = {
     5697: "Màn hình máy tính",
     522: "Máy tính bảng",
     7077: "Đồng hồ thông minh",
-    2162: "Loa",
-    1942: "Tivi",
-    2002: "Máy lạnh",
-    1943: "Tủ lạnh",
-    1944: "Máy giặt",
-    1922: "Nồi cơm điện",
-    1992: "Quạt",
-    5473: "Máy lọc không khí",
-    10139: "Robot hút bụi",
-}
+}  # only the 6 in-scope categories; home appliances wait for T8 (docs/TASKS.md)
 
 
 def get_listing_items() -> list[dict]:

@@ -1,8 +1,10 @@
+import re
 import json
 from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.ratings import CELLPHONES_DESCRIPTION_CSS, jsonld_description, jsonld_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.cellphoneS.loader import CellphoneSLoader
 
@@ -32,10 +34,7 @@ CATEGORY_SEARCH_QUERIES = {
     "computer_monitor": "man hinh may tinh",
     "tablet": "may tinh bang",
     "smartwatch": "dong ho thong minh",
-    "speaker": "loa",
-    "mouse": "chuot may tinh",
-    "power_bank": "sac du phong",
-}
+}  # only the 6 in-scope categories (docs/TASKS.md)
 
 CATEGORY_URI_MAP = {
     "mobile": "smartphone",
@@ -76,14 +75,57 @@ query advanced_search {
 """
 
 
+USED_NAME = re.compile(r"\b(cũ|đã kích hoạt|hàng trưng bày|đổi bảo hành|like new|refurbished)\b", re.IGNORECASE)
+
+
+def is_used(product: dict) -> bool:
+    """Not a new unit: the search API's product_condition ("Mới" / "Cũ"), or the name when it is missing."""
+    condition = str(product.get("product_condition") or "").strip().lower()
+    if condition:
+        return condition != "mới"
+    return bool(USED_NAME.search(str(product.get("name") or "")))
+
+
+IMAGE_BASE = "https://cdn.cellphones.com.vn/media/catalog/product/"
+IMAGES_PER_PRODUCT = 2
+
+
+def cellphones_image_url(value) -> str | None:
+    """A working product image URL from a thumbnail path, a resized CDN URL or the page's og:image.
+    Resized URLs (".../plain/https://cellphones.com.vn/media/catalog/product/...") are unwrapped to the
+    original; og:image's "/media//t/e/x.png" (404) is repaired to "/media/catalog/product/t/e/x.png".
+    Anything that is not a catalog product picture (logos, placeholders) gives None."""
+    value = str(value or "").strip()
+    if not value:
+        return None
+    if not value.startswith("http"):
+        return IMAGE_BASE + value.lstrip("/")
+    if "/plain/" in value:
+        value = value.split("/plain/", 1)[1]
+    value = value.replace("/media//", "/media/catalog/product/")
+    if "/media/catalog/product/" not in value:
+        return None
+    return IMAGE_BASE + value.split("/media/catalog/product/", 1)[1]
+
+
+def product_image_urls(candidates, limit: int = IMAGES_PER_PRODUCT) -> list[str]:
+    """First `limit` distinct product images, in order."""
+    out: list[str] = []
+    for value in candidates:
+        url = cellphones_image_url(value)
+        if url and url not in out:
+            out.append(url)
+    return out[:limit]
+
+
 class CellphoneSSpider(BaseProductSpider):
     name = "cellphone_s"
     kafka_topic = "cellphone_s_topic"
 
     custom_settings = {
         "ITEM_PIPELINES": {"scrapers.base.pipeline.KafkaPipeline": 300},
-        "DOWNLOAD_DELAY": 0,
-        "CONCURRENT_REQUESTS_PER_DOMAIN": 16,
+        "DOWNLOAD_DELAY": 1,
+        "CONCURRENT_REQUESTS_PER_DOMAIN": 4,
         "AUTOTHROTTLE_ENABLED": False,
     }
 
@@ -117,6 +159,8 @@ class CellphoneSSpider(BaseProductSpider):
         for product in products:
             if self._get_category(product) != std_category:
                 continue
+            if is_used(product):
+                continue   # used / activated / display units (06/12/2026: 32 of 60 search results)
 
             yield scrapy.Request(
                 url=f"{BASE_URL}/{product['url_path']}",
@@ -155,22 +199,14 @@ class CellphoneSSpider(BaseProductSpider):
         loader.add_value("name", api_product["name"])
         loader.add_value("category", std_category)
 
-        image_url = response.xpath("//meta[@property='og:image']/@content").get()
-
-        if not image_url or not image_url.strip():
-            image_url = response.css(".box-product-infomation-img img::attr(src)").get()
-
-        if not image_url:
-            thumbnail = api_product.get("thumbnail")
-            if thumbnail:
-                if thumbnail.startswith("http"):
-                    image_url = thumbnail
-                else:
-                    clean_path = thumbnail.lstrip("/")
-                    image_url = f"https://cdn.cellphones.com.vn/media/catalog/product/{clean_path}"
-
-        if image_url:
-            loader.add_value("file_urls", [image_url])
+        # thumbnail of the search API first (the listing picture), then the product gallery.
+        # The page's og:image is broken: it drops "catalog/product/" from the path (404, 06/12/2026).
+        candidates = [api_product.get("thumbnail")]
+        candidates += response.css(".swiper-product-gallery img::attr(src)").getall()
+        candidates.append(response.xpath("//meta[@property='og:image']/@content").get())
+        image_urls = product_image_urls(candidates)
+        if image_urls:
+            loader.add_value("file_urls", image_urls)
 
         # API returns prices as floats in scientific notation (e.g. 1.69e+06),
         # so we cast to int BEFORE str() to avoid a trailing ".0" that the
@@ -190,16 +226,20 @@ class CellphoneSSpider(BaseProductSpider):
         )
 
         loader.add_value("days_for_return", "30")
-        loader.add_value("warranty_duration", "12")
+        # warranty: not on the search API and not parsed from the page yet -> left empty (ETL stores -1);
+        # the hard-coded "12" it used to send was not read from any source.
 
-        loader.add_css("description", ".cps-block-content ::text")
-        loader.add_css("short_description", ".cps-block-content strong::text")
+        # the page is a Next.js app since 2026: article in .cps-content-introduction, rating in the
+        # JSON-LD Product aggregateRating (missing when the product has no review -> rating left empty)
+        loader.add_css("description", CELLPHONES_DESCRIPTION_CSS)
+        short = jsonld_description(response.text)
+        if short:
+            loader.add_value("short_description", short)
 
-        rating_text = response.css(".box-rating span:first-of-type::text").get()
-        if rating_text and rating_text.strip():
-            loader.add_value("product_rating", rating_text.strip())
-
-        loader.add_css("review_count", ".box-rating .total-rating::text")
+        rating = jsonld_rating(response.text, count_key="reviewCount")
+        if rating["rating"] is not None:
+            loader.add_value("product_rating", str(rating["rating"]))
+        loader.add_value("review_count", str(rating["count"]))
 
         loader.add_value("scraped_at", datetime.now(timezone.utc).timestamp())
 
@@ -209,8 +249,6 @@ class CellphoneSSpider(BaseProductSpider):
         # page has no rating, reviews, or description (e.g. brand-new products).
         item.setdefault("description", "")
         item.setdefault("short_description", "")
-        item.setdefault("product_rating", -1)
-        item.setdefault("review_count", 0)
 
         return item
 

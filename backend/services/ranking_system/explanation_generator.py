@@ -45,10 +45,13 @@ def _call_ollama_explanations(query, top_4):
         reviews = int(getattr(p, 'review_count', 0) or 0)
         co2e = getattr(p, 'co2e_kg', None)
         co2_str = f"{co2e}kg" if co2e is not None else "N/A"
+        # no rating on the shop (NULL) -> say so instead of "0.0/5"
+        rating_str = (f"{rating:.1f}/5 ({reviews} reviews)"
+                      if getattr(p, 'product_rating', None) is not None else "no rating yet")
 
         prompt += (
             f"Rank #{idx} [ID: {pid}]: {pname} | Price: {final_price:,.0f} VND (Discount: {disc_pct}%) | "
-            f"Rating: {rating:.1f}/5 ({reviews} reviews) | CO2e: {co2_str}\n"
+            f"Rating: {rating_str} | CO2e: {co2_str}\n"
         )
 
     prompt += (

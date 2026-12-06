@@ -1,14 +1,40 @@
 import json
 import re
 import unicodedata
+import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import urlencode, urlparse
 
 import scrapy
 from scrapy.http import HtmlResponse
 
+from scrapers.base import politeness
+from scrapers.base.politeness import robots_text_from_html
+from scrapers.base.ratings import phongvu_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.phongvu.loader import PhongVuLoader
+
+ROBOTS_USER_AGENT = "Mozilla/5.0"
+
+# Product URL prefix -> category label (the ETL taxonomy maps these labels onto its slugs).
+# e.g. /dien-thoai-di-dong-honor-600-5g--s260600961, /may-tinh-bang-xiaomi-pad-7--s250419082
+URL_PREFIX_CATEGORY = (
+    ("dien-thoai-", "smartphone"),
+    ("laptop-", "laptop"),
+    ("may-tinh-bang-", "tablet"),
+    ("man-hinh-", "computer_monitor"),
+    ("dong-ho-thong-minh-", "smartwatch"),
+    ("tai-nghe-", "earphone"),
+)
+
+
+def category_from_url(link: str):
+    """In-scope category of a Phong Vu product link from its slug, or None (rings, lenses, mice...)."""
+    slug = urlparse(link).path.lstrip("/")
+    for prefix, category in URL_PREFIX_CATEGORY:
+        if slug.startswith(prefix):
+            return category
+    return None
 
 
 class PhongVuSpider(BaseProductSpider):
@@ -34,24 +60,39 @@ class PhongVuSpider(BaseProductSpider):
     FLARESOLVERR_MAX_RETRIES = 2  # so lan thu lai khi trang load hut / con challenge
 
     CATEGORY_URLS = {
+        # Listing pages for the 6 in-scope categories (docs/TASKS.md), checked 06/12/2026 through
+        # FlareSolverr. Phong Vu has no phone-only page: phones are listed on the mixed
+        # "dien-thoai-may-tinh-bang-phu-kien" page (/c/dien-thoai is a promotion page of mice and
+        # keyboards). Each product's category is taken from its URL (category_from_url).
         "laptop": "https://phongvu.vn/c/laptop",
         "smartphone": "https://phongvu.vn/c/dien-thoai-may-tinh-bang-phu-kien",
-        "earphone": "https://phongvu.vn/c/thiet-bi-am-thanh",
+        "earphone": "https://phongvu.vn/c/tai-nghe",
         "computer_monitor": "https://phongvu.vn/c/man-hinh-may-tinh",
         "tablet": "https://phongvu.vn/c/may-tinh-bang",
         "smartwatch": "https://phongvu.vn/c/dong-ho-thong-minh",
-        "speaker": "https://phongvu.vn/c/loa",
-        "keyboard": "https://phongvu.vn/c/ban-phim",
-        "mouse": "https://phongvu.vn/c/chuot-may-tinh",
-        "power_bank": "https://phongvu.vn/c/pin-sac-du-phong",
-        "desktop": "https://phongvu.vn/c/may-tinh-de-ban",
     }
 
     MAX_PAGES_PER_CATEGORY = 20
 
     # ---------- FlareSolverr helpers ----------
+    def _fetch_text_via_flaresolverr(self, url):
+        """Plain text of a page fetched through FlareSolverr (used for robots.txt, behind Cloudflare too)."""
+        payload = json.dumps({"cmd": "request.get", "url": url, "maxTimeout": self.FLARESOLVERR_TIMEOUT}).encode()
+        req = urllib.request.Request(self.FLARESOLVERR_URL, data=payload, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.FLARESOLVERR_TIMEOUT / 1000 + 30) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+        if data.get("status") != "ok":
+            raise RuntimeError(data.get("message") or "FlareSolverr error")
+        return robots_text_from_html((data.get("solution") or {}).get("response", ""))
+
     def _solve(self, url, callback, meta=None, priority=0):
-        """Gui URL cho FlareSolverr de no vuot Cloudflare + render JS ho."""
+        """Gui URL cho FlareSolverr de no vuot Cloudflare + render JS ho.
+        Requests go to FlareSolverr, so Scrapy's robots.txt middleware never sees phongvu.vn:
+        phongvu.vn/robots.txt is checked here; a forbidden URL is skipped (returns None)."""
+        if not politeness.allowed(url, ROBOTS_USER_AGENT, fetch=self._fetch_text_via_flaresolverr):
+            self.logger.warning("robots.txt forbids %s: skipped", url)
+            return None
         payload = {"cmd": "request.get", "url": url, "maxTimeout": self.FLARESOLVERR_TIMEOUT}
         return scrapy.Request(
             self.FLARESOLVERR_URL,
@@ -112,30 +153,35 @@ class PhongVuSpider(BaseProductSpider):
         )
 
     async def start(self):
+        self._seen_links = {}   # listing -> product links already queued (also ends pagination)
         for category, url in self.CATEGORY_URLS.items():
             yield self._solve(url, self.parse, {"category": category, "page": 1})
 
     def parse(self, response):
-        category = response.meta.get("category")
         page = response.meta.get("page", 1)
+        listing = response.meta.get("category")
 
-        raw_links = response.css("a::attr(href)").getall()
+        # Category comes from the product URL prefix, not from the page we are on: listing pages
+        # also carry recommended products (keyboards on a phone page) and the phone page mixes
+        # phones, tablets, watches and accessories. Anything outside the 6 categories is skipped.
+        seen = self._seen_links.setdefault(listing, set())
         product_links = []
-        seen_links = set()
-        for link in raw_links:
+        for link in response.css("a::attr(href)").getall():
             if "--s" not in link:
                 continue
-            absolute_link = response.urljoin(link)
-            if absolute_link in seen_links:
+            category = category_from_url(link)
+            absolute_link = response.urljoin(link).split("?")[0]
+            if category is None or absolute_link in seen:
                 continue
-            seen_links.add(absolute_link)
-            product_links.append(absolute_link)
+            seen.add(absolute_link)
+            product_links.append((absolute_link, category))
 
         if not product_links:
-            self.logger.warning("No product links found on %s", response.url)
+            # also the end of pagination: on 06/12/2026 ?page=2 returned the same products as page 1
+            self.logger.info("No new product links on %s: stop paging %s", response.url, listing)
             return
 
-        for link in product_links:
+        for link, category in product_links:
             yield self._solve(
                 link,
                 self.parse_product,
@@ -220,14 +266,17 @@ class PhongVuSpider(BaseProductSpider):
                 loader.add_value("description", description)
                 loader.add_value("short_description", description)
 
-        if product_ld:
-            rating = product_ld.get("aggregateRating") or {}
-            rv = rating.get("ratingValue")
-            rc = rating.get("reviewCount")
-            if rv is not None:
-                loader.add_value("product_rating", str(rv))
-            if rc is not None:
-                loader.add_value("review_count", str(rc))
+        # serverProduct.rating without the shop's own staff reviews (06/12/2026: every review seen was
+        # written from intern.seo@phongvu-office.vn); JSON-LD only when __NEXT_DATA__ has no rating.
+        rating = phongvu_rating(next_data)
+        if rating is None and product_ld:
+            agg = product_ld.get("aggregateRating") or {}
+            if agg.get("ratingValue") is not None and agg.get("reviewCount"):
+                rating = {"rating": agg.get("ratingValue"), "count": agg.get("reviewCount")}
+        if rating is not None:
+            if rating["rating"] is not None:
+                loader.add_value("product_rating", str(rating["rating"]))
+            loader.add_value("review_count", str(rating["count"]))
 
         visible_text = response.xpath(
             "//body//text()[not(ancestor::script) and not(ancestor::style)]"

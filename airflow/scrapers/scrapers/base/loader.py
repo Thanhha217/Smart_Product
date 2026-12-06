@@ -9,6 +9,23 @@ def keep_only_numbers(text):
     result = re.sub(r"\D", "", str(text))
     return int(result) if result else -2
 
+def warranty_months(text):
+    """'Bảo hành 2 năm' -> 24, 'Bảo hành 12 tháng' -> 12, '24' -> 24 (already months), else None.
+    keep_only_numbers alone turned '2 năm' into 2 months."""
+    if text is None:
+        return None
+    if isinstance(text, (int, float)):
+        return int(text) if text > 0 else None
+    s = str(text).lower()
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*(năm|nam|year|tháng|thang|month)?", s)
+    if not m:
+        return None
+    value = float(m.group(1).replace(",", "."))
+    unit = m.group(2) or "tháng"
+    months = value * 12 if unit in ("năm", "nam", "year") else value
+    return int(round(months)) if months > 0 else None
+
+
 def filter_empty_strings(values):
     """Filter out empty strings from a list"""
     return [v for v in values if v.strip()]
@@ -71,4 +88,5 @@ class BaseProductLoader(ItemLoader):
 
     days_for_return_in = MapCompose(keep_only_numbers)
 
-    warranty_duration_in = MapCompose(keep_only_numbers)
+    # months; text in years is converted, unknown stays empty (ETL stores -1)
+    warranty_duration_in = MapCompose(warranty_months)

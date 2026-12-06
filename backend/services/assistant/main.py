@@ -63,7 +63,7 @@ def _row(item: dict, category: str, horizons: tuple[int, ...]) -> tuple[dict, li
         "name": product["name"],
         "platform": item.get("platform_name"),
         "price_vnd": product.get("final_price"),
-        "rating": round((product.get("product_rating") or 0) * 5, 1),
+        "rating": round(product["product_rating"] * 5, 1) if product.get("product_rating") is not None else None,
         "review_count": product.get("review_count"),
         "annual_kwh": co2.annual_kwh,
         "kwh_source": co2.kwh_source,

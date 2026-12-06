@@ -155,3 +155,11 @@ def test_order_rejects_products_without_price():
         orders.create_order(MemoryStore(), [{"product_id": "9", "quantity": 1}], "mcp",
                             lambda pid: {"name": "X", "price_vnd": None, "co2e_kg": 1.0}, lambda cat: None)
     assert err.value.code == "missing_price" and err.value.status == 409
+
+
+def test_compare_row_keeps_a_missing_rating_empty():
+    """A product the shop shows no rating for stays empty, not 0 stars (rule 1)."""
+    rated, _, _, _ = main._row(LAPTOPS[0], "laptops", (6, 12))
+    unrated_item = {**LAPTOPS[0], "product": {**LAPTOPS[0]["product"], "product_rating": None, "review_count": 0}}
+    unrated, _, _, _ = main._row(unrated_item, "laptops", (6, 12))
+    assert rated["rating"] == 4.5 and unrated["rating"] is None

@@ -32,7 +32,8 @@ ADDONS = {}
 # USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
 # Obey robots.txt rules
-ROBOTSTXT_OBEY = False
+# Obey robots.txt (CLAUDE.md crawling rule). MWG listing and Phong Vu check it themselves (base/politeness.py).
+ROBOTSTXT_OBEY = True
 
 # Concurrency and throttling settings
 # CONCURRENT_REQUESTS = 16

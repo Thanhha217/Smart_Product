@@ -42,7 +42,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Sao lưu → xóa trùng theo (product_url, platform_id), giữ bản mới nhất có giá → thêm unique index `ux_product_url_platform` → giá 0 thành NULL → loại sản phẩm không giá khỏi FAISS → dựng lại FAISS.
   - Nghiệm thu: script audit in số trước/sau, lưu vào `docs/research/data/` kèm ngày.
 
-- [ ] **T5. Cào lại dữ liệu mới, pipeline định kỳ chạy thật**
+- [ ] **T5. Cào lại dữ liệu mới, pipeline định kỳ chạy thật** — phần code local xong 06/12/2026 (nhánh `feature/crawler-6-categories`): 6 danh mục ở cả 5 sàn, giá FPT từ API, robots.txt + Crawl-delay, Phong Vũ phân danh mục theo URL. Ưu tiên sàn dễ (FPT, CellphoneS, TGDĐ, ĐMX); Phong Vũ khó, không ưu tiên, trang lỗi thì bỏ qua. Còn: chạy Airflow + cào thật trên máy GPU. Xem [research/t5-crawler.md](research/t5-crawler.md)
   - Sửa airflow-scheduler (đang unhealthy); bật DAG FPT, CellphoneS, Phong Vũ, Điện Máy Xanh, TGDĐ — chỉ cho 6 danh mục trong phạm vi (Laptop, Màn hình, Máy tính bảng, Điện thoại, Đồng hồ, Tai nghe).
   - Chạy trọn Airflow → Kafka → etl-worker → Postgres/FAISS.
   - Lazada/Shopee/Tiki: làm thật hoặc gỡ khỏi giới thiệu và README.

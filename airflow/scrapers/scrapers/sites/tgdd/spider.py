@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.ratings import MWG_DESCRIPTION_XPATH, jsonld_description, jsonld_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.tgdd.loader import TGDDLoader
 from scrapers.sites.tgdd.listing import get_listing_items
@@ -15,8 +16,9 @@ class TGDDSpider(BaseProductSpider):
 
     custom_settings = {
         "ITEM_PIPELINES": {"scrapers.base.pipeline.KafkaPipeline": 300},
-        "DOWNLOAD_DELAY": 1,
-        "CONCURRENT_REQUESTS_PER_DOMAIN": 8,
+        # thegioididong.com/robots.txt asks Crawl-delay: 5 (checked 06/12/2026)
+        "DOWNLOAD_DELAY": 5,
+        "CONCURRENT_REQUESTS_PER_DOMAIN": 1,
         "AUTOTHROTTLE_ENABLED": False,
     }
 
@@ -224,8 +226,9 @@ class TGDDSpider(BaseProductSpider):
         final_price = str(listing_data.get("final_price") or "0")
         original_price = self.extract_original_price(response, final_price)
 
-        short_description = self.extract_short_description(response)
-        description = self.extract_description(response)
+        # article of the "Thông tin sản phẩm" tab; one-line JSON-LD summary as short description
+        description = [t for t in response.xpath(MWG_DESCRIPTION_XPATH).getall() if t.strip()]
+        short_description = jsonld_description(response.text) or self.extract_short_description(response)
 
         loader.add_value("url", str(response.url))
         loader.add_value("platform", "Thế Giới Di Động")
@@ -246,10 +249,12 @@ class TGDDSpider(BaseProductSpider):
 
         loader.add_value("short_description", short_description)
 
-        rating = str(self.extract_rating(response))
-        loader.add_value("product_rating", rating)
-        loader.add_value("seller_rating", -1)
-        loader.add_value("review_count", str(self.extract_review_count(response)))
+        # JSON-LD aggregateRating: ratingValue over ratingCount star ratings. On 06/12/2026 ratingCount
+        # equalled the "Đã bán" figure and ~all ratings were 5 stars (docs/research/t5-crawler.md).
+        rating = jsonld_rating(response.text, count_key="ratingCount")
+        if rating["rating"] is not None:
+            loader.add_value("product_rating", str(rating["rating"]))
+        loader.add_value("review_count", str(rating["count"]))
 
         # Keep as string because loader processors may expect text.
         loader.add_value("free_delivery", False)
