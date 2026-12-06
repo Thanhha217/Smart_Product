@@ -10,6 +10,7 @@ from scrapy.http import HtmlResponse
 
 from scrapers.base import politeness
 from scrapers.base.politeness import robots_text_from_html
+from scrapers.base.ratings import phongvu_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.phongvu.loader import PhongVuLoader
 
@@ -265,14 +266,17 @@ class PhongVuSpider(BaseProductSpider):
                 loader.add_value("description", description)
                 loader.add_value("short_description", description)
 
-        if product_ld:
-            rating = product_ld.get("aggregateRating") or {}
-            rv = rating.get("ratingValue")
-            rc = rating.get("reviewCount")
-            if rv is not None:
-                loader.add_value("product_rating", str(rv))
-            if rc is not None:
-                loader.add_value("review_count", str(rc))
+        # serverProduct.rating without the shop's own staff reviews (06/12/2026: every review seen was
+        # written from intern.seo@phongvu-office.vn); JSON-LD only when __NEXT_DATA__ has no rating.
+        rating = phongvu_rating(next_data)
+        if rating is None and product_ld:
+            agg = product_ld.get("aggregateRating") or {}
+            if agg.get("ratingValue") is not None and agg.get("reviewCount"):
+                rating = {"rating": agg.get("ratingValue"), "count": agg.get("reviewCount")}
+        if rating is not None:
+            if rating["rating"] is not None:
+                loader.add_value("product_rating", str(rating["rating"]))
+            loader.add_value("review_count", str(rating["count"]))
 
         visible_text = response.xpath(
             "//body//text()[not(ancestor::script) and not(ancestor::style)]"

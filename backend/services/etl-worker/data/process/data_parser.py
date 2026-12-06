@@ -6,6 +6,23 @@ from data.schemes.category import Category
 from data.schemes.image import Image
 from taxonomy.matcher import match_category
 
+def rating_or_none(value):
+    """0-1 rating from the crawler; missing or the old -1 / -2 "unknown" markers -> None (NULL)."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if 0 <= value <= 1 else None
+
+
+def count_or_none(value):
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        return None
+    return value if value >= 0 else None
+
+
 def parse_product_data(data: dict):
     
     original_price = data.get("original_price", 0.0)
@@ -52,8 +69,8 @@ def parse_product_data(data: dict):
         original_price=original_price,
         final_price=final_price,
         description=data.get("short_description", ""),
-        product_rating=data.get("product_rating", 0.0),
-        review_count=data.get("review_count", 0),
+        product_rating=rating_or_none(data.get("product_rating")),
+        review_count=count_or_none(data.get("review_count")),
         scraped_at=data.get("scraped_at", 0.0),
         raw_category=raw_category,
     )

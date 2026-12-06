@@ -3,6 +3,7 @@ import json
 
 from scrapy import Request
 
+from scrapers.base.ratings import fpt_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.fpt_shop.loader import FptShopLoader, fpt_api_fields, is_accessory
 from functools import partial
@@ -114,7 +115,15 @@ class FptShopSpider(BaseProductSpider):
             loader.add_value("final_price", str(api["final_price"]))
         if api["original_price"]:
             loader.add_value("original_price", str(api["original_price"]))
-        if api["product_rating"] is not None:
+        # rating + count from the page's flight data (`comment` object). FPT's JSON-LD aggregateRating
+        # is hard-coded (4.9, and 89 reviews for a product with none) and is never read. The category
+        # API's averageScore has no count: fallback only when the page block is missing.
+        page_rating = fpt_rating(response.text)
+        if page_rating is not None:
+            if page_rating["rating"] is not None:
+                loader.add_value("product_rating", str(page_rating["rating"]))
+            loader.add_value("review_count", str(page_rating["count"]))
+        elif api["product_rating"] is not None:
             loader.add_value("product_rating", str(api["product_rating"]))
         if api["warranty_text"]:
             loader.add_value("warranty_duration", api["warranty_text"])

@@ -35,10 +35,25 @@ Lệnh: `scrapy crawl <sàn> -s ITEM_PIPELINES={} -s CLOSESPIDER_ITEMCOUNT=3 -O 
 | ĐMX | 19 laptop | 19 điện thoại |
 | Phong Vũ | 5 mẫu, Galaxy Tab gán "smartphone" | 10 mẫu: màn hình 8, máy tính bảng 1 (Galaxy Tab), tai nghe 1 |
 
+## Điểm đánh giá, số review, mô tả, lọc hàng cũ (06/12/2026)
+
+Các trang sản phẩm đều đã chuyển sang Next.js nên selector cũ trả rỗng/0. Nguồn đọc mới (`scrapers/base/ratings.py`), kiểm tra trên trang thật lưu ngày 06/12/2026 (bản cắt gọn trong `airflow/scrapers/tests/fixtures/`):
+
+| Sàn | Điểm + số đánh giá | Mô tả |
+|---|---|---|
+| CellphoneS | JSON-LD `aggregateRating` (`ratingValue`, `reviewCount`) — iPhone 16 Pro Max 4,9/370; màn hình Odyssey G4 không có khối → trống | `#content-editor` (bỏ tiêu đề; div `.cps-content-introduction` rỗng) |
+| TGDĐ, ĐMX | JSON-LD `aggregateRating` (`ratingValue`, `ratingCount`) — HP 245 G10 4,9/8.213 | tab "Thông tin sản phẩm" (`#description-text-detail` trong section có tiêu đề đó; id này lặp lại ở khối bảo hành) |
+| FPT Shop | đối tượng `comment` trong dữ liệu Next.js (`self.__next_f`): `rating` = số lượt chấm, `ratingItems` = phân bố sao → điểm = trung bình đúng của phân bố. **Không đọc JSON-LD**: FPT gán cứng 4,9 sao và 89 đánh giá kể cả sản phẩm chưa có đánh giá nào (tai nghe Black Shark C3: trang ghi 0 đánh giá, JSON-LD ghi 89) | `#MoTaSanPham` (không đổi) |
+| Phong Vũ | `__NEXT_DATA__` → `serverProduct.rating`; bỏ đánh giá viết từ tài khoản nhân viên (`@phongvu-office.vn` — mọi đánh giá thấy được ngày 06/12 đều của `intern.seo@…`). Khi tổng số > số đánh giá nhúng trong trang, giữ điểm tổng của sàn | không đổi |
+
+- Sản phẩm chưa có đánh giá: `product_rating` = **NULL** (không còn 0 hay 5 sao mặc định), `review_count` = 0. ETL: cột `product_rating`, `review_count` thành nullable (`ALTER ... DROP NOT NULL` khi khởi động); giá trị cũ -1 / ngoài 0..1 → NULL. Ranking: rating NULL tính như 0 review (trung bình tiên nghiệm Bayes) — y như trước; prompt giải thích ghi "no rating yet" thay vì "0.0/5". Assistant (bảng so sánh): rating NULL → trống, không còn 0 sao.
+- Lưu ý chất lượng dữ liệu: số `ratingCount` của TGDĐ/ĐMX rất lớn và gần như toàn 5 sao (số lượt chấm sau mua, không phải bình luận); FPT nhiều sản phẩm 5,0. Đây là số sàn công bố, không phải đánh giá độc lập.
+- **Lọc hàng cũ CellphoneS**: API tìm kiếm trả lẫn máy cũ/đã kích hoạt/trưng bày (06/12: 32/60 kết quả). Bỏ khi `product_condition` ≠ "Mới"; nếu API không có trường này thì dò tên ("cũ", "đã kích hoạt", "hàng trưng bày", "like new"…).
+- Crawl thử thật (06/12, 4 sản phẩm/sàn, `ITEM_PIPELINES={}`): CellphoneS 5/6 laptop chưa có đánh giá → NULL/0, 1 máy 5,0/1; mô tả ~5.000 ký tự. FPT tai nghe: 4,99/197, 5,0/38…; mô tả ~3.000–4.000 ký tự.
+
 ## Còn thiếu / chưa làm
 
-- **Điểm đánh giá và số review**: TGDĐ/ĐMX trả 0, CellphoneS/Phong Vũ trống; FPT có `averageScore` nhưng không có số review (nhiều sản phẩm 5/5, chưa rõ là điểm thật hay mặc định).
-- **Mô tả**: TGDĐ, ĐMX, CellphoneS vẫn rỗng.
+- **Mô tả ĐMX**: một số trang ĐMX không có tab "Thông tin sản phẩm" → để trống.
 - **Bảo hành**: TGDĐ, ĐMX, CellphoneS, tai nghe FPT chưa đọc được → để trống.
 - **Số ngày đổi trả**: vẫn gán cố định 30 (FPT, TGDĐ, ĐMX, CellphoneS) / 10 (Phong Vũ) theo chính sách sàn; chưa ghi nguồn chính sách (luật 5).
 - CellphoneS: một số sản phẩm có giá 0 trên API (hàng sắp về) → ETL bỏ nếu cả hai giá đều 0.
@@ -49,7 +64,7 @@ Lệnh: `scrapy crawl <sàn> -s ITEM_PIPELINES={} -s CLOSESPIDER_ITEMCOUNT=3 -O 
 
 ## Test
 
-`airflow/scrapers/tests/test_scrapers.py` — 34 test, chạy không cần mạng:
+`airflow/scrapers/tests/test_scrapers.py` — 51 test, chạy không cần mạng:
 
 ```
 cd airflow/scrapers && pip install scrapy==2.16.0 scrapy-fake-useragent==1.4.4 pytest && python -m pytest -q tests

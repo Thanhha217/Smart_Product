@@ -190,3 +190,114 @@ def test_phongvu_stops_paging_when_a_page_brings_no_new_product():
 def test_no_spider_sends_a_hard_coded_warranty():
     for path in (ROOT / "scrapers" / "sites").rglob("spider.py"):
         assert 'add_value("warranty_duration", "12")' not in path.read_text(encoding="utf-8"), path
+
+
+# --- ratings, review counts, descriptions (trimmed real pages saved 06/12/2026 in tests/fixtures) ---
+from scrapers.base import ratings  # noqa: E402
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def page(name, url):
+    body = (FIXTURES / name).read_bytes()
+    return HtmlResponse(url=url, body=body, encoding="utf-8", request=Request(url))
+
+
+def test_cellphones_rating_and_review_count_come_from_jsonld():
+    assert ratings.jsonld_rating((FIXTURES / "cellphones_ip16.html").read_text(encoding="utf-8")) == {"rating": 4.9, "count": 370}
+
+
+def test_product_without_reviews_has_no_rating_instead_of_zero_stars():
+    assert ratings.jsonld_rating((FIXTURES / "cellphones_g4.html").read_text(encoding="utf-8")) == {"rating": None, "count": 0}
+    assert ratings.jsonld_rating("<html></html>") == {"rating": None, "count": 0}
+
+
+def test_tgdd_count_is_the_number_of_star_ratings():
+    html = (FIXTURES / "tgdd_hp.html").read_text(encoding="utf-8")
+    assert ratings.jsonld_rating(html, count_key="ratingCount") == {"rating": 4.9, "count": 8213}
+
+
+def test_fpt_rating_comes_from_the_page_data_not_the_fake_jsonld():
+    p1 = ratings.fpt_rating((FIXTURES / "fpt_p1.html").read_text(encoding="utf-8"))
+    assert p1["rating"] == 5.0 and p1["count"] == 195
+    p2_html = (FIXTURES / "fpt_p2.html").read_text(encoding="utf-8")
+    assert ratings.jsonld_rating(p2_html)["count"] == 89            # what the hard-coded JSON-LD claims
+    assert ratings.fpt_rating(p2_html) == {"rating": None, "count": 0, "distribution": ratings.fpt_rating(p2_html)["distribution"]}
+    assert ratings.fpt_rating("<html></html>") is None
+
+
+def test_fpt_rating_is_the_exact_mean_of_the_star_distribution():
+    html = ('self.__next_f.push([1,"{\\"comment\\":{\\"score\\":5,\\"rating\\":20,\\"comment\\":3,\\"ratingItems\\":'
+            '[{\\"score\\":5,\\"totalRating\\":19},{\\"score\\":4,\\"totalRating\\":1}]}}"])')
+    assert ratings.fpt_rating(html)["rating"] == 4.95 and ratings.fpt_rating(html)["count"] == 20
+
+
+def _pv(total, reviews, avg=5):
+    return {"props": {"pageProps": {"serverProduct": {"rating": {
+        "totalReviews": total, "averageRating": avg, "reviews": reviews}}}}}
+
+
+def test_phongvu_drops_reviews_written_by_its_own_staff():
+    staff = {"userContact": "intern.seo@phongvu-office.vn", "review": {"rating": 5}}
+    buyer = {"userContact": "an@gmail.com", "review": {"rating": 3}}
+    assert ratings.phongvu_rating(_pv(2, [staff, staff])) == {"rating": None, "count": 0}
+    assert ratings.phongvu_rating(_pv(2, [staff, buyer])) == {"rating": 3.0, "count": 1}
+    assert ratings.phongvu_rating(_pv(0, [])) == {"rating": None, "count": 0}
+    assert ratings.phongvu_rating(_pv(40, [staff], avg=4.5)) == {"rating": 4.5, "count": 40}   # partial page
+    assert ratings.phongvu_rating({}) is None
+
+
+def test_tgdd_item_has_rating_count_and_the_product_article_only():
+    url = "https://www.thegioididong.com/laptop/hp-15-fc0085au-a6vv8pa"
+    item = TGDDSpider().parse_product(page("tgdd_hp.html", url), listing_data={"name": "HP 15", "category": "Laptop",
+                                                                              "final_price": "10990000"})
+    assert abs(item["product_rating"] - 0.98) < 1e-9 and item["review_count"] == 8213
+    text = " ".join(item["description"]) if isinstance(item["description"], list) else item["description"]
+    assert text.strip() and "bảo hành" not in text.lower()[:40]
+    assert item.get("short_description")
+
+
+def test_dmx_page_without_article_leaves_description_empty():
+    url = "https://www.dienmayxanh.com/tai-nghe/thunder"
+    item = __import__("scrapers.sites.dienmayxanh.spider", fromlist=["x"]).DienmayxanhSpider().parse_product(
+        page("dmx_thunder.html", url), listing_data={"name": "Tai nghe", "category": "Tai nghe", "final_price": "390000"})
+    assert not item.get("description")
+
+
+def test_cellphones_item_without_reviews_sends_no_rating():
+    url = "https://cellphones.com.vn/g4.html"
+    api = {"url_path": "g4.html", "name": "Tai nghe G4", "display_price": 1.69e6, "display_root_price": 2e6}
+    item = cellphones.CellphoneSSpider().parse_product(page("cellphones_g4.html", url), api, "earphone")
+    assert "product_rating" not in item and item["review_count"] == 0
+    full = cellphones.CellphoneSSpider().parse_product(page("cellphones_ip16.html", url), api, "smartphone")
+    assert abs(full["product_rating"] - 0.98) < 1e-9 and full["review_count"] == 370 and full["description"]
+
+
+@pytest.mark.parametrize("product,used", [
+    ({"name": "iPhone 15 128GB", "product_condition": "Mới"}, False),
+    ({"name": "iPhone 15 128GB", "product_condition": "Cũ"}, True),
+    ({"name": "iPhone 13 128GB cũ đẹp"}, True),
+    ({"name": "Samsung Galaxy S24 - Đã kích hoạt"}, True),
+    ({"name": "iPad Air M2 cũ trầy xước"}, True),
+    ({"name": "Tai nghe Sony WH-1000XM5"}, False),
+])
+def test_cellphones_used_units_are_detected(product, used):
+    assert cellphones.is_used(product) is used
+
+
+def test_cellphones_search_page_skips_used_units():
+    products = [
+        {"name": "iPhone 15", "product_condition": "Mới", "url_path": "a.html", "category_objects": [{"uri": "mobile"}]},
+        {"name": "iPhone 15 cũ", "product_condition": "Cũ", "url_path": "b.html", "category_objects": [{"uri": "mobile"}]},
+    ]
+    body = json.dumps({"data": {"advanced_search": {"products": products, "meta": {"total": 2}}}}).encode()
+    response = HtmlResponse(url=cellphones.SEARCH_API_URL, body=body, encoding="utf-8", request=Request(cellphones.SEARCH_API_URL))
+    urls = [r.url for r in cellphones.CellphoneSSpider().parse(response, 1, "smartphone", "dien thoai")]
+    assert urls == ["https://cellphones.com.vn/a.html"]
+
+
+def test_cellphones_description_is_the_article_without_its_heading():
+    url = "https://cellphones.com.vn/iphone-16-pro-max.html"
+    api = {"url_path": "iphone-16-pro-max.html", "name": "iPhone 16 Pro Max", "display_price": 3e7, "display_root_price": 3e7}
+    item = cellphones.CellphoneSSpider().parse_product(page("cellphones_ip16.html", url), api, "smartphone")
+    assert "A18 Pro" in item["description"] and "Đặc điểm nổi bật" not in item["description"]

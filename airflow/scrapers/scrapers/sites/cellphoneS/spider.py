@@ -1,8 +1,10 @@
+import re
 import json
 from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.ratings import CELLPHONES_DESCRIPTION_CSS, jsonld_description, jsonld_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.cellphoneS.loader import CellphoneSLoader
 
@@ -73,6 +75,17 @@ query advanced_search {
 """
 
 
+USED_NAME = re.compile(r"\b(cũ|đã kích hoạt|hàng trưng bày|đổi bảo hành|like new|refurbished)\b", re.IGNORECASE)
+
+
+def is_used(product: dict) -> bool:
+    """Not a new unit: the search API's product_condition ("Mới" / "Cũ"), or the name when it is missing."""
+    condition = str(product.get("product_condition") or "").strip().lower()
+    if condition:
+        return condition != "mới"
+    return bool(USED_NAME.search(str(product.get("name") or "")))
+
+
 class CellphoneSSpider(BaseProductSpider):
     name = "cellphone_s"
     kafka_topic = "cellphone_s_topic"
@@ -114,6 +127,8 @@ class CellphoneSSpider(BaseProductSpider):
         for product in products:
             if self._get_category(product) != std_category:
                 continue
+            if is_used(product):
+                continue   # used / activated / display units (06/12/2026: 32 of 60 search results)
 
             yield scrapy.Request(
                 url=f"{BASE_URL}/{product['url_path']}",
@@ -190,14 +205,17 @@ class CellphoneSSpider(BaseProductSpider):
         # warranty: not on the search API and not parsed from the page yet -> left empty (ETL stores -1);
         # the hard-coded "12" it used to send was not read from any source.
 
-        loader.add_css("description", ".cps-block-content ::text")
-        loader.add_css("short_description", ".cps-block-content strong::text")
+        # the page is a Next.js app since 2026: article in .cps-content-introduction, rating in the
+        # JSON-LD Product aggregateRating (missing when the product has no review -> rating left empty)
+        loader.add_css("description", CELLPHONES_DESCRIPTION_CSS)
+        short = jsonld_description(response.text)
+        if short:
+            loader.add_value("short_description", short)
 
-        rating_text = response.css(".box-rating span:first-of-type::text").get()
-        if rating_text and rating_text.strip():
-            loader.add_value("product_rating", rating_text.strip())
-
-        loader.add_css("review_count", ".box-rating .total-rating::text")
+        rating = jsonld_rating(response.text, count_key="reviewCount")
+        if rating["rating"] is not None:
+            loader.add_value("product_rating", str(rating["rating"]))
+        loader.add_value("review_count", str(rating["count"]))
 
         loader.add_value("scraped_at", datetime.now(timezone.utc).timestamp())
 
@@ -207,8 +225,6 @@ class CellphoneSSpider(BaseProductSpider):
         # page has no rating, reviews, or description (e.g. brand-new products).
         item.setdefault("description", "")
         item.setdefault("short_description", "")
-        item.setdefault("product_rating", -1)
-        item.setdefault("review_count", 0)
 
         return item
 

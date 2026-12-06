@@ -26,6 +26,9 @@ def create_db_and_tables():
         with engine.begin() as conn:
             for column in ("co2e_explanation_vi", "co2e_category", "co2e_references", "co2e_detail", "co2e_breakdown"):
                 conn.execute(text(f"ALTER TABLE product ADD COLUMN IF NOT EXISTS {column} VARCHAR"))
+            # "no rating" is NULL, not 0 stars (crawler fix 06/12/2026); older tables were NOT NULL
+            for column in ("product_rating", "review_count"):
+                conn.execute(text(f"ALTER TABLE product ALTER COLUMN {column} DROP NOT NULL"))
             for column in ("source_url", "verification"):
                 conn.execute(text(f"ALTER TABLE carbonreference ADD COLUMN IF NOT EXISTS {column} VARCHAR"))
             # create_all makes no index beyond the primary keys, and a restored dump brings none.

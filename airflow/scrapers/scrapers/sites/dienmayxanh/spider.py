@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.ratings import MWG_DESCRIPTION_XPATH, jsonld_description, jsonld_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.dienmayxanh.loader import DienmayxanhLoader
 from scrapers.sites.dienmayxanh.listing import get_listing_items
@@ -52,18 +53,20 @@ class DienmayxanhSpider(BaseProductSpider):
         else:
             loader.add_value("original_price", listing_data.get("final_price"))
 
-        description = response.css(".description.tab-content .text-detail ::text").getall()
-        short_desc = response.css("#tab-1 ul li ::text").getall()
-
-        if len(description) != 0:
+        # article of the "Thông tin sản phẩm" tab (absent on some DMX pages -> left empty);
+        # one-line JSON-LD summary as short description
+        description = [t for t in response.xpath(MWG_DESCRIPTION_XPATH).getall() if t.strip()]
+        short_desc = jsonld_description(response.text)
+        if description:
             loader.add_value("description", description)
-        else:
-            loader.add_value("description", short_desc)
+        if short_desc:
+            loader.add_value("short_description", short_desc)
 
-        loader.add_value("short_description", short_desc)
-
-        loader.add_css("product_rating", ".vote-txt b::text")
-        loader.add_css("review_count", ".point-alltimerate::text")
+        # same data as TGDD: JSON-LD aggregateRating, ratingValue over ratingCount star ratings
+        rating = jsonld_rating(response.text, count_key="ratingCount")
+        if rating["rating"] is not None:
+            loader.add_value("product_rating", str(rating["rating"]))
+        loader.add_value("review_count", str(rating["count"]))
 
         # Actually free for most expensive products but no way to know without setting an adress
         loader.add_value("free_delivery", False)

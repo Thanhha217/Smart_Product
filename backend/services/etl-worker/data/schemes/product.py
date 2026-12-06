@@ -2,14 +2,17 @@ from sqlmodel import Field, SQLModel
 from sqlalchemy import Column
 
 from typing import List, Optional
+
+
 class ProductBase(SQLModel):
     name: str
     product_url: str
     original_price: float
     final_price: float
     description: str
-    product_rating: float
-    review_count: int
+    # 0-1 (shop's 0-5 rating / 5); NULL when the shop shows no rating -- never 0 for "no rating"
+    product_rating: Optional[float] = None
+    review_count: Optional[int] = None
     scraped_at: float # timestamp with ms after the coma
     # The category label exactly as the source sent it, kept so a bad mapping
     # can be found and audited without replaying Kafka.
