@@ -13,8 +13,11 @@ the old headless-browser listing entirely -- it is plain concurrent HTTP.
 """
 import json
 import logging
+import time
 import urllib.request
 from urllib.parse import urljoin
+
+from scrapers.base import politeness
 
 logger = logging.getLogger(__name__)
 
@@ -38,8 +41,12 @@ _TIMEOUT = 30
 
 
 def _fetch_page(base_url: str, category_id: int, page: int) -> tuple[str, int]:
-    """Return (html_fragment, total) for one page, or ("", 0) on failure."""
+    """Return (html_fragment, total) for one page, or ("", 0) on failure or when robots.txt forbids it.
+    Transient errors (e.g. the SSL EOF seen on 06/12/2026) are retried 3 times with back-off."""
     url = f"{base_url}/Category/FilterProductBox?c={category_id}&o={_SORT}&pi={page}"
+    if not politeness.allowed(url, USER_AGENT):
+        logger.warning("[mwg_listing] robots.txt forbids %s: skipped", url)
+        return "", 0
     req = urllib.request.Request(
         url,
         data=_BODY,
@@ -54,9 +61,12 @@ def _fetch_page(base_url: str, category_id: int, page: int) -> tuple[str, int]:
             "Accept": "*/*",
         },
     )
-    try:
+    def call():
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
-            data = json.loads(resp.read().decode("utf-8", "replace"))
+            return json.loads(resp.read().decode("utf-8", "replace"))
+
+    try:
+        data = politeness.with_retries(call)
     except Exception as exc:  # noqa: BLE001 - network/parse failures are non-fatal
         logger.error("[mwg_listing] page %d failed: %s", page, exc)
         return "", 0
@@ -109,8 +119,11 @@ def get_listing_items(
 
     seen: set[str] = set()
     items: list[dict] = []
+    delay = politeness.crawl_delay(base_url, USER_AGENT)   # robots.txt Crawl-delay (TGDD: 5 s), >= 1 s
 
     for page in range(1, _PAGE_CAP + 1):
+        if page > 1:
+            time.sleep(delay)
         fragment, total = _fetch_page(base_url, category_id, page)
         if not fragment:
             break

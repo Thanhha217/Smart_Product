@@ -32,10 +32,7 @@ CATEGORY_SEARCH_QUERIES = {
     "computer_monitor": "man hinh may tinh",
     "tablet": "may tinh bang",
     "smartwatch": "dong ho thong minh",
-    "speaker": "loa",
-    "mouse": "chuot may tinh",
-    "power_bank": "sac du phong",
-}
+}  # only the 6 in-scope categories (docs/TASKS.md)
 
 CATEGORY_URI_MAP = {
     "mobile": "smartphone",
@@ -82,8 +79,8 @@ class CellphoneSSpider(BaseProductSpider):
 
     custom_settings = {
         "ITEM_PIPELINES": {"scrapers.base.pipeline.KafkaPipeline": 300},
-        "DOWNLOAD_DELAY": 0,
-        "CONCURRENT_REQUESTS_PER_DOMAIN": 16,
+        "DOWNLOAD_DELAY": 1,
+        "CONCURRENT_REQUESTS_PER_DOMAIN": 4,
         "AUTOTHROTTLE_ENABLED": False,
     }
 
@@ -190,7 +187,8 @@ class CellphoneSSpider(BaseProductSpider):
         )
 
         loader.add_value("days_for_return", "30")
-        loader.add_value("warranty_duration", "12")
+        # warranty: not on the search API and not parsed from the page yet -> left empty (ETL stores -1);
+        # the hard-coded "12" it used to send was not read from any source.
 
         loader.add_css("description", ".cps-block-content ::text")
         loader.add_css("short_description", ".cps-block-content strong::text")

@@ -15,8 +15,9 @@ class TGDDSpider(BaseProductSpider):
 
     custom_settings = {
         "ITEM_PIPELINES": {"scrapers.base.pipeline.KafkaPipeline": 300},
-        "DOWNLOAD_DELAY": 1,
-        "CONCURRENT_REQUESTS_PER_DOMAIN": 8,
+        # thegioididong.com/robots.txt asks Crawl-delay: 5 (checked 06/12/2026)
+        "DOWNLOAD_DELAY": 5,
+        "CONCURRENT_REQUESTS_PER_DOMAIN": 1,
         "AUTOTHROTTLE_ENABLED": False,
     }
 

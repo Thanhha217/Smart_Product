@@ -1,5 +1,50 @@
 from scrapers.base.loader import BaseProductLoader
 from itemloaders.processors import MapCompose
 
+
 class FptShopLoader(BaseProductLoader):
     days_for_return_in = MapCompose(int)
+
+
+def is_accessory(item: dict) -> bool:
+    """The "smartwatch" listing also holds straps and chargers (productType "Phụ kiện ...")."""
+    return "phụ kiện" in str((item.get("productType") or {}).get("name", "")).lower()
+
+
+def fpt_api_fields(item: dict) -> dict:
+    """Fields read from one item of the FPT category API (papi .../fulltext-search-service/category).
+
+    final_price    currentPrice (price after the shop's discount), else price
+    original_price originalPrice, else price
+    product_rating averageScore on the API's own maxScore scale, as text for the loader (which divides
+                   by 5); None when the API gives no score -- never a default value
+    warranty_text  the "Bảo hành ..." key selling point, converted to months by the loader
+    """
+    def positive(value):
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return None
+        return int(value) if value > 0 else None
+
+    price = positive(item.get("price"))
+    score, max_score = item.get("averageScore"), item.get("maxScore") or 5
+    rating = None
+    try:
+        if score is not None and float(score) > 0 and float(max_score) > 0:
+            rating = round(float(score) / float(max_score) * 5.0, 3)
+    except (TypeError, ValueError):
+        rating = None
+
+    warranty = next((p.get("title") for p in item.get("keySellingPoints") or []
+                     if "bảo hành" in str(p.get("title", "")).lower()), None)
+    image = (item.get("image") or {}).get("src")
+    return {
+        "name": item.get("displayName") or item.get("name"),
+        "product_type": (item.get("productType") or {}).get("name"),
+        "final_price": positive(item.get("currentPrice")) or price,
+        "original_price": positive(item.get("originalPrice")) or price,
+        "product_rating": rating,
+        "warranty_text": warranty,
+        "file_urls": [image] if image else [],
+    }

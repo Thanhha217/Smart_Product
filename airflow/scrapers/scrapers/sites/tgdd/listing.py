@@ -12,13 +12,7 @@ CATEGORIES = {
     5697: "Màn hình máy tính",
     522: "Máy tính bảng",
     7077: "Đồng hồ thông minh",
-    2162: "Loa",
-    86: "Chuột",
-    4547: "Bàn phím",
-    5698: "Máy tính để bàn",
-    57: "Sạc dự phòng",
-    75: "USB",
-}
+}  # only the 6 in-scope categories (docs/TASKS.md)
 
 
 def get_listing_items() -> list[dict]:
