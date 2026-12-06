@@ -301,3 +301,45 @@ def test_cellphones_description_is_the_article_without_its_heading():
     api = {"url_path": "iphone-16-pro-max.html", "name": "iPhone 16 Pro Max", "display_price": 3e7, "display_root_price": 3e7}
     item = cellphones.CellphoneSSpider().parse_product(page("cellphones_ip16.html", url), api, "smartphone")
     assert "A18 Pro" in item["description"] and "Đặc điểm nổi bật" not in item["description"]
+
+
+# --- image links (06/12/2026: FPT links carried a bracketed resize filter, CellphoneS og:image was a 404) ---
+from scrapers.sites.fpt_shop.loader import fpt_image_url  # noqa: E402
+
+FPT_IMG = ("https://cdn2.fptshop.com.vn/unsafe/750x0/filters:format(webp):quality(75)/"
+           "tai_nghe_anker_k20i_den_3_c7041e1aed.jpg")
+
+
+def test_fpt_image_link_has_no_resize_filter_or_brackets():
+    clean = fpt_image_url(FPT_IMG)
+    assert clean == "https://cdn2.fptshop.com.vn/unsafe/750x0/tai_nghe_anker_k20i_den_3_c7041e1aed.jpg"
+    assert "(" not in clean and fpt_image_url(clean) == clean
+    assert fpt_api_fields({"image": {"src": FPT_IMG}})["file_urls"] == [clean]
+
+
+@pytest.mark.parametrize("value,url", [
+    ("/t/e/text_d_i_1__4_72.png", "https://cdn.cellphones.com.vn/media/catalog/product/t/e/text_d_i_1__4_72.png"),
+    ("https://cdn2.cellphones.com.vn/x/media//t/e/text_d_i_1__4_72.png",          # the page's broken og:image
+     "https://cdn.cellphones.com.vn/media/catalog/product/t/e/text_d_i_1__4_72.png"),
+    ("https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:100/plain/https://cellphones.com.vn/media/catalog/"
+     "product/l/a/laptop_asus_zenbook_14_-_1.png",
+     "https://cdn.cellphones.com.vn/media/catalog/product/l/a/laptop_asus_zenbook_14_-_1.png"),
+    ("https://cdn2.cellphones.com.vn/x/media/wysiwyg/placehoder.png", None),
+    ("", None),
+])
+def test_cellphones_image_links_point_to_the_catalog_picture(value, url):
+    assert cellphones.cellphones_image_url(value) == url
+
+
+def test_cellphones_item_takes_api_thumbnail_then_gallery_not_the_broken_og_image():
+    url = "https://cellphones.com.vn/laptop-asus-zenbook-14.html"
+    gallery = "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:100/plain/https://cellphones.com.vn/media/catalog/product/l/a/z_-_1.png"
+    html = ('<html><head><meta property="og:image" content="https://cdn2.cellphones.com.vn/x/media//t/e/z.png"/></head>'
+            '<body><div class="swiper swiper-product-gallery"><img src="https://cdn2.cellphones.com.vn/x/media/wysiwyg/placehoder.png"/>'
+            f'<img src="{gallery}"/><img src="{gallery}"/></div></body></html>')
+    response = HtmlResponse(url=url, body=html.encode(), encoding="utf-8", request=Request(url))
+    api = {"url_path": "laptop-asus-zenbook-14.html", "name": "Zenbook 14", "display_price": 3e7,
+           "display_root_price": 3e7, "thumbnail": "/t/e/z.png"}
+    item = cellphones.CellphoneSSpider().parse_product(response, api, "laptop")
+    assert item["file_urls"] == ["https://cdn.cellphones.com.vn/media/catalog/product/t/e/z.png",
+                                 "https://cdn.cellphones.com.vn/media/catalog/product/l/a/z_-_1.png"]

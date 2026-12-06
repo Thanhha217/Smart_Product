@@ -86,6 +86,38 @@ def is_used(product: dict) -> bool:
     return bool(USED_NAME.search(str(product.get("name") or "")))
 
 
+IMAGE_BASE = "https://cdn.cellphones.com.vn/media/catalog/product/"
+IMAGES_PER_PRODUCT = 2
+
+
+def cellphones_image_url(value) -> str | None:
+    """A working product image URL from a thumbnail path, a resized CDN URL or the page's og:image.
+    Resized URLs (".../plain/https://cellphones.com.vn/media/catalog/product/...") are unwrapped to the
+    original; og:image's "/media//t/e/x.png" (404) is repaired to "/media/catalog/product/t/e/x.png".
+    Anything that is not a catalog product picture (logos, placeholders) gives None."""
+    value = str(value or "").strip()
+    if not value:
+        return None
+    if not value.startswith("http"):
+        return IMAGE_BASE + value.lstrip("/")
+    if "/plain/" in value:
+        value = value.split("/plain/", 1)[1]
+    value = value.replace("/media//", "/media/catalog/product/")
+    if "/media/catalog/product/" not in value:
+        return None
+    return IMAGE_BASE + value.split("/media/catalog/product/", 1)[1]
+
+
+def product_image_urls(candidates, limit: int = IMAGES_PER_PRODUCT) -> list[str]:
+    """First `limit` distinct product images, in order."""
+    out: list[str] = []
+    for value in candidates:
+        url = cellphones_image_url(value)
+        if url and url not in out:
+            out.append(url)
+    return out[:limit]
+
+
 class CellphoneSSpider(BaseProductSpider):
     name = "cellphone_s"
     kafka_topic = "cellphone_s_topic"
@@ -167,22 +199,14 @@ class CellphoneSSpider(BaseProductSpider):
         loader.add_value("name", api_product["name"])
         loader.add_value("category", std_category)
 
-        image_url = response.xpath("//meta[@property='og:image']/@content").get()
-
-        if not image_url or not image_url.strip():
-            image_url = response.css(".box-product-infomation-img img::attr(src)").get()
-
-        if not image_url:
-            thumbnail = api_product.get("thumbnail")
-            if thumbnail:
-                if thumbnail.startswith("http"):
-                    image_url = thumbnail
-                else:
-                    clean_path = thumbnail.lstrip("/")
-                    image_url = f"https://cdn.cellphones.com.vn/media/catalog/product/{clean_path}"
-
-        if image_url:
-            loader.add_value("file_urls", [image_url])
+        # thumbnail of the search API first (the listing picture), then the product gallery.
+        # The page's og:image is broken: it drops "catalog/product/" from the path (404, 06/12/2026).
+        candidates = [api_product.get("thumbnail")]
+        candidates += response.css(".swiper-product-gallery img::attr(src)").getall()
+        candidates.append(response.xpath("//meta[@property='og:image']/@content").get())
+        image_urls = product_image_urls(candidates)
+        if image_urls:
+            loader.add_value("file_urls", image_urls)
 
         # API returns prices as floats in scientific notation (e.g. 1.69e+06),
         # so we cast to int BEFORE str() to avoid a trailing ".0" that the

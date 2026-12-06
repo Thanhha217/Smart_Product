@@ -5,7 +5,7 @@ from scrapy import Request
 
 from scrapers.base.ratings import fpt_rating
 from scrapers.base.spider import BaseProductSpider
-from scrapers.sites.fpt_shop.loader import FptShopLoader, fpt_api_fields, is_accessory
+from scrapers.sites.fpt_shop.loader import FptShopLoader, fpt_api_fields, fpt_image_url, is_accessory
 from functools import partial
 
 
@@ -109,7 +109,7 @@ class FptShopSpider(BaseProductSpider):
         image_urls = response.css(
             '#ThongTinSanPham > section:nth-of-type(2) > div:first-child > div:first-child > div:first-child > div:first-child > div:first-child > .swiper-slide .\\!\\[width\\:50\\%\\] img::attr(src)'
         ).getall()[:IMAGES_PER_PRODUCT]
-        loader.add_value("file_urls", image_urls or api["file_urls"])
+        loader.add_value("file_urls", [fpt_image_url(u) for u in image_urls] or api["file_urls"])
 
         if api["final_price"]:
             loader.add_value("final_price", str(api["final_price"]))

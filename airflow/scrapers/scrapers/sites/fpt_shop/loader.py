@@ -1,5 +1,16 @@
+import re
+
 from scrapers.base.loader import BaseProductLoader
 from itemloaders.processors import MapCompose
+
+_FPT_FILTERS = re.compile(r"/filters:[^/]*/")
+
+
+def fpt_image_url(url: str) -> str:
+    """Original image without the CDN's resize filter segment ("filters:format(webp):quality(75)/").
+    The brackets in that segment cut the link when it is shown or shared; without it the CDN returns
+    the original JPEG/PNG (checked 06/12/2026: 750x750 WebP vs ~100 KB JPEG, same picture)."""
+    return _FPT_FILTERS.sub("/", url) if url else url
 
 
 class FptShopLoader(BaseProductLoader):
@@ -46,5 +57,5 @@ def fpt_api_fields(item: dict) -> dict:
         "original_price": positive(item.get("originalPrice")) or price,
         "product_rating": rating,
         "warranty_text": warranty,
-        "file_urls": [image] if image else [],
+        "file_urls": [fpt_image_url(image)] if image else [],
     }

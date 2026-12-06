@@ -51,6 +51,8 @@ Các trang sản phẩm đều đã chuyển sang Next.js nên selector cũ tr�
 - **Lọc hàng cũ CellphoneS**: API tìm kiếm trả lẫn máy cũ/đã kích hoạt/trưng bày (06/12: 32/60 kết quả). Bỏ khi `product_condition` ≠ "Mới"; nếu API không có trường này thì dò tên ("cũ", "đã kích hoạt", "hàng trưng bày", "like new"…).
 - Crawl thử thật (06/12, 4 sản phẩm/sàn, `ITEM_PIPELINES={}`): CellphoneS 5/6 laptop chưa có đánh giá → NULL/0, 1 máy 5,0/1; mô tả ~5.000 ký tự. FPT tai nghe: 4,99/197, 5,0/38…; mô tả ~3.000–4.000 ký tự.
 
+- **Link ảnh** (06/12): `og:image` của CellphoneS thiếu `catalog/product/` → 6/6 link mẫu lỗi 404. Giờ lấy `thumbnail` của API rồi ảnh trong bộ sưu tập (`.swiper-product-gallery`), dạng `cdn.cellphones.com.vn/media/catalog/product/...`. FPT: bỏ đoạn `filters:format(webp):quality(75)/` (dấu ngoặc làm link bị cắt khi chia sẻ) → ảnh gốc JPEG/PNG. Crawl thử: 13/13 link ảnh của 6 sản phẩm trả HTTP 200.
+
 ## Còn thiếu / chưa làm
 
 - **Mô tả ĐMX**: một số trang ĐMX không có tab "Thông tin sản phẩm" → để trống.
@@ -64,7 +66,7 @@ Các trang sản phẩm đều đã chuyển sang Next.js nên selector cũ tr�
 
 ## Test
 
-`airflow/scrapers/tests/test_scrapers.py` — 51 test, chạy không cần mạng:
+`airflow/scrapers/tests/test_scrapers.py` — 58 test, chạy không cần mạng:
 
 ```
 cd airflow/scrapers && pip install scrapy==2.16.0 scrapy-fake-useragent==1.4.4 pytest && python -m pytest -q tests
