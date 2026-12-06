@@ -31,7 +31,12 @@ def compute_features(product_list, product_similarities):
     robust_prices = np.array(robust_score_min_max(price_list))
 
     # Product Rating
-    product_ratings = np.array([((p.review_count * p.product_rating) + (CONFIDENCE_VALUE * AVERAGE_RATING)) / (p.review_count + CONFIDENCE_VALUE) for p in product_list])
+    # Bayesian average; a product without rating (NULL) gets the prior, as one with 0 reviews did
+    def _bayes(p):
+        count = (p.review_count or 0) if p.product_rating is not None else 0
+        rating = p.product_rating if p.product_rating is not None else 0.0
+        return ((count * rating) + (CONFIDENCE_VALUE * AVERAGE_RATING)) / (count + CONFIDENCE_VALUE)
+    product_ratings = np.array([_bayes(p) for p in product_list])
 
     # Seller rating
     seller_ratings = np.array([p.seller_rating if p.seller_rating != -1 else AVERAGE_RATING for p in product_list])
