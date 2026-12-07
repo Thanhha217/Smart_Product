@@ -7,7 +7,7 @@ Ngày: 08/12/2026. Nhánh `feature/product-specs`.
 1. **Crawler đọc bảng thông số** của từng trang sản phẩm (`airflow/scrapers/scrapers/base/specs.py`) và gửi kèm tin Kafka: `specs: [{group, key, value}]`. Chỉ đọc dữ liệu có cấu trúc mà sàn đặt sẵn trong trang (không bóc chữ giao diện, không thêm request).
 2. **Bảng `product_spec`** (etl-worker tạo và ghi): `product_id`, `group_name`, `spec_key`, `spec_value` (đúng chữ của sàn), `source_url` (trang lấy về), `scraped_at`. Cào lại thì thay bộ thông số của sản phẩm đó; tin không kèm thông số (crawler cũ) giữ bộ cũ.
 
-Chưa làm (phần 2): chuẩn hóa (kg, inch, GB, mAh, năm), API `GET /api/products/{id}/specs`, hộp "Inside the machine" đọc từ API, xóa `frontend/src/lib/teardown.js`.
+Phần 2 (chuẩn hóa, API, hộp "Inside the machine"): xem mục [Phần 2](#phần-2-chuẩn-hóa-api-hộp-inside-the-machine) cuối trang.
 
 ## Nguồn thông số theo sàn
 
@@ -40,3 +40,40 @@ Kiểm tra trên 28 trang mẫu do máy GPU lấy từ database staging (1 trang
 ## Đưa vào staging
 
 Sau khi merge: rebuild `etl-worker` và `crawler`, cào lại (`MAX_ITEMS_PER_CATEGORY=30`) để các sản phẩm đã có nhận thông số (mỗi URL cập nhật dòng cũ). Lệnh: [deploy/run-staging.md](../deploy/run-staging.md).
+
+## Phần 2: chuẩn hóa, API, hộp "Inside the machine"
+
+Nhánh `feature/specs-api`, 08/12/2026.
+
+### Chuẩn hóa (`backend/services/db-search/spec_normalize.py`)
+
+Đọc số từ đúng dòng của sàn; mỗi số trả kèm dòng gốc (`from_key`, `from_value`) để giao diện hiện được chữ của sàn bên cạnh.
+
+| Trường | Đọc từ khóa (so không dấu, nguyên khóa) | Ví dụ thật |
+|---|---|---|
+| `weight_kg` | Khối lượng (máy), Trọng lượng, Cân nặng; nếu không có thì phần "Nặng …" trong ô gộp "Kích thước(, khối lượng)" | "Nặng 1.36 kg" → 1.36; "… - Nặng 50.3g" → 0.0503; "295 g" → 0.295 |
+| `screen_inch` | Kích thước màn hình, Màn hình, Kích thước mặt đồng hồ — chỉ khi có đơn vị inch / `"` | "14 inch", `14" ( 1920 x 1200 )`, "8.8 inches"; "44 mm" → không có số |
+| `ram_gb`, `storage_gb` | RAM / Dung lượng RAM; Ổ cứng, Lưu trữ, Bộ nhớ (trong) | "1 x 8GB DDR5" → 8; "2 × 16 GB" → 32; "128 MB" → 0.125; "1 TB" → 1024 |
+| `battery_mah`, `battery_wh` | Pin, Dung lượng pin, Thông tin Pin | "6500 mAh"; "3-cell Li-ion, 41 Wh" → 41 |
+| `release_year` | Thời điểm / Thời gian ra mắt | "05/2026" → 2026 |
+| `origin` | Sản xuất tại, Xuất xứ, Nơi sản xuất (**không** "Hãng sản xuất" — đó là thương hiệu) | "Trung Quốc"; "Đang cập nhật" → không có |
+
+Chỉ có hai phép tính, đều trên số ghi trong dòng: nhân "N x M GB" và đổi đơn vị (g→kg, MB/TB→GB). Không có dòng hoặc dòng không có số đúng đơn vị thì trường đó vắng mặt. Công suất W, kWh/năm và số sao nhãn năng lượng (nêu trong T7) chỉ có ở đồ gia dụng (T8, đang hoãn); chưa thấy trên trang mẫu của 6 danh mục nên chưa đọc.
+
+Bộ phận (`parts`): mỗi dòng xếp vào màn hình / vi xử lý & đồ họa / bộ nhớ / camera / âm thanh / cổng & kết nối / pin & thân máy / ra mắt & nơi sản xuất / tính năng khác / thông tin chung, theo tên khóa của sàn (tên nhóm của sàn dùng khi khóa không đủ rõ). Trang TGDĐ/ĐMX ghi một số thông số hai lần (bảng nhóm + JSON-LD); dòng JSON-LD đã nằm trong một dòng của bảng nhóm thì không hiện lại trong hộp (vẫn có trong `specs`).
+
+### API
+
+`GET /api/products/{id}/specs` (gateway → db-search). Trả `specs` (đúng chữ sàn), `normalized`, `parts`, `source_url`, `scraped_at`, `count`. Database tạo trước T7 không có bảng `product_spec` → `count: 0`, không lỗi (database web thật đang đóng băng vẫn chạy được với db-search mới). Thẻ của `GET /api/search` có `has_specs`; `?has_specs=true` lọc (việc T1 để lại).
+
+### Giao diện
+
+- Nút "Inside the machine" trên thẻ Find hiện cho **mọi** sản phẩm có `has_specs`, không còn theo danh sách id.
+- Hộp tải thông số khi mở; ghi "Thông số chép nguyên văn từ trang của sàn", link trang nguồn, ngày lấy; nói rõ không chia CO₂ theo bộ phận. Trang không có bảng thông số / API lỗi → báo đúng như vậy.
+- Laptop: hình vẽ chung `IsoMachine` (một hình cho mọi laptop). Loại khác: cuốn sách, mỗi bộ phận một trang.
+- Đã xóa `frontend/src/lib/teardown.js` (5 laptop gõ tay) và `PhotoMachine.jsx` (tọa độ đo tay trên ảnh của một máy). Ghi chú "theo dòng máy" (`approx`) bỏ theo: thông số lấy từ trang sản phẩm của sàn, là của đúng mã máy đó.
+
+### Chưa xong
+
+- **Test đối chiếu 5 máy demo cũ**: giá trị gõ tay cũ đã lưu ở `airflow/scrapers/tests/fixtures/teardown_typed_2026-11-24.json` (kèm 5 link Phong Vũ). Cần 5 trang Phong Vũ đó (máy GPU tải, như các trang mẫu phần 1) để so. Lưu ý: bản gõ tay lấy một phần từ trang hãng (dòng `approx`), trang Phong Vũ có thể không có các dòng đó — sẽ ghi rõ dòng nào khớp, dòng nào trang không có.
+- Tỷ lệ sản phẩm có thông số theo danh mục: chờ số liệu cào lại trên staging.
