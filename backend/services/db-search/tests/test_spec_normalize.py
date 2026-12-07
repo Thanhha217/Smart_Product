@@ -170,3 +170,18 @@ def test_monitor_weight_with_and_without_stand():
 def test_cellphones_place_of_manufacture_is_an_origin():
     # CellphoneS writes "Nơi sản xuất" (staging crawl 07/12/2026); "Hãng sản xuất" stays the brand
     assert values([r("Hãng sản xuất", "Samsung"), r("Nơi sản xuất", "Việt Nam")]) == {"origin": "Việt Nam"}
+
+
+def test_tgdd_phone_keys_with_a_colon():
+    # TGDĐ phone pages write "Màn hình rộng:" and "Kích thước, khối lượng:" (staging crawl 07/12/2026);
+    # values shape only
+    rows = [r("Màn hình rộng:", '6.7" - Tần số quét 120 Hz', "Màn hình"),
+            r("Kích thước, khối lượng:", "Dài 163.9 mm - Ngang 76.4 mm - Dày 7.99 mm - Nặng 199 g", "Thiết kế & Chất liệu")]
+    assert values(rows) == {"screen_inch": 6.7, "weight_kg": 0.199}
+    assert part_of("Màn hình rộng:", "Màn hình") == "screen"
+
+
+def test_camera_group_owns_its_rows():
+    # TGDĐ phones list "Độ phân giải" under both "Màn hình" and "Camera sau"
+    assert part_of("Độ phân giải:", "Camera sau") == "camera"
+    assert part_of("Độ phân giải:", "Màn hình") == "screen"
