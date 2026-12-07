@@ -43,7 +43,8 @@ export default function FindCard({ product: raw, onCompareFull }) {
         <Link to={`/product/${p.product_id}`} title={p.name} className="min-w-0 hover:underline focus-visible:outline-none focus-visible:underline">
           <h3 className="truncate text-[17px] font-semibold text-[#1E2B22]">{name}</h3>
         </Link>
-        {variant && <p className="truncate text-[13px] text-[#8A9186]">{variant}</p>}
+        {/* the line is always there, empty or not, so the CO₂ figures of a row line up */}
+        <p className="h-[19px] truncate text-[13px] leading-[19px] text-[#8A9186]" title={variant || undefined}>{variant || " "}</p>
         {hasCo2 ? (
           <p className="mt-2 flex items-baseline gap-1.5"
              title={estimated ? L3("Số ước tính", "Estimated figure", "Chiffre estimé") : L3("Số hãng công bố", "Published figure", "Chiffre publié")}>

@@ -47,3 +47,4 @@ describe("variantOf", () => {
     expect(variantOf(full)).toBe(v);
   });
 });
+
