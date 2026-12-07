@@ -2,7 +2,9 @@
 1. the shop consumers shared one Kafka group and never settled on a fresh Kafka;
 2. two threads created the same category and one message was lost (UniqueViolation);
 3. messages that arrived while clip-provider was still downloading its model were skipped;
-4. the price string "0" was not recognised as "no price".
+4. the price string "0" was not recognised as "no price";
+5. (second staging run, same day) a message waiting for clip-provider kept its consumer away from
+   poll() longer than max_poll_interval_ms: the consumer left its group and every message ran twice.
 """
 import os
 import tempfile
@@ -183,11 +185,13 @@ class Response:
 def _poster(*outcomes):
     outcomes = list(outcomes)
 
-    def post(url, json):
+    def post(url, json, timeout=None):
+        post.timeouts.append(timeout)
         outcome = outcomes.pop(0)
         if isinstance(outcome, Exception):
             raise outcome
         return outcome
+    post.timeouts = []
     return post
 
 
@@ -209,3 +213,81 @@ def test_a_real_request_error_is_not_retried():
     with pytest.raises(requests.HTTPError):
         data_transformer._post_to_clip_provider("/encode-text", {}, wait_s=600, sleep=lambda s: None,
                                                 post=_poster(Response(422)))
+
+
+def test_every_clip_request_has_a_timeout():
+    """The 07/12 run: a request with no timeout hung 38 minutes instead of being retried."""
+    post = _poster(requests.Timeout(), Response(200, [0.3]))
+    out = data_transformer._post_to_clip_provider("/encode-text", {}, wait_s=600, sleep=lambda s: None, post=post)
+    assert out == [0.3]
+    assert post.timeouts == [data_transformer.CLIP_REQUEST_TIMEOUT_S] * 2
+    assert 0 < data_transformer.CLIP_REQUEST_TIMEOUT_S < float("inf")
+
+
+# ---- 5. a slow message must not push the consumer out of its group ----
+
+def test_consumer_takes_one_message_per_poll_and_outlasts_a_clip_wait():
+    seen = {}
+
+    def consumer(topic, **kwargs):
+        seen.update(kwargs)
+        return object()
+
+    etl_worker.create_worker_for_shop("kafka:9092", "fpt_topic", consumer_factory=consumer,
+                                      admin_factory=lambda **kw: FakeAdmin(existing={"fpt_topic"}))
+    assert seen["max_poll_records"] == 1
+    # one message may wait CLIP_WAIT_S for the provider; kafka-python's default (300 s) is shorter
+    assert seen["max_poll_interval_ms"] > data_transformer.CLIP_WAIT_S * 1000 > 300_000
+
+
+def test_worker_waits_for_clip_before_its_first_poll():
+    events = []
+
+    class Consumer:
+        def __iter__(self):
+            events.append("poll")
+            return iter([])
+
+    etl_worker.start_worker(Consumer(), wait_ready=lambda: events.append("clip ready"))
+    assert events == ["clip ready", "poll"]
+
+
+@pytest.fixture()
+def fresh_ready_flag():
+    data_transformer._ready.clear()
+    yield
+    data_transformer._ready.clear()
+
+
+def _getter(*outcomes):
+    outcomes = list(outcomes)
+
+    def get(url, timeout=None):
+        assert timeout is not None
+        outcome = outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+    get.left = outcomes
+    return get
+
+
+def test_ready_wait_retries_until_the_model_is_loaded(fresh_ready_flag):
+    sleeps = []
+    get = _getter(requests.ConnectionError(), requests.Timeout(), Response(200, {"status": "Ok", "model_loaded": False}),
+                  Response(503), Response(200, {"status": "Ok", "model_loaded": True}))
+    data_transformer.wait_until_clip_ready(get=get, sleep=sleeps.append, poll_s=10)
+    assert sleeps == [10, 10, 10, 10] and get.left == []
+
+
+def test_ready_wait_asks_the_provider_only_once(fresh_ready_flag):
+    get = _getter(Response(200, {"status": "Ok", "model_loaded": True}))
+    data_transformer.wait_until_clip_ready(get=get, sleep=lambda s: None)
+    data_transformer.wait_until_clip_ready(get=get, sleep=lambda s: None)  # no outcome left: would fail
+    assert get.left == []
+
+
+def test_older_provider_without_the_flag_counts_as_ready(fresh_ready_flag):
+    get = _getter(Response(200, {"status": "Ok"}))
+    data_transformer.wait_until_clip_ready(get=get, sleep=lambda s: None)
+    assert data_transformer._ready.is_set()
