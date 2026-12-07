@@ -90,9 +90,13 @@ def _origin(v: str, combined: bool) -> str | None:
 
 
 # field -> (parser, keys that hold it on their own, keys of combined cells that may also hold it)
-# Keys are matched on the folded key, whole key (^...$).
+# Keys are matched on the folded key, whole key (^...$). Several own-key patterns are tried in order.
 FIELDS = {
-    "weight_kg": (_weight_kg, r"khoi luong( may)?|trong luong|can nang|nang",
+    # ĐMX monitors give two weights; the product as sold has its stand, so that one is read first
+    # (staging crawl 07/12/2026: "Khối lượng có chân đế", "Khối lượng (không chân đế)")
+    "weight_kg": (_weight_kg, (r"khoi luong co chan de",
+                               r"khoi luong( may)?|trong luong|can nang|nang",
+                               r"khoi luong \(?khong chan de\)?"),
                   r"kich thuoc,? khoi luong|kich thuoc( - khoi luong)?"),
     "screen_inch": (_inch, r"kich thuoc man hinh|man hinh|kich thuoc mat dong ho", None),
     "ram_gb": (_gb, r"(dung luong )?ram", None),
@@ -103,7 +107,8 @@ FIELDS = {
     # where it was MADE. "Hãng sản xuất" (CellphoneS) is the brand, not a place: not matched.
     "origin": (_origin, r"san xuat tai|xuat xu|noi san xuat", None),
 }
-_FIELD_RE = {f: (re.compile(rf"^(?:{own})$"), re.compile(rf"^(?:{comb})$") if comb else None)
+_FIELD_RE = {f: ([re.compile(rf"^(?:{o})$") for o in (own if isinstance(own, tuple) else (own,))],
+                 re.compile(rf"^(?:{comb})$") if comb else None)
              for f, (_, own, comb) in FIELDS.items()}
 
 
@@ -112,8 +117,8 @@ def normalize(rows: list[dict]) -> dict:
     A row whose key names the field wins over a combined cell; the first such row wins."""
     out: dict = {}
     for field, (parse, _, _) in FIELDS.items():
-        own_re, comb_re = _FIELD_RE[field]
-        for combined, pattern in ((False, own_re), (True, comb_re)):
+        own_res, comb_re = _FIELD_RE[field]
+        for combined, pattern in [(False, o) for o in own_res] + [(True, comb_re)]:
             if pattern is None or field in out:
                 continue
             for row in rows:

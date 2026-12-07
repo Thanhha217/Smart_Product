@@ -157,3 +157,16 @@ def test_build_without_specs():
     body = build({"id": 8, "name": "Tai nghe", "display_name": "Tai nghe", "category": "headphones"}, [])
     assert body["count"] == 0 and body["specs"] == [] and body["parts"] == [] and body["normalized"] == {}
     assert body["source_url"] is None and body["scraped_at"] is None
+
+
+def test_monitor_weight_with_and_without_stand():
+    # key names seen on ĐMX monitors in the staging crawl, 07/12/2026; values shape only
+    rows = [r("Khối lượng (không chân đế)", "3.2 kg"), r("Khối lượng có chân đế", "4.5 kg")]
+    got = normalize(rows)["weight_kg"]
+    assert got["value"] == 4.5 and got["from_key"] == "Khối lượng có chân đế"
+    assert values([r("Khối lượng (không chân đế)", "3.2 kg")]) == {"weight_kg": 3.2}
+
+
+def test_cellphones_place_of_manufacture_is_an_origin():
+    # CellphoneS writes "Nơi sản xuất" (staging crawl 07/12/2026); "Hãng sản xuất" stays the brand
+    assert values([r("Hãng sản xuất", "Samsung"), r("Nơi sản xuất", "Việt Nam")]) == {"origin": "Việt Nam"}
