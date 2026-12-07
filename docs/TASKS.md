@@ -53,7 +53,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Sửa bộ cào lưu `image_url`, tải ảnh về `product_images`; dựng `images.faiss`.
   - Nghiệm thu: bảng tỷ lệ có ảnh theo danh mục trước/sau; ảnh mượn chỉ còn cho sản phẩm thật sự không có ảnh trên sàn, vẫn giữ nhãn.
 
-- [ ] **T7. Thông số kỹ thuật thật cho mọi sản phẩm** (thay teardown gõ tay 5 laptop)
+- [ ] **T7. Thông số kỹ thuật thật cho mọi sản phẩm** (thay teardown gõ tay 5 laptop) — phần 1 xong 08/12/2026 (nhánh `feature/product-specs`): crawler đọc bảng thông số 5 sàn, bảng `product_spec`; FPT chỉ có thông số chính, xuất xứ gần như không có trên trang. Xem [research/t7-specs.md](research/t7-specs.md). Còn: chuẩn hóa, API, hộp "Inside the machine", cào lại trên staging
   - Cào bảng "Thông số kỹ thuật" từng sản phẩm thuộc 6 danh mục trong phạm vi; bảng `product_spec` (product_id, nhóm, khóa, giá trị, source_url, scraped_at, approx); parser chuẩn hóa (màn hình, CPU, RAM, ổ cứng, pin, khối lượng, xuất xứ, công suất W, kWh/năm, số sao nhãn năng lượng).
   - API `GET /api/products/{id}/specs`; trang linh kiện đọc từ API cho mọi sản phẩm có thông số.
   - Bỏ tọa độ gõ tay trong `PhotoMachine.jsx`: dùng hình vẽ chung IsoMachine, hoặc phát hiện vùng bằng mô hình có kiểm định.

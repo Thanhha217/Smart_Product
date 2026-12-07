@@ -26,3 +26,4 @@ class Product(scrapy.Item):
     days_for_return = scrapy.Field()
     warranty_duration = scrapy.Field() # in months
     scraped_at = scrapy.Field()
+    specs = scrapy.Field()  # [{"group", "key", "value"}] from the page (scrapers/base/specs.py, T7)

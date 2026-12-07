@@ -8,6 +8,7 @@ from data.schemes.category import Category
 from data.schemes.image import Image
 from data.schemes.platform import Platform
 from data.schemes.product import Product
+from data.schemes.product_spec import ProductSpec
 from data.schemes.return_policy import ReturnPolicy
 from data.schemes.seller import Seller
 

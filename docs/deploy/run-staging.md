@@ -154,6 +154,23 @@ docker exec staging-etl-worker python -m tools.backfill --keep-co2    # dựng l
 ```
 `images.faiss` không được dựng lại ở bước này (vector ảnh của 7 sản phẩm còn lại nhưng không trỏ tới sản phẩm nào); T6 dựng lại chỉ mục ảnh.
 
+## Cào lại để lấy thông số kỹ thuật (T7, sau khi merge `feature/product-specs`)
+
+```bash
+cd ~/smart_latest && git pull --ff-only
+docker compose -f docker-compose.staging.yml up -d --no-deps --build etl-worker    # tạo bảng product_spec
+docker exec staging-database psql -U postgres -d smart_product_finder -c "\d product_spec"
+CRAWL_ARGS="-s MAX_ITEMS_PER_CATEGORY=30" nohup docker compose -f docker-compose.staging.yml   --profile crawl run --rm --build crawler > ~/crawl_specs_$(date +%F).out 2>&1 &
+```
+Cùng URL thì cập nhật dòng cũ và thêm thông số; sàn có thể đổi thứ tự danh sách nên vài sản phẩm mới có thể vào thêm. Đo sau khi etl-worker xử lý hết:
+```bash
+docker exec staging-database psql -U postgres -d smart_product_finder -c   "select pl.name san, c.slug loai, count(distinct p.id) sp, count(distinct s.product_id) co_thong_so, count(s.id) so_dong,
+          count(distinct s.product_id) filter (where s.spec_key ~* '(khối|trọng) lượng') co_khoi_luong,
+          count(distinct s.product_id) filter (where s.spec_key ~* 'sản xuất tại|xuất xứ') co_xuat_xu
+   from product p join platform pl on pl.id=p.platform_id join category c on c.id=p.category_id
+   left join product_spec s on s.product_id=p.id group by rollup(1,2) order by 1,2;"
+```
+
 ## Chưa có
 
 - Airflow (cào định kỳ): scheduler đang lỗi, chưa đưa vào staging. Lần cào đầu chạy tay bằng service `crawler`.

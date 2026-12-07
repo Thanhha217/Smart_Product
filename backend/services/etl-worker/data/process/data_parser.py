@@ -1,9 +1,12 @@
+from datetime import datetime, timezone
+
 from data.schemes.product import Product
 from data.schemes.platform import Platform
 from data.schemes.seller import Seller
 from data.schemes.return_policy import ReturnPolicy
 from data.schemes.category import Category
 from data.schemes.image import Image
+from data.schemes.product_spec import ProductSpec
 from taxonomy.matcher import match_category
 from data.process.display_name import display_name
 
@@ -33,6 +36,25 @@ def price_or_none(value):
     except (TypeError, ValueError):
         return None
     return value if value > 0 else None
+
+
+def parse_specs(data: dict) -> list[ProductSpec]:
+    """Spec rows sent by the crawler ([{group, key, value}]); product_id is set by the loader."""
+    scraped = data.get("scraped_at")
+    try:
+        when = datetime.fromtimestamp(float(scraped), tz=timezone.utc) if scraped else datetime.now(timezone.utc)
+    except (TypeError, ValueError, OSError):
+        when = datetime.now(timezone.utc)
+    rows = []
+    for spec in data.get("specs") or []:
+        if not isinstance(spec, dict):
+            continue
+        key, value = str(spec.get("key") or "").strip(), str(spec.get("value") or "").strip()
+        if key and value:
+            group = str(spec.get("group") or "").strip() or None
+            rows.append(ProductSpec(group_name=group, spec_key=key[:200], spec_value=value[:500],
+                                    source_url=data.get("url", ""), scraped_at=when))
+    return rows
 
 
 def parse_product_data(data: dict):
@@ -98,6 +120,7 @@ def parse_product_data(data: dict):
         images.append(image)
 
     return {
+        "specs": parse_specs(data),
         "platform": platform,
         "seller": seller,
         "return_policy": return_policy,

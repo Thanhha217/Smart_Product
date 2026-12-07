@@ -3,6 +3,7 @@ import json
 
 from scrapy import Request
 
+from scrapers.base.specs import fpt_specs
 from scrapers.base.ratings import fpt_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.fpt_shop.loader import FptShopLoader, fpt_api_fields, fpt_image_url, is_accessory
@@ -152,4 +153,6 @@ class FptShopSpider(BaseProductSpider):
         # we get the scraping time
         loader.add_value("scraped_at", datetime.now(timezone.utc).timestamp())
 
-        return loader.load_item()
+        item = loader.load_item()
+        item["specs"] = fpt_specs(response.text)
+        return item

@@ -8,6 +8,7 @@ from urllib.parse import urlencode, urlparse
 import scrapy
 from scrapy.http import HtmlResponse
 
+from scrapers.base.specs import phongvu_specs
 from scrapers.base import politeness
 from scrapers.base.politeness import robots_text_from_html
 from scrapers.base.ratings import phongvu_rating
@@ -297,7 +298,9 @@ class PhongVuSpider(BaseProductSpider):
             self.logger.warning("Could not extract warranty duration from %s", response.url)
 
         loader.add_value("scraped_at", datetime.now(timezone.utc).timestamp())
-        yield loader.load_item()
+        item = loader.load_item()
+        item["specs"] = phongvu_specs(response.text)
+        yield item
 
     @staticmethod
     def _extract_product_jsonld(response):

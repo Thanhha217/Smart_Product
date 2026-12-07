@@ -47,11 +47,15 @@ def drop(conn, ids: list[int]) -> dict:
     if in_orders:
         raise SystemExit(f"ids used by test orders, not removed: {in_orders}")
     expanding = {"ids": ids}
+    specs = 0
+    if "product_spec" in set(inspect(conn).get_table_names()):
+        specs = conn.execute(text("DELETE FROM product_spec WHERE product_id IN :ids")
+                             .bindparams(bindparam("ids", expanding=True)), expanding).rowcount
     images = conn.execute(text("DELETE FROM image WHERE product_id IN :ids")
                           .bindparams(bindparam("ids", expanding=True)), expanding).rowcount
     products = conn.execute(text("DELETE FROM product WHERE id IN :ids")
                             .bindparams(bindparam("ids", expanding=True)), expanding).rowcount
-    return {"products_removed": products, "images_removed": images}
+    return {"products_removed": products, "images_removed": images, "specs_removed": specs}
 
 
 def main(argv=None) -> None:

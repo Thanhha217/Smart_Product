@@ -6,12 +6,14 @@ import faiss
 import numpy as np
 
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import delete
 from sqlmodel import Session, select
 
 from data import engine
 from datetime import datetime
 from data.schemes.product import Product
 from data.schemes.image import Image
+from data.schemes.product_spec import ProductSpec
 
 _faiss_lock = threading.Lock()
 
@@ -159,6 +161,15 @@ def load_data_into_database(obj: dict, embeddings: tuple):
 
             embedding = image_embeddings[idx] if idx < len(image_embeddings) else None
             images.append((image, embedding))
+
+        # specs: the page as it is now replaces what an earlier crawl stored; a crawl that found no
+        # table (old crawler, page changed) keeps the earlier rows instead of erasing them
+        specs = obj.get("specs") or []
+        if specs:
+            session.execute(delete(ProductSpec).where(ProductSpec.product_id == product.id))
+            for spec in specs:
+                spec.product_id = product.id
+                session.add(spec)
 
         session.commit()
 

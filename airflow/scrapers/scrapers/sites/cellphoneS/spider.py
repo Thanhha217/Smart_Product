@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.specs import cellphones_specs
 from scrapers.base.ratings import CELLPHONES_DESCRIPTION_CSS, jsonld_description, jsonld_objects, jsonld_rating
 from scrapers.base.accessory import fold, is_accessory_name
 from scrapers.base.spider import BaseProductSpider
@@ -272,6 +273,7 @@ class CellphoneSSpider(BaseProductSpider):
         # page has no rating, reviews, or description (e.g. brand-new products).
         item.setdefault("description", "")
         item.setdefault("short_description", "")
+        item["specs"] = cellphones_specs(response.text)
 
         return item
 
