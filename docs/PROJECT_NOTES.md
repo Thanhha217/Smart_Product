@@ -21,7 +21,7 @@
 Airflow DAG (scrapy) ──Kafka topic──▶ etl-worker ──▶ Postgres (product, carbonreference…) + FAISS
                                         │  parse → match_category → CLIP embed → estimate_product_co2e → load
 frontend ──▶ gateway:8000 ──/query──▶ db-search:8061 ──▶ ranking-system:8008 (FAISS + CatBoost + RRF) ──▶ clip-provider:8067
-              │ /api/products/{id}/related, /api/categories/{cat}/stats ──▶ db-search
+              │ /api/products/{id}/related, /api/products/{id}/specs, /api/categories/{cat}/stats ──▶ db-search
               └ /api/* còn lại (assistant, co2, compare, method, orders/test) ──▶ assistant:8070 ──▶ db-search, Claude API
 mcp-server:8100/mcp ──▶ gateway /api/* (+ /query)
 ```
@@ -30,7 +30,7 @@ mcp-server:8100/mcp ──▶ gateway /api/* (+ /query)
 | frontend | `frontend/` | React 19, Vite 6, Tailwind 4, router 7; cổng 5173 (compose). Vega-Lite tải từ CDN (`ChartView.jsx`) |
 | gateway | `backend/services/gateway/main.py` | `/query`, `/product/{id}`, `/assistant` (cũ) + `/api/*` chuyển tiếp (giữ status + header `X-Confirm-Source`) |
 | etl-worker | `backend/services/etl-worker/` | Kafka consumer 5 shop; tính CO₂ lúc nhập; chứa package dùng chung **`green/`**. Lúc nhập cũng lưu `product.display_name` (`data/process/display_name.py`: bỏ chữ loại sản phẩm/kiểu đeo/màu, vd. "Tai nghe Gaming không dây choàng đầu Logitech ASTRO A20X 939-002248 (Đen)" → "Logitech ASTRO A20X 939-002248"); `product.name` giữ nguyên tên của sàn (tìm kiếm, so tham chiếu CO₂). Điền cho dòng cũ: `python -m tools.display_names --apply` |
-| db-search | `backend/services/db-search/` | `get_product_data_from_ids` (trả cả co2e_detail/breakdown/confidence); `co2_queries.py`: related, category stats (percentile_cont) |
+| db-search | `backend/services/db-search/` | `get_product_data_from_ids` (trả cả co2e_detail/breakdown/confidence); `co2_queries.py`: related, category stats (percentile_cont); `spec_api.py` + `spec_normalize.py`: thông số của sàn (`product_spec`, T7) |
 | ranking_system | `backend/services/ranking_system/` | `ranker.py`, `rrf.py` (k=60, w=0,2, thiếu CO₂ → hạng giữa), `hybrid_retrieval.py`, `evaluation/` (LLM judge, NDCG). `RANKER_MODE` trong `.env.dev`: `faiss` (mặc định, FAISS + CatBoost 7 đặc trưng) hoặc `hybrid` (FAISS + từ khóa db-search gộp RRF, CatBoost 11 đặc trưng `models/catboost_ranker_hybrid.txt`; db-search lỗi → chỉ FAISS). Build context `backend/services` để chép `db-search/search_query.py` |
 | clip-provider | `backend/services/clip-provider/` | OpenCLIP ViT-B-32 laion2b; `/encode-text`, `/encode-image-*` |
 | assistant | `backend/services/assistant/` | **Mới thêm vào compose.** Build context `backend/services` (copy `green`). Trang AI, CO₂ giải thích, compare, đơn thử |
@@ -72,6 +72,7 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 - Frontend chuẩn hóa dữ liệu thiếu ở `src/lib/data.js`; thẻ sản phẩm chung `components/common/ProductCard.jsx`; trạng thái trống/lỗi/tải `components/common/States.jsx`; so sánh `lib/compare.js` (tối đa 4); chuỗi riêng từng nhóm trang: `i18n/shop.js`, `i18n/explore.js`.
 - `POST /api/assistant {message, lang, parent_id}` → `{id, url, page}`; `GET /api/assistant/{id}`.
 - `GET /api/products/{id}/co2` (formula + lifecycle + references có `url` + `green_score_formula` {low, high, score})
+- `GET /api/products/{id}/specs` (T7): các dòng thông số đúng chữ của sàn (`specs`), số đọc ra từ chúng kèm dòng gốc (`normalized`: weight_kg, screen_inch, ram_gb, storage_gb, battery_mah, battery_wh, release_year, origin), các dòng chia theo bộ phận (`parts`), `source_url`, `scraped_at`. Database trước T7 (chưa có bảng) → `count: 0`. Thẻ tìm kiếm có `has_specs`; `GET /api/search?has_specs=true` lọc. Nút "Inside the machine" trên thẻ Find chỉ hiện khi `has_specs`; laptop vẽ bằng hình chung `IsoMachine`, loại khác là cuốn sách.
 - `GET /api/search` thêm `has_image=true` — **chỉ để chọn ảnh minh họa trên giao diện**, không đụng vào CLIP/CO₂ (xem `docs/IMAGE_REPLACEMENTS.md`).
 - Gợi ý "món xanh hơn" phải **còn dùng được cho cùng nhu cầu**: `db-search/fitness.py` loại máy không-gaming thay cho máy gaming, chip phổ thông thay cho máy thường, RAM thấp hơn, màn nhỏ hơn 2 inch., `/related`, `GET /api/categories/{cat}/stats`, `GET /api/compare?ids=`, `GET /api/method`.
 - `POST /api/orders/test` → `awaiting_confirmation`; `POST …/{id}/confirm` **bắt buộc header `X-Confirm-Source: web-ui`** (chặn theo chính sách, không phải bảo mật thật); `…/cancel`; `CHECKOUT_MODE` ≠ `test` → assistant không khởi động.
@@ -267,12 +268,12 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | Stack staging tách biệt web thật: `python -m pytest -q scripts/tests` (cần pyyaml) | 32 |
 | `airflow/scrapers`: `python -m pytest -q tests` (cần scrapy 2.16.0; không cần mạng — 6 danh mục, robots.txt, giá FPT, điểm đánh giá, lọc hàng cũ, link ảnh, giới hạn mỗi loại, lọc phụ kiện / máy đọc sách, thông số kỹ thuật) | 91 |
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 59 |
-| `gateway`: `pytest tests` | 3 |
+| `gateway`: `pytest tests` | 4 |
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
-| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py` | 22 |
+| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 50 |
 | `mcp-server`: `pytest` | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 109 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 165 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 97 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 153 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).

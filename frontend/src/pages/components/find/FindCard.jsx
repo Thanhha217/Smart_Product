@@ -8,7 +8,6 @@ import { addToCompare, removeFromCompare, useCompare } from "../../../lib/compar
 import { co2Kind, formatPrice, normalizeProduct } from "../../../lib/data";
 import { formatKg } from "../../../lib/format";
 import { shortName, variantOf } from "../../../lib/shortName";
-import { teardownOf } from "../../../lib/teardown";
 import TeardownModal from "../product/TeardownModal";
 import ProductThumb from "../common/ProductThumb";
 import Icon from "../ui/Icon";
@@ -24,8 +23,8 @@ export default function FindCard({ product: raw, onCompareFull }) {
   const hasCo2 = p.co2e_kg !== null;
   const estimated = hasCo2 && co2Kind(p) !== "published";
   const name = shortName(p.display_name);
-  // only the demo machines have a teardown; the button stays hidden for the rest
-  const teardown = teardownOf(p.product_id);
+  // only a product whose spec table was read from the shop's page (has_specs) gets the button
+  const teardown = p.has_specs;
   const [bookOpen, setBookOpen] = useState(false);
   const variant = variantOf(p.name);
 
@@ -84,7 +83,7 @@ export default function FindCard({ product: raw, onCompareFull }) {
         </div>
       </div>
       {bookOpen && teardown && (
-        <TeardownModal product={p} data={teardown} lang={lang} onClose={() => setBookOpen(false)} />
+        <TeardownModal product={p} lang={lang} onClose={() => setBookOpen(false)} />
       )}
     </article>
   );

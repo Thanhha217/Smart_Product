@@ -101,6 +101,9 @@ export const api = {
           items: (r.items || []).map(toProductCard).filter(Boolean),
           greener_alternative: toProductCard(r.greener_alternative),
         })),
+  /** The shop's spec rows of one product, numbers read from them, rows by part (T7). */
+  getProductSpecs: (id) => (MOCK_API ? mock.getProductSpecs(id)
+    : request("GET", `/api/products/${encodeURIComponent(id)}/specs`, { timeoutMs: 30000 })),
   getCategoryStats: (cat, productId) =>
     MOCK_API
       ? mock.getCategoryStats(cat, productId)

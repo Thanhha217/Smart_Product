@@ -128,6 +128,11 @@ def api_related(product_id: str, request: Request):
     return _forward("GET", f"{DB_SEARCH_URL}/products/{product_id}/related", request)
 
 
+@app.get("/api/products/{product_id}/specs")
+def api_product_specs(product_id: str, request: Request):
+    return _forward("GET", f"{DB_SEARCH_URL}/products/{product_id}/specs", request, timeout=30)
+
+
 @app.get("/api/categories/{category}/stats")
 def api_category_stats(category: str, request: Request):
     return _forward("GET", f"{DB_SEARCH_URL}/categories/{category}/stats", request)

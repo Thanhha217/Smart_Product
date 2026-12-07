@@ -75,3 +75,11 @@ describe("display name", () => {
     expect(normalizeProduct({ product_id: "1", name: full, display_name: "Samsung IA500" }).name).toBe(full);
   });
 });
+
+describe("has_specs", () => {
+  it("is true only when the API says the shop's spec table was read", () => {
+    expect(normalizeProduct({ product_id: "1", name: "x", has_specs: true }).has_specs).toBe(true);
+    expect(normalizeProduct({ product_id: "1", name: "x" }).has_specs).toBe(false);
+    expect(normalizeProduct({ product: { id: 1, name: "x", has_specs: true } }).has_specs).toBe(true);
+  });
+});

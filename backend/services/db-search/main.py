@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 from co2_queries import category_stats, overview, related_product_ids
 import search_api
+import spec_api
 from db_search_functions import engine, get_product_data_from_id, get_products_data_from_ids
 from dto.QueryDTO import ProductsFromIdsDTO, QueryWithImageDTO
 app = FastAPI()
@@ -83,6 +84,15 @@ def related(product_id: int, limit: int = 6):
     }
 
 
+@app.get("/products/{product_id}/specs")
+def product_specs(product_id: int):
+    """The shop's spec rows of one product, the numbers read from them, and the rows by part (T7)."""
+    result = spec_api.specs_for(engine, product_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return result
+
+
 @app.get("/categories/{category}/stats")
 def stats(category: str, product_id: Optional[int] = None):
     return category_stats(engine, category, product_id)
@@ -129,10 +139,11 @@ def search_products(q: Optional[str] = None, category: Optional[str] = None, bra
                     platform: Optional[str] = None, min_price: Optional[float] = None, max_price: Optional[float] = None,
                     has_co2: bool = False, has_price: bool = False, co2_source: Optional[str] = None,
                     sort: str = "relevance", page: int = 1, page_size: int = 24, include_accessories: bool = False,
-                    has_image: bool = False):
+                    has_image: bool = False, has_specs: bool = False):
     """Filtered product search (see search_api.py)."""
     return search_api.search(engine, q, category, brand, platform, min_price, max_price, has_co2, has_price,
-                             co2_source, sort, page, page_size, include_accessories, has_image=has_image)
+                             co2_source, sort, page, page_size, include_accessories, has_image=has_image,
+                             has_specs=has_specs)
 
 
 @app.get("/categories")

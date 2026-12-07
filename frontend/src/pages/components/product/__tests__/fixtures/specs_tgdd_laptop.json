@@ -1,0 +1,471 @@
+{
+ "product_id": "101",
+ "name": "fixture specs_tgdd_laptop.html",
+ "display_name": "fixture specs_tgdd_laptop.html",
+ "category": "laptops",
+ "count": 43,
+ "source_url": "https://www.thegioididong.com/laptop/hp-245-g10-r5-b8pf9at",
+ "scraped_at": "2026-12-07T00:00:00",
+ "specs": [
+  {
+   "group": "Bộ xử lý",
+   "key": "Công nghệ CPU",
+   "value": "AMD Ryzen 5 - 7530U"
+  },
+  {
+   "group": "Bộ xử lý",
+   "key": "Số nhân",
+   "value": "6"
+  },
+  {
+   "group": "Bộ xử lý",
+   "key": "Số luồng",
+   "value": "12"
+  },
+  {
+   "group": "Bộ xử lý",
+   "key": "Tốc độ CPU",
+   "value": "2.00 GHz (Lên đến 4.50 GHz khi tải nặng)"
+  },
+  {
+   "group": "Bộ xử lý",
+   "key": "NPU",
+   "value": "Không"
+  },
+  {
+   "group": "Bộ xử lý",
+   "key": "Hiệu năng xử lý AI (TOPS)",
+   "value": "Không"
+  },
+  {
+   "group": "Đồ hoạ (GPU)",
+   "key": "Card màn hình",
+   "value": "Card tích hợp - AMD Radeon Graphics"
+  },
+  {
+   "group": "Đồ hoạ (GPU)",
+   "key": "Số nhân GPU",
+   "value": "Không"
+  },
+  {
+   "group": "Bộ nhớ RAM, Ổ cứng",
+   "key": "RAM",
+   "value": "8 GB"
+  },
+  {
+   "group": "Bộ nhớ RAM, Ổ cứng",
+   "key": "Loại RAM",
+   "value": "DDR4 (1 khe 8 GB onboard + 1 khe trống)"
+  },
+  {
+   "group": "Bộ nhớ RAM, Ổ cứng",
+   "key": "Tốc độ Bus RAM",
+   "value": "3200 MHz"
+  },
+  {
+   "group": "Bộ nhớ RAM, Ổ cứng",
+   "key": "Hỗ trợ RAM tối đa",
+   "value": "16 GB"
+  },
+  {
+   "group": "Bộ nhớ RAM, Ổ cứng",
+   "key": "Ổ cứng",
+   "value": "512 GB SSD NVMe PCIe"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Kích thước màn hình",
+   "value": "14 inch"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Độ phân giải",
+   "value": "Full HD (1920 x 1080)"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Tấm nền",
+   "value": "IPS"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Tần số quét",
+   "value": "60 Hz"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Độ phủ màu",
+   "value": "45% NTSC"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Công nghệ màn hình",
+   "value": "Chống chói Anti Glare|250 nits"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Màn hình cảm ứng",
+   "value": "Không"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Cổng giao tiếp",
+   "value": "USB Type-C|2 x USB Type-A|HDMI|1 x Headphone/microphone combo"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Kết nối không dây",
+   "value": "Wi-Fi 6 (802.11ax)|Bluetooth 5.3"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Khe đọc thẻ nhớ",
+   "value": "Không"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Webcam",
+   "value": "HD webcam"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Đèn bàn phím",
+   "value": "Không có đèn"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Bảo mật",
+   "value": "Không có"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Công nghệ âm thanh",
+   "value": "Stereo speakers"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Tản nhiệt",
+   "value": "Hãng không công bố"
+  },
+  {
+   "group": "Cổng kết nối & tính năng mở rộng",
+   "key": "Tính năng khác",
+   "value": "Độ bền chuẩn quân đội MIL STD 810H"
+  },
+  {
+   "group": "Kích thước - Khối lượng - Pin",
+   "key": "Thông tin Pin",
+   "value": "3-cell Li-ion, 41 Wh"
+  },
+  {
+   "group": "Kích thước - Khối lượng - Pin",
+   "key": "Hệ điều hành",
+   "value": "Windows 11 Home SL"
+  },
+  {
+   "group": "Kích thước - Khối lượng - Pin",
+   "key": "Thời điểm ra mắt",
+   "value": "2025"
+  },
+  {
+   "group": "Kích thước - Khối lượng - Pin",
+   "key": "Kích thước",
+   "value": "Dài 324 mm - Rộng 215 mm - Dày 17.9 mm - Nặng 1.36 kg"
+  },
+  {
+   "group": "Kích thước - Khối lượng - Pin",
+   "key": "Chất liệu",
+   "value": "Vỏ nhựa"
+  },
+  {
+   "group": null,
+   "key": "Loại CPU",
+   "value": "7530U"
+  },
+  {
+   "group": null,
+   "key": "Thiết kế card",
+   "value": "Card tích hợp"
+  },
+  {
+   "group": null,
+   "key": "Dài",
+   "value": "Dài 324 mm"
+  },
+  {
+   "group": null,
+   "key": "Card đồ họa",
+   "value": "AMD Radeon Graphics"
+  },
+  {
+   "group": null,
+   "key": "Dày",
+   "value": "Dày 17.9 mm"
+  },
+  {
+   "group": null,
+   "key": "Khối lượng máy",
+   "value": "Nặng 1.36 kg"
+  },
+  {
+   "group": null,
+   "key": "Rộng",
+   "value": "Rộng 215 mm"
+  },
+  {
+   "group": null,
+   "key": "Kết nối",
+   "value": "Wi-Fi 6 (802.11ax), Bluetooth 5.3"
+  },
+  {
+   "group": null,
+   "key": "Thời gian ra mắt",
+   "value": "2025"
+  }
+ ],
+ "normalized": {
+  "weight_kg": {
+   "value": 1.36,
+   "from_key": "Khối lượng máy",
+   "from_value": "Nặng 1.36 kg"
+  },
+  "screen_inch": {
+   "value": 14,
+   "from_key": "Kích thước màn hình",
+   "from_value": "14 inch"
+  },
+  "ram_gb": {
+   "value": 8,
+   "from_key": "RAM",
+   "from_value": "8 GB"
+  },
+  "storage_gb": {
+   "value": 512,
+   "from_key": "Ổ cứng",
+   "from_value": "512 GB SSD NVMe PCIe"
+  },
+  "battery_wh": {
+   "value": 41,
+   "from_key": "Thông tin Pin",
+   "from_value": "3-cell Li-ion, 41 Wh"
+  },
+  "release_year": {
+   "value": 2025,
+   "from_key": "Thời điểm ra mắt",
+   "from_value": "2025"
+  }
+ },
+ "parts": [
+  {
+   "part": "screen",
+   "rows": [
+    {
+     "group": "Màn hình",
+     "key": "Kích thước màn hình",
+     "value": "14 inch"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Độ phân giải",
+     "value": "Full HD (1920 x 1080)"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Tấm nền",
+     "value": "IPS"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Tần số quét",
+     "value": "60 Hz"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Độ phủ màu",
+     "value": "45% NTSC"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Công nghệ màn hình",
+     "value": "Chống chói Anti Glare|250 nits"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Màn hình cảm ứng",
+     "value": "Không"
+    }
+   ]
+  },
+  {
+   "part": "chip",
+   "rows": [
+    {
+     "group": "Bộ xử lý",
+     "key": "Công nghệ CPU",
+     "value": "AMD Ryzen 5 - 7530U"
+    },
+    {
+     "group": "Bộ xử lý",
+     "key": "Số nhân",
+     "value": "6"
+    },
+    {
+     "group": "Bộ xử lý",
+     "key": "Số luồng",
+     "value": "12"
+    },
+    {
+     "group": "Bộ xử lý",
+     "key": "Tốc độ CPU",
+     "value": "2.00 GHz (Lên đến 4.50 GHz khi tải nặng)"
+    },
+    {
+     "group": "Bộ xử lý",
+     "key": "NPU",
+     "value": "Không"
+    },
+    {
+     "group": "Bộ xử lý",
+     "key": "Hiệu năng xử lý AI (TOPS)",
+     "value": "Không"
+    },
+    {
+     "group": "Đồ hoạ (GPU)",
+     "key": "Card màn hình",
+     "value": "Card tích hợp - AMD Radeon Graphics"
+    },
+    {
+     "group": "Đồ hoạ (GPU)",
+     "key": "Số nhân GPU",
+     "value": "Không"
+    }
+   ]
+  },
+  {
+   "part": "memory",
+   "rows": [
+    {
+     "group": "Bộ nhớ RAM, Ổ cứng",
+     "key": "RAM",
+     "value": "8 GB"
+    },
+    {
+     "group": "Bộ nhớ RAM, Ổ cứng",
+     "key": "Loại RAM",
+     "value": "DDR4 (1 khe 8 GB onboard + 1 khe trống)"
+    },
+    {
+     "group": "Bộ nhớ RAM, Ổ cứng",
+     "key": "Tốc độ Bus RAM",
+     "value": "3200 MHz"
+    },
+    {
+     "group": "Bộ nhớ RAM, Ổ cứng",
+     "key": "Hỗ trợ RAM tối đa",
+     "value": "16 GB"
+    },
+    {
+     "group": "Bộ nhớ RAM, Ổ cứng",
+     "key": "Ổ cứng",
+     "value": "512 GB SSD NVMe PCIe"
+    },
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Khe đọc thẻ nhớ",
+     "value": "Không"
+    }
+   ]
+  },
+  {
+   "part": "camera",
+   "rows": [
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Webcam",
+     "value": "HD webcam"
+    }
+   ]
+  },
+  {
+   "part": "sound",
+   "rows": [
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Công nghệ âm thanh",
+     "value": "Stereo speakers"
+    }
+   ]
+  },
+  {
+   "part": "connectivity",
+   "rows": [
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Cổng giao tiếp",
+     "value": "USB Type-C|2 x USB Type-A|HDMI|1 x Headphone/microphone combo"
+    },
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Kết nối không dây",
+     "value": "Wi-Fi 6 (802.11ax)|Bluetooth 5.3"
+    },
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Đèn bàn phím",
+     "value": "Không có đèn"
+    },
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Bảo mật",
+     "value": "Không có"
+    },
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Tính năng khác",
+     "value": "Độ bền chuẩn quân đội MIL STD 810H"
+    }
+   ]
+  },
+  {
+   "part": "battery_body",
+   "rows": [
+    {
+     "group": "Cổng kết nối & tính năng mở rộng",
+     "key": "Tản nhiệt",
+     "value": "Hãng không công bố"
+    },
+    {
+     "group": "Kích thước - Khối lượng - Pin",
+     "key": "Thông tin Pin",
+     "value": "3-cell Li-ion, 41 Wh"
+    },
+    {
+     "group": "Kích thước - Khối lượng - Pin",
+     "key": "Hệ điều hành",
+     "value": "Windows 11 Home SL"
+    },
+    {
+     "group": "Kích thước - Khối lượng - Pin",
+     "key": "Kích thước",
+     "value": "Dài 324 mm - Rộng 215 mm - Dày 17.9 mm - Nặng 1.36 kg"
+    },
+    {
+     "group": "Kích thước - Khối lượng - Pin",
+     "key": "Chất liệu",
+     "value": "Vỏ nhựa"
+    }
+   ]
+  },
+  {
+   "part": "made",
+   "rows": [
+    {
+     "group": "Kích thước - Khối lượng - Pin",
+     "key": "Thời điểm ra mắt",
+     "value": "2025"
+    }
+   ]
+  }
+ ],
+ "note": "Built by spec_api.build from airflow/scrapers/tests/fixtures/specs_tgdd_laptop.html (real page, GPU sample 07/12/2026)"
+}

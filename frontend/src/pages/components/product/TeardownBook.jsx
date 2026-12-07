@@ -1,11 +1,11 @@
-// "Inside the machine": the parts of one laptop, read page by page in the book the CO₂ story
+// "Inside the machine": the parts of one product, read page by page in the book the CO₂ story
 // already uses (components/story/Flipbook.jsx -- no new dependency, same paper and page turn).
 //
-// Every line comes from lib/teardown.js, which quotes a named source. A line the manufacturer
-// published for the model FAMILY rather than this exact SKU is marked, so the page says how sure
-// it is. No CO₂ per part is shown: nobody publishes one (see the note in lib/teardown.js).
+// Every row is the shop's own spec row, word for word (GET /api/products/{id}/specs, filled from
+// the product page by the crawler, T7). The API sorts the rows into parts (screen, processor,
+// memory...); a part the page says nothing about has no page. No CO₂ per part is shown: nobody
+// publishes one.
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { tri } from "../../../i18n/LanguageContext";
 import { formatPrice } from "../../../lib/data";
 import { formatKg } from "../../../lib/format";
@@ -13,60 +13,32 @@ import ProductThumb from "../common/ProductThumb";
 import Flipbook from "../story/Flipbook";
 import Icon from "../ui/Icon";
 
-/** Label for a spec key, in the visitor's language. */
-function label(k, L3) {
+/** Title of a part (spec_normalize.PARTS in db-search), in the visitor's language. */
+export function partTitle(part, L3) {
   return {
-    size: L3("Kích thước", "Size", "Taille"),
-    panel: L3("Tấm nền", "Panel", "Dalle"),
-    resolution: L3("Độ phân giải", "Resolution", "Résolution"),
-    refresh: L3("Tần số quét", "Refresh rate", "Fréquence"),
-    gamut: L3("Dải màu", "Colour gamut", "Gamme de couleurs"),
-    touch: L3("Cảm ứng", "Touch", "Tactile"),
-    model: L3("Vi xử lý", "Processor", "Processeur"),
-    cores: L3("Nhân / luồng", "Cores / threads", "Cœurs / threads"),
-    clock: L3("Xung nhịp", "Clock", "Fréquence"),
-    cache: L3("Bộ nhớ đệm", "Cache", "Cache"),
-    gpu: L3("Card đồ hoạ", "Graphics", "Carte graphique"),
-    npu: L3("Chip AI (NPU)", "AI engine (NPU)", "Puce IA (NPU)"),
-    ram: L3("RAM", "RAM", "RAM"),
-    upgrade: L3("Nâng cấp", "Upgradeable", "Évolutivité"),
-    storage: L3("Lưu trữ", "Storage", "Stockage"),
-    battery: L3("Pin", "Battery", "Batterie"),
-    weight: L3("Cân nặng", "Weight", "Poids"),
-    chassis: L3("Vỏ máy", "Chassis", "Châssis"),
-    size_mm: L3("Kích thước máy", "Dimensions", "Dimensions"),
-    os: L3("Hệ điều hành", "Operating system", "Système"),
-  }[k] || k;
+    screen: L3("Màn hình", "The screen", "L'écran"),
+    chip: L3("Vi xử lý & đồ hoạ", "Processor & graphics", "Processeur & graphismes"),
+    memory: L3("Bộ nhớ & lưu trữ", "Memory & storage", "Mémoire & stockage"),
+    camera: L3("Camera", "Cameras", "Caméras"),
+    sound: L3("Âm thanh", "Sound", "Son"),
+    connectivity: L3("Cổng & kết nối", "Ports & connections", "Ports & connexions"),
+    battery_body: L3("Pin & thân máy", "Battery & body", "Batterie & châssis"),
+    made: L3("Ra mắt & nơi sản xuất", "Launch & where it is made", "Sortie & fabrication"),
+    other: L3("Tính năng khác", "Other features", "Autres fonctions"),
+    info: L3("Thông tin chung", "About this model", "À propos du modèle"),
+  }[part] || part;
 }
 
-/** A few values are codes rather than free text, so they can be said in three languages. */
-function value(v, L3) {
-  return {
-    no: L3("Không", "No", "Non"),
-    soldered: L3("Hàn chết trên bo, không nâng cấp được", "Soldered, not upgradeable", "Soudée, non évolutive"),
-    max32: L3("Tối đa 32 GB", "Up to 32 GB", "Jusqu'à 32 Go"),
-    max64: L3("Tối đa 64 GB", "Up to 64 GB", "Jusqu'à 64 Go"),
-    max96: L3("Tối đa 96 GB", "Up to 96 GB", "Jusqu'à 96 Go"),
-  }[v] || v;
-}
+/** TGDĐ and ĐMX separate the items of one cell with "|". */
+const shown = (value) => String(value ?? "").split("|").map((s) => s.trim()).filter(Boolean).join(" · ");
 
-export function Rows({ rows, L3 }) {
+export function Rows({ rows }) {
   return (
     <dl className="mt-4 divide-y divide-[#EDE6D5]">
-      {rows.map((r) => (
-        <div key={r.k} className="grid grid-cols-[minmax(96px,34%)_1fr] gap-3 py-2.5">
-          <dt className="text-[14px] text-[#8b7f66]">{label(r.k, L3)}</dt>
-          <dd className="text-[15.5px] font-semibold leading-snug text-[#2a2316]">
-            {value(r.v, L3)}
-            {r.approx && (
-              <span className="ml-1.5 whitespace-nowrap rounded-full bg-[#F1EADB] px-1.5 py-0.5 text-[11.5px] font-medium text-[#8b7f66]"
-                    title={L3("Hãng công bố cho dòng máy, không riêng mã máy này",
-                              "Published for the model family, not for this exact SKU",
-                              "Publié pour la gamme, pas pour cette référence exacte")}>
-                {L3("theo dòng máy", "model family", "gamme")}
-              </span>
-            )}
-          </dd>
+      {rows.map((r, i) => (
+        <div key={`${r.key}-${i}`} className="grid grid-cols-[minmax(96px,34%)_1fr] gap-3 py-2.5">
+          <dt className="text-[14px] text-[#8b7f66]">{r.key}</dt>
+          <dd className="text-[15.5px] font-semibold leading-snug text-[#2a2316]">{shown(r.value)}</dd>
         </div>
       ))}
     </dl>
@@ -95,10 +67,13 @@ function useWide() {
   return wide;
 }
 
-/** The six pages, built from one teardown entry. */
+/** A cover, then one page per part the shop's page describes. */
 export function buildPages({ product, data, lang }) {
   const L3 = tri(lang);
-  const n = (i) => L3(`Trang ${i} / 6`, `Page ${i} of 6`, `Page ${i} / 6`);
+  const parts = data.parts || [];
+  const total = parts.length + 1;
+  const n = (i) => L3(`Trang ${i} / ${total}`, `Page ${i} of ${total}`, `Page ${i} / ${total}`);
+  const hasCo2 = product.co2e_kg !== null && product.co2e_kg !== undefined;
 
   return [
     <div key="cover" className="flex h-full flex-col items-center justify-center text-center">
@@ -108,62 +83,24 @@ export function buildPages({ product, data, lang }) {
       <p className="mt-5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#a8976f]">
         {L3("Bên trong máy", "Inside the machine", "Dans la machine")}
       </p>
-      <h2 className="mt-1 font-display text-[27px] font-semibold leading-tight text-[#2a2316]">{data.brand} {data.model}</h2>
+      <h2 className="mt-1 font-display text-[27px] font-semibold leading-tight text-[#2a2316]">
+        {product.display_name || product.name}
+      </h2>
       <p className="mt-3 text-[15px] text-[#6b6354]">
         {product.price_vnd ? formatPrice(product.price_vnd, lang) : null}
-        {product.price_vnd && product.co2e_kg !== null && product.co2e_kg !== undefined ? " · " : null}
-        {product.co2e_kg !== null && product.co2e_kg !== undefined ? `${formatKg(product.co2e_kg, lang)} kg CO₂e` : null}
+        {product.price_vnd && hasCo2 ? " · " : null}
+        {hasCo2 ? `${formatKg(product.co2e_kg, lang)} kg CO₂e` : null}
       </p>
       <p className="mt-5 text-[14px] text-[#8b7f66]">
         {L3("Lật trang để xem từng bộ phận.", "Turn the page to see each part.", "Tournez la page pour voir chaque pièce.")}
       </p>
     </div>,
-
-    <div key="screen">
-      <Head eyebrow={n(2)} title={L3("Màn hình", "The screen", "L'écran")} />
-      <Rows rows={data.screen} L3={L3} />
-    </div>,
-
-    <div key="cpu">
-      <Head eyebrow={n(3)} title={L3("Vi xử lý & đồ hoạ", "Processor & graphics", "Processeur & graphismes")} />
-      <Rows rows={data.cpu} L3={L3} />
-    </div>,
-
-    <div key="memory">
-      <Head eyebrow={n(4)} title={L3("Bộ nhớ & lưu trữ", "Memory & storage", "Mémoire & stockage")} />
-      <Rows rows={data.memory} L3={L3} />
-      <p className="mt-4 rounded-xl bg-[#F6F1E3] px-3 py-2 text-[13.5px] leading-snug text-[#6b6354]">
-        {L3("RAM hàn chết nghĩa là không thể nâng thêm sau này — muốn dùng lâu thì nên chọn dung lượng dư ngay từ đầu.",
-            "Soldered RAM cannot be added to later — if you want the machine to last, buy enough of it now.",
-            "Une RAM soudée ne peut pas être augmentée plus tard : prévoyez large dès l'achat.")}
-      </p>
-    </div>,
-
-    <div key="power">
-      <Head eyebrow={n(5)} title={L3("Pin & vỏ máy", "Battery & body", "Batterie & châssis")} />
-      <Rows rows={data.power} L3={L3} />
-    </div>,
-
-    <div key="sources">
-      <Head eyebrow={n(6)} title={L3("Số liệu lấy từ đâu", "Where these figures come from", "D'où viennent ces chiffres")} />
-      <ul className="mt-4 space-y-2.5">
-        {data.sources.map((s) => (
-          <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer" className="text-[15px] font-semibold text-[#1F5D3A] underline">{s.label}</a>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-5 rounded-xl bg-[#F6F1E3] px-3 py-2.5 text-[13.5px] leading-relaxed text-[#6b6354]">
-        {L3("Trang này chỉ liệt kê cấu hình, không chia CO₂ theo từng bộ phận: không hãng nào công bố con số đó, và tự chia ra sẽ thành số bịa.",
-            "These pages list the configuration only. They do not split the CO₂ across parts: no manufacturer publishes such a number, and splitting it here would be a made-up figure.",
-            "Ces pages listent la configuration seulement : aucun fabricant ne publie le CO₂ par pièce, et le répartir ici serait un chiffre inventé.")}
-      </p>
-      <p className="mt-4">
-        <Link to={`/story/${product.product_id}`} className="text-[15px] font-semibold text-[#1F5D3A] underline">
-          {L3("Xem CO₂ book của máy này", "See this machine's CO₂ book", "Voir le livre CO₂ de cette machine")} →
-        </Link>
-      </p>
-    </div>,
+    ...parts.map((p, i) => (
+      <div key={p.part}>
+        <Head eyebrow={n(i + 2)} title={partTitle(p.part, L3)} />
+        <Rows rows={p.rows} />
+      </div>
+    )),
   ];
 }
 

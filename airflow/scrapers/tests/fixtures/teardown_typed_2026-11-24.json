@@ -1,0 +1,555 @@
+{
+ "note": "The hand-typed teardown of 5 demo laptops (frontend/src/lib/teardown.js, typed 24/11/2026, removed in T7). Kept only as the expected side of the comparison test against the crawled Phong Vũ pages. Rows with approx=true were published for the model family by the manufacturer, not on the Phong Vũ page.",
+ "machines": [
+  {
+   "old_product_id": "287",
+   "brand": "Lenovo",
+   "model": "IdeaPad Slim 5 14AGP11 (83S1003GVN)",
+   "phongvu_url": "https://phongvu.vn/laptop-lenovo-ideapad-slim-5-14agp11-83s1003gvn--s260404927",
+   "rows": [
+    {
+     "section": "screen",
+     "k": "size",
+     "v": "14\"",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "panel",
+     "v": "OLED",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "resolution",
+     "v": "1920 × 1200 (WUXGA)",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "refresh",
+     "v": "60 Hz",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "gamut",
+     "v": "100 % DCI-P3",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "touch",
+     "v": "no",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "model",
+     "v": "AMD Ryzen AI 7 445",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cores",
+     "v": "6 / 12",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "clock",
+     "v": "2,0 – 4,6 GHz",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cache",
+     "v": "8 MB",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "npu",
+     "v": "AMD XDNA, tới 50 TOPS",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "ram",
+     "v": "2 × 16 GB DDR5 5600 MHz",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "upgrade",
+     "v": "max32",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "storage",
+     "v": "1 TB SSD M.2 NVMe",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "battery",
+     "v": "50 Wh hoặc 60 Wh tuỳ cấu hình",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "weight",
+     "v": "bản OLED từ 1,34 – 1,37 kg",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "chassis",
+     "v": "Nhôm (nắp và đáy)",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "os",
+     "v": "Windows 11 Home SL",
+     "approx": false
+    }
+   ]
+  },
+  {
+   "old_product_id": "640",
+   "brand": "Asus",
+   "model": "TUF Gaming A15 FA506NCG-HN329W",
+   "phongvu_url": "https://phongvu.vn/laptop-asus-tuf-gaming-a15-fa506ncg-hn329w--s260407198",
+   "rows": [
+    {
+     "section": "screen",
+     "k": "size",
+     "v": "15,6\"",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "panel",
+     "v": "IPS",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "resolution",
+     "v": "1920 × 1080 (Full HD)",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "refresh",
+     "v": "144 Hz, Adaptive-Sync",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "gamut",
+     "v": "62,5 % sRGB",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "touch",
+     "v": "no",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "model",
+     "v": "AMD Ryzen 7 8845HS",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cores",
+     "v": "8 / 16",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "clock",
+     "v": "3,8 – 5,1 GHz",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cache",
+     "v": "16 MB",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "gpu",
+     "v": "GeForce RTX 3050 4 GB GDDR6",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "npu",
+     "v": "AMD XDNA 16 TOPS (tổng 142 AI TOPS)",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "ram",
+     "v": "1 × 16 GB DDR5 5600 MHz",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "upgrade",
+     "v": "max64",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "storage",
+     "v": "512 GB SSD M.2 NVMe",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "battery",
+     "v": "48 Wh",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "weight",
+     "v": "2,30 kg",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "os",
+     "v": "Windows 11 Home",
+     "approx": false
+    }
+   ]
+  },
+  {
+   "old_product_id": "660",
+   "brand": "Acer",
+   "model": "Predator Helios Neo 16 PHN16-I31-74MN",
+   "phongvu_url": "https://phongvu.vn/laptop-acer-predator-helios-neo-phn16-i31-74mn--s260407211",
+   "rows": [
+    {
+     "section": "screen",
+     "k": "size",
+     "v": "16\"",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "panel",
+     "v": "IPS, Acer ComfyView",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "resolution",
+     "v": "1920 × 1200 (WUXGA)",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "refresh",
+     "v": "180 Hz",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "gamut",
+     "v": "100 % sRGB",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "touch",
+     "v": "no",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "model",
+     "v": "Intel Core i7-14650HX",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cores",
+     "v": "16 / 24",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "clock",
+     "v": "2,2 – 5,2 GHz",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cache",
+     "v": "30 MB",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "gpu",
+     "v": "GeForce RTX 5050 8 GB GDDR7, 440 AI TOPS",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "ram",
+     "v": "2 × 16 GB DDR5 5600 MHz",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "upgrade",
+     "v": "max96",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "storage",
+     "v": "512 GB SSD M.2 NVMe",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "battery",
+     "v": "90 Wh",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "weight",
+     "v": "khoảng 2,5 kg",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "os",
+     "v": "Windows 11 Home SL",
+     "approx": false
+    }
+   ]
+  },
+  {
+   "old_product_id": "718",
+   "brand": "HP",
+   "model": "OmniBook 7 14-fs0042TU (C1MP3PA)",
+   "phongvu_url": "https://phongvu.vn/laptop-hp-omnibook-7-14-fs0042tu-c1mp3pa--s260407627",
+   "rows": [
+    {
+     "section": "screen",
+     "k": "size",
+     "v": "14\"",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "panel",
+     "v": "IPS",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "resolution",
+     "v": "1920 × 1200 (WUXGA)",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "gamut",
+     "v": "62,5 % sRGB",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "touch",
+     "v": "no",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "model",
+     "v": "Intel Core 5 210H",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cores",
+     "v": "8 / 12",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "clock",
+     "v": "2,2 – 4,8 GHz",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cache",
+     "v": "12 MB",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "ram",
+     "v": "24 GB LPDDR5 5200 MHz",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "upgrade",
+     "v": "soldered",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "storage",
+     "v": "512 GB SSD M.2 NVMe",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "battery",
+     "v": "68 Wh · 4 cell Li-ion polymer",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "weight",
+     "v": "từ 1,41 kg",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "os",
+     "v": "Windows 11 Home + Office 2024 + Microsoft 365 Basic 1 năm",
+     "approx": false
+    }
+   ]
+  },
+  {
+   "old_product_id": "823",
+   "brand": "Dell",
+   "model": "Pro 14 Essential PV14250 (PV14250-120U-16512W)",
+   "phongvu_url": "https://phongvu.vn/laptop-dell-pro-14-essential-pv14250-pv14250-120u-16512w--s260507152",
+   "rows": [
+    {
+     "section": "screen",
+     "k": "size",
+     "v": "14\"",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "panel",
+     "v": "IPS",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "resolution",
+     "v": "1920 × 1200 (WUXGA)",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "refresh",
+     "v": "60 Hz",
+     "approx": false
+    },
+    {
+     "section": "screen",
+     "k": "touch",
+     "v": "no",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "model",
+     "v": "Intel Core 5 120U",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cores",
+     "v": "10 / 12",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "clock",
+     "v": "1,4 – 5,0 GHz",
+     "approx": false
+    },
+    {
+     "section": "cpu",
+     "k": "cache",
+     "v": "12 MB",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "ram",
+     "v": "1 × 16 GB DDR5 5200 MHz",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "upgrade",
+     "v": "max32",
+     "approx": false
+    },
+    {
+     "section": "memory",
+     "k": "storage",
+     "v": "512 GB SSD M.2 NVMe",
+     "approx": false
+    },
+    {
+     "section": "power",
+     "k": "battery",
+     "v": "54 Wh · 4 cell (bản 3 cell: 41 Wh)",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "weight",
+     "v": "1,65 kg vỏ nhôm · 1,69 kg vỏ nhựa",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "chassis",
+     "v": "PC+ABS, hoặc PC+ABS kết hợp nhôm",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "size_mm",
+     "v": "314 × 226 mm",
+     "approx": true
+    },
+    {
+     "section": "power",
+     "k": "os",
+     "v": "Windows 11 Home SL",
+     "approx": false
+    }
+   ]
+  }
+ ]
+}

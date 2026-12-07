@@ -1,0 +1,371 @@
+{
+ "product_id": "102",
+ "name": "fixture specs_cellphones_tablet.html",
+ "display_name": "fixture specs_cellphones_tablet.html",
+ "category": "tablets",
+ "count": 29,
+ "source_url": "https://cellphones.com.vn/may-tinh-bang-alldocube-iplay-80-mini-turbo.html",
+ "scraped_at": "2026-12-07T00:00:00",
+ "specs": [
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "Hệ điều hành khi ra mắt",
+   "value": "Android 16"
+  },
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "Chipset",
+   "value": "MTK Dimensity 7400"
+  },
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "Dung lượng RAM",
+   "value": "8 GB"
+  },
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "Bộ nhớ trong",
+   "value": "256 GB"
+  },
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "Loại CPU",
+   "value": "4×Cortex-A78@2.6GHz, 4×Cortex-A55@2.0GHz"
+  },
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "GPU",
+   "value": "Arm Mali-G615 MC2 1,35GHz"
+  },
+  {
+   "group": "Cấu hình & Bộ nhớ",
+   "key": "Khe cắm thẻ nhớ",
+   "value": "Hỗ trợ thẻ nhớ microSD"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Kích thước màn hình",
+   "value": "8.8 inches"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Công nghệ màn hình",
+   "value": "IPS"
+  },
+  {
+   "group": "Màn hình",
+   "key": "Tính năng màn hình",
+   "value": "343 PPI, 16,7 triệu màu; Độ sáng 400 nit; Tỷ lệ tương phản 1500:1; Tối thiểu 1000:1; Cảm ứng đa điểm điện dung; Chạm 10 điểm Incell cán màng đầy đủ; Tốc độ làm mới 120 Hz"
+  },
+  {
+   "group": "Camera sau",
+   "key": "Camera sau",
+   "value": "12.89 MP"
+  },
+  {
+   "group": "Camera sau",
+   "key": "Quay video",
+   "value": "1920 × 1080 pixels, 30 fps"
+  },
+  {
+   "group": "Camera sau",
+   "key": "Tính năng camera",
+   "value": "Tự động lấy nét, Zoom kỹ thuật số, Gắn thẻ địa lý, Panorama, HDR, Nhận diện khuôn mặt"
+  },
+  {
+   "group": "Camera trước",
+   "key": "Camera trước",
+   "value": "4,92 MP"
+  },
+  {
+   "group": "Camera trước",
+   "key": "Quay video trước",
+   "value": "1280 × 720 pixels, 30 fps"
+  },
+  {
+   "group": "Pin & công nghệ sạc",
+   "key": "Pin",
+   "value": "6500 mAh"
+  },
+  {
+   "group": "Pin & công nghệ sạc",
+   "key": "Công nghệ sạc",
+   "value": "Sạc nhanh PD 20W"
+  },
+  {
+   "group": "Pin & công nghệ sạc",
+   "key": "Cổng sạc",
+   "value": "USB Type-C"
+  },
+  {
+   "group": "Giao tiếp & kết nối",
+   "key": "Hỗ trợ mạng",
+   "value": "4G"
+  },
+  {
+   "group": "Giao tiếp & kết nối",
+   "key": "Thẻ SIM",
+   "value": "2 Nano-SIM"
+  },
+  {
+   "group": "Giao tiếp & kết nối",
+   "key": "Wi-Fi",
+   "value": "Wi-Fi 6, 802.11 a/b/g/n/ac/ax, 2.4GHz + 5GHz; Wi-Fi Hotspot, Wi-Fi Direct, Wi-Fi Display"
+  },
+  {
+   "group": "Giao tiếp & kết nối",
+   "key": "Bluetooth",
+   "value": "Bluetooth 5.4, A2DP, LE"
+  },
+  {
+   "group": "Giao tiếp & kết nối",
+   "key": "GPS",
+   "value": "GPS, A-GPS, GLONASS, BeiDou"
+  },
+  {
+   "group": "Công nghệ & Tiện ích",
+   "key": "Các loại cảm biến",
+   "value": "Cảm biến ánh sáng , La bàn , Con quay hồi chuyển , Cảm biến trọng lực"
+  },
+  {
+   "group": "Công nghệ & Tiện ích",
+   "key": "Công nghệ âm thanh",
+   "value": "2 loa Full-Box, âm thanh stereo"
+  },
+  {
+   "group": "Thiết kế & Chất liệu",
+   "key": "Chất liệu khung viền",
+   "value": "Kim loại"
+  },
+  {
+   "group": "Thiết kế & Chất liệu",
+   "key": "Chất liệu mặt lưng",
+   "value": "Kim loại"
+  },
+  {
+   "group": "Thiết kế & Chất liệu",
+   "key": "Kích thước",
+   "value": "208.2 × 129.2 × 6.95 mm"
+  },
+  {
+   "group": "Thiết kế & Chất liệu",
+   "key": "Trọng lượng",
+   "value": "295 g"
+  }
+ ],
+ "normalized": {
+  "weight_kg": {
+   "value": 0.295,
+   "from_key": "Trọng lượng",
+   "from_value": "295 g"
+  },
+  "screen_inch": {
+   "value": 8.8,
+   "from_key": "Kích thước màn hình",
+   "from_value": "8.8 inches"
+  },
+  "ram_gb": {
+   "value": 8,
+   "from_key": "Dung lượng RAM",
+   "from_value": "8 GB"
+  },
+  "storage_gb": {
+   "value": 256,
+   "from_key": "Bộ nhớ trong",
+   "from_value": "256 GB"
+  },
+  "battery_mah": {
+   "value": 6500,
+   "from_key": "Pin",
+   "from_value": "6500 mAh"
+  }
+ },
+ "parts": [
+  {
+   "part": "screen",
+   "rows": [
+    {
+     "group": "Màn hình",
+     "key": "Kích thước màn hình",
+     "value": "8.8 inches"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Công nghệ màn hình",
+     "value": "IPS"
+    },
+    {
+     "group": "Màn hình",
+     "key": "Tính năng màn hình",
+     "value": "343 PPI, 16,7 triệu màu; Độ sáng 400 nit; Tỷ lệ tương phản 1500:1; Tối thiểu 1000:1; Cảm ứng đa điểm điện dung; Chạm 10 điểm Incell cán màng đầy đủ; Tốc độ làm mới 120 Hz"
+    }
+   ]
+  },
+  {
+   "part": "chip",
+   "rows": [
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "Hệ điều hành khi ra mắt",
+     "value": "Android 16"
+    },
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "Chipset",
+     "value": "MTK Dimensity 7400"
+    },
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "Loại CPU",
+     "value": "4×Cortex-A78@2.6GHz, 4×Cortex-A55@2.0GHz"
+    },
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "GPU",
+     "value": "Arm Mali-G615 MC2 1,35GHz"
+    }
+   ]
+  },
+  {
+   "part": "memory",
+   "rows": [
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "Dung lượng RAM",
+     "value": "8 GB"
+    },
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "Bộ nhớ trong",
+     "value": "256 GB"
+    },
+    {
+     "group": "Cấu hình & Bộ nhớ",
+     "key": "Khe cắm thẻ nhớ",
+     "value": "Hỗ trợ thẻ nhớ microSD"
+    }
+   ]
+  },
+  {
+   "part": "camera",
+   "rows": [
+    {
+     "group": "Camera sau",
+     "key": "Camera sau",
+     "value": "12.89 MP"
+    },
+    {
+     "group": "Camera sau",
+     "key": "Quay video",
+     "value": "1920 × 1080 pixels, 30 fps"
+    },
+    {
+     "group": "Camera sau",
+     "key": "Tính năng camera",
+     "value": "Tự động lấy nét, Zoom kỹ thuật số, Gắn thẻ địa lý, Panorama, HDR, Nhận diện khuôn mặt"
+    },
+    {
+     "group": "Camera trước",
+     "key": "Camera trước",
+     "value": "4,92 MP"
+    },
+    {
+     "group": "Camera trước",
+     "key": "Quay video trước",
+     "value": "1280 × 720 pixels, 30 fps"
+    }
+   ]
+  },
+  {
+   "part": "sound",
+   "rows": [
+    {
+     "group": "Công nghệ & Tiện ích",
+     "key": "Công nghệ âm thanh",
+     "value": "2 loa Full-Box, âm thanh stereo"
+    }
+   ]
+  },
+  {
+   "part": "connectivity",
+   "rows": [
+    {
+     "group": "Pin & công nghệ sạc",
+     "key": "Cổng sạc",
+     "value": "USB Type-C"
+    },
+    {
+     "group": "Giao tiếp & kết nối",
+     "key": "Hỗ trợ mạng",
+     "value": "4G"
+    },
+    {
+     "group": "Giao tiếp & kết nối",
+     "key": "Thẻ SIM",
+     "value": "2 Nano-SIM"
+    },
+    {
+     "group": "Giao tiếp & kết nối",
+     "key": "Wi-Fi",
+     "value": "Wi-Fi 6, 802.11 a/b/g/n/ac/ax, 2.4GHz + 5GHz; Wi-Fi Hotspot, Wi-Fi Direct, Wi-Fi Display"
+    },
+    {
+     "group": "Giao tiếp & kết nối",
+     "key": "Bluetooth",
+     "value": "Bluetooth 5.4, A2DP, LE"
+    },
+    {
+     "group": "Giao tiếp & kết nối",
+     "key": "GPS",
+     "value": "GPS, A-GPS, GLONASS, BeiDou"
+    }
+   ]
+  },
+  {
+   "part": "battery_body",
+   "rows": [
+    {
+     "group": "Pin & công nghệ sạc",
+     "key": "Pin",
+     "value": "6500 mAh"
+    },
+    {
+     "group": "Pin & công nghệ sạc",
+     "key": "Công nghệ sạc",
+     "value": "Sạc nhanh PD 20W"
+    },
+    {
+     "group": "Thiết kế & Chất liệu",
+     "key": "Chất liệu khung viền",
+     "value": "Kim loại"
+    },
+    {
+     "group": "Thiết kế & Chất liệu",
+     "key": "Chất liệu mặt lưng",
+     "value": "Kim loại"
+    },
+    {
+     "group": "Thiết kế & Chất liệu",
+     "key": "Kích thước",
+     "value": "208.2 × 129.2 × 6.95 mm"
+    },
+    {
+     "group": "Thiết kế & Chất liệu",
+     "key": "Trọng lượng",
+     "value": "295 g"
+    }
+   ]
+  },
+  {
+   "part": "other",
+   "rows": [
+    {
+     "group": "Công nghệ & Tiện ích",
+     "key": "Các loại cảm biến",
+     "value": "Cảm biến ánh sáng , La bàn , Con quay hồi chuyển , Cảm biến trọng lực"
+    }
+   ]
+  }
+ ],
+ "note": "Built by spec_api.build from airflow/scrapers/tests/fixtures/specs_cellphones_tablet.html (real page, GPU sample 07/12/2026)"
+}
