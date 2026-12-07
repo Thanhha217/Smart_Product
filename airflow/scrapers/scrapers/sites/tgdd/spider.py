@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.specs import mwg_specs
 from scrapers.base.ratings import MWG_DESCRIPTION_XPATH, jsonld_description, jsonld_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.tgdd.loader import TGDDLoader
@@ -262,4 +263,6 @@ class TGDDSpider(BaseProductSpider):
         loader.add_value("warranty_duration", str(self.extract_warranty_duration(response)))
         loader.add_value("scraped_at", str(datetime.now(timezone.utc).timestamp()))
 
-        return loader.load_item()
+        item = loader.load_item()
+        item["specs"] = mwg_specs(response.text)
+        return item

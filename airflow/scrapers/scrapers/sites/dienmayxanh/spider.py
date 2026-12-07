@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 import scrapy
 
+from scrapers.base.specs import mwg_specs
 from scrapers.base.ratings import MWG_DESCRIPTION_XPATH, jsonld_description, jsonld_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.dienmayxanh.loader import DienmayxanhLoader
@@ -86,4 +87,6 @@ class DienmayxanhSpider(BaseProductSpider):
 
         loader.add_value("scraped_at", datetime.now(timezone.utc).timestamp())
 
-        return loader.load_item()
+        item = loader.load_item()
+        item["specs"] = mwg_specs(response.text)
+        return item

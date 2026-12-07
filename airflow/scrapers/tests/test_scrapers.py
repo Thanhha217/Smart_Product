@@ -462,3 +462,61 @@ def test_mwg_listing_drops_e_readers_and_accessories():
 def test_shared_accessory_names(name, accessory):
     from scrapers.base.accessory import is_accessory_name
     assert is_accessory_name(name) is accessory
+
+
+# ---- T7: technical specifications read from the page (scrapers/base/specs.py) ----
+
+from scrapers.base import specs as spec_reader  # noqa: E402
+
+
+def _spec_map(rows):
+    return {r["key"]: r["value"] for r in rows}
+
+
+def test_tgdd_specs_keep_the_shop_groups_and_add_the_weight():
+    rows = spec_reader.mwg_specs((FIXTURES / "specs_tgdd_laptop.html").read_text(encoding="utf-8"))
+    by_key = _spec_map(rows)
+    assert by_key["Công nghệ CPU"] == "AMD Ryzen 5 - 7530U" and by_key["RAM"] == "8 GB"
+    assert by_key["Khối lượng máy"] == "Nặng 1.36 kg"            # from JSON-LD: the table folds it into "Kích thước"
+    assert {r["group"] for r in rows} >= {"Bộ xử lý", "Màn hình", "Kích thước - Khối lượng - Pin"}
+    assert len(rows) == len({(r["group"], r["key"].lower()) for r in rows})   # no repeats
+
+
+def test_dmx_watch_specs_have_the_country_of_manufacture():
+    by_key = _spec_map(spec_reader.mwg_specs((FIXTURES / "specs_dmx_watch.html").read_text(encoding="utf-8")))
+    assert by_key["Sản xuất tại"] == "Trung Quốc" and by_key["Khối lượng"] == "Nặng 50.3g"
+
+
+def test_cellphones_specs_by_group():
+    rows = spec_reader.cellphones_specs((FIXTURES / "specs_cellphones_tablet.html").read_text(encoding="utf-8"))
+    assert _spec_map(rows)["Trọng lượng"] == "295 g"
+    assert len({r["group"] for r in rows if r["group"]}) >= 5
+
+
+def test_fpt_specs_are_the_headline_values_only():
+    by_key = _spec_map(spec_reader.fpt_specs((FIXTURES / "specs_fpt_watch.html").read_text(encoding="utf-8")))
+    assert by_key["Kích thước mặt đồng hồ"] == "44 mm" and by_key["Công nghệ màn hình"] == "AMOLED"
+    assert "Thời lượng pin" not in by_key                       # nothing selected on the page -> no row
+
+
+def test_phongvu_specs_from_jsonld():
+    by_key = _spec_map(spec_reader.phongvu_specs((FIXTURES / "specs_phongvu_laptop.html").read_text(encoding="utf-8")))
+    assert by_key["Khối lượng"] == "1.39 kg" and by_key["Part-number"] == "83RQ00D6VN"
+
+
+def test_spec_values_are_plain_text():
+    assert spec_reader.clean("1 x HDMI 1.4b<br> 1 x D-Sub &amp; VGA ") == "1 x HDMI 1.4b; 1 x D-Sub & VGA"
+    assert spec_reader.clean(["AMOLED", "", None]) == "AMOLED"
+    assert spec_reader._rows([(None, "RAM", ""), (None, "", "8 GB"), ("G", "RAM", "8 GB"), ("G", "ram", "16 GB")]) == \
+        [{"group": "G", "key": "RAM", "value": "8 GB"}]
+
+
+def test_page_without_specs_gives_an_empty_list():
+    assert spec_reader.mwg_specs("<html></html>") == [] and spec_reader.fpt_specs("") == []
+
+
+def test_spiders_send_specs_with_the_item():
+    html = (FIXTURES / "specs_tgdd_laptop.html").read_text(encoding="utf-8")
+    response = HtmlResponse(url="https://www.thegioididong.com/laptop/hp-245-g10-r5-b8pf9at", body=html.encode(), encoding="utf-8")
+    item = TGDDSpider().parse_product(response, listing_data={"name": "HP 245 G10", "final_price": "10990000", "category": "Laptop"})
+    assert _spec_map(item["specs"])["RAM"] == "8 GB"
