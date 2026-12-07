@@ -111,12 +111,17 @@ def stats_overview(refresh: bool = False):
 @app.on_event("startup")
 def _enable_unaccent():
     """Accent-insensitive search (Điều hòa == dieu hoa). Idempotent."""
+    import time as _time
     from sqlmodel import text as _text
-    try:
-        with engine.begin() as conn:
-            conn.execute(_text("CREATE EXTENSION IF NOT EXISTS unaccent"))
-    except Exception as error:  # the search endpoint reports the problem instead of crashing the service
-        print(f"unaccent extension unavailable: {error}", flush=True)
+    # A fresh database may still be starting when this service starts: retry before giving up.
+    for attempt in range(10):
+        try:
+            with engine.begin() as conn:
+                conn.execute(_text("CREATE EXTENSION IF NOT EXISTS unaccent"))
+            return
+        except Exception as error:  # the search endpoint reports the problem instead of crashing the service
+            print(f"unaccent extension unavailable (attempt {attempt + 1}/10): {error}", flush=True)
+            _time.sleep(3)
 
 
 @app.get("/search")

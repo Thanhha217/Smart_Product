@@ -1,0 +1,12 @@
+# One-shot crawler for the staging stack (docker-compose.staging.yml, profile "crawl"): runs the spiders
+# one after the other and sends items to Kafka, without Airflow. Same versions as airflow-requirements.txt.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
+WORKDIR /app
+
+RUN pip install --no-cache-dir kafka-python==2.3.1 scrapy==2.16.0 scrapy-fake-useragent==1.4.4
+
+COPY . .
+
+CMD ["sh", "run_crawl.sh"]
