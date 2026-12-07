@@ -79,3 +79,11 @@ def test_database_users_wait_until_postgres_accepts_connections(name):
     """db-search creates the unaccent extension at startup; on a fresh database that failed when it
     started before Postgres was ready (staging run 07/12/2026: /api/search returned 500)."""
     assert SERVICES[name]["depends_on"]["database"]["condition"] == "service_healthy"
+
+
+def test_clip_model_cache_survives_a_rebuild():
+    # 07/12/2026: every rebuild downloaded the OpenCLIP model again (~35 min) while etl-worker waited
+    clip = STAGING["services"]["clip-provider"]
+    cache = clip["environment"]["HF_HOME"]
+    assert any(v.split(":")[0] == "staging-clip-cache" and v.split(":")[1] == cache for v in clip["volumes"])
+    assert "staging-clip-cache" in STAGING["volumes"]

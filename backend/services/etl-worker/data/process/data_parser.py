@@ -24,19 +24,29 @@ def count_or_none(value):
     return value if value >= 0 else None
 
 
-def parse_product_data(data: dict):
-    
-    original_price = data.get("original_price", 0.0)
-    final_price = data.get("final_price", 0.0)
-
-    if original_price == 0.0 and final_price == 0.0:
+def price_or_none(value):
+    """VND price from the crawler. The spiders send strings ("1690000", "0"); 0, negative, empty or
+    unreadable means the shop shows no price -> None. Before, the string "0" was compared with 0.0,
+    never matched, and the product was stored with price 0 (staging run 07/12/2026)."""
+    try:
+        value = float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError):
         return None
-    
-    if original_price == 0.0 and final_price > 0.0:
-        original_price = final_price
+    return value if value > 0 else None
 
-    if final_price == 0.0 and original_price > 0.0:
-        final_price = original_price
+
+def parse_product_data(data: dict):
+    """Rows for one crawled product, or None when the shop shows no price at all (not stored)."""
+    original_price = price_or_none(data.get("original_price"))
+    final_price = price_or_none(data.get("final_price"))
+
+    if original_price is None and final_price is None:
+        print(f"Skipped (no price on the shop page): {data.get('url', '')}", flush=True)
+        return None
+
+    # one of the two missing: the shop shows a single price
+    original_price = original_price or final_price
+    final_price = final_price or original_price
 
     platform = Platform(name=data.get("platform", ""))
     
