@@ -133,7 +133,7 @@ const S = {
   "cat.laptops": { en: "Laptops", fr: "Ordinateurs portables", vi: "Laptop" },
   "cat.monitors": { en: "Monitors", fr: "Écrans", vi: "Màn hình" },
   "cat.smartphones": { en: "Phones", fr: "Téléphones", vi: "Điện thoại" },
-  "cat.headphones": { en: "Headphones", fr: "Casques et écouteurs", vi: "Tai nghe" },
+  "cat.headphones": { en: "Headphones/Earphones", fr: "Casques et écouteurs", vi: "Tai nghe" },
   "cat.smartwatches": { en: "Smartwatches", fr: "Montres connectées", vi: "Đồng hồ thông minh" },
   "cat.tablets": { en: "Tablets", fr: "Tablettes", vi: "Máy tính bảng" },
   "unsup.air_conditioners": { en: "air conditioners", fr: "climatiseurs", vi: "máy điều hòa" },

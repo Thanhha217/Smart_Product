@@ -93,6 +93,7 @@ def get_or_create_product(session: Session, product, platform_id):
         existing_product.original_price = product.original_price
         existing_product.final_price = product.final_price
         existing_product.description = product.description
+        existing_product.display_name = product.display_name
         existing_product.product_rating = product.product_rating
         existing_product.review_count = product.review_count
         existing_product.seller_id = product.seller_id

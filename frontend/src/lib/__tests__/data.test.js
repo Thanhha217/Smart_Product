@@ -65,3 +65,13 @@ describe("normalizeProduct", () => {
     expect(co2Kind({ co2e_kg: 10, co2e_source: "neighbor_average" })).toBe("estimated");
   });
 });
+
+describe("display name", () => {
+  it("uses the short name stored by etl-worker, the full name on older rows", () => {
+    const full = "Tai nghe nhét tai Samsung IA500 (Đen)";
+    expect(normalizeProduct({ product_id: "1", name: full, display_name: "Samsung IA500" }).display_name).toBe("Samsung IA500");
+    expect(normalizeProduct({ product: { id: 1, name: full, display_name: "Samsung IA500" } }).display_name).toBe("Samsung IA500");
+    expect(normalizeProduct({ product_id: "1", name: full }).display_name).toBe(full);
+    expect(normalizeProduct({ product_id: "1", name: full, display_name: "Samsung IA500" }).name).toBe(full);
+  });
+});

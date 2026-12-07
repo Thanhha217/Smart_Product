@@ -11,6 +11,10 @@ describe("shortName", () => {
     ["Điện thoại Samsung Galaxy A17 4GB/128GB", "Samsung Galaxy A17"],
     ["Màn hình Gaming MSI PRO MP275Q-E14 (27 inch, WQHD, IPS, 144Hz, 4ms)", "MSI PRO MP275Q-E14"],
     ["Tai nghe Bluetooth True Wireless Rezo K50", "Rezo K50"],
+    // older rows without display_name: the form-factor words go too
+    ["Tai nghe Gaming không dây choàng đầu Logitech ASTRO A20X 939-002248 (Đen)", "Logitech ASTRO A20X"],
+    ["Tai nghe nhét tai Havit TW992", "Havit TW992"],
+    ["Tai nghe Bluetooth Open-Ear OWS Rezo MuseGo 2", "Rezo MuseGo 2"],
   ])("%s -> %s", (full, short) => {
     expect(shortName(full)).toBe(short);
   });

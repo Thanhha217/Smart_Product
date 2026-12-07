@@ -81,7 +81,7 @@ const CHIP_ORDER = ["laptops", "monitors", "tablets", "smartphones", "smartwatch
 // Short chip labels; the full category name stays in the breadcrumb and the title
 const CHIP_LABEL = {
   smartwatches: ["Đồng hồ", "Watches", "Montres"],
-  headphones: ["Tai nghe", "Headphones", "Casques"],
+  headphones: ["Tai nghe", "Headphones/Earphones", "Casques"],
   laptops: ["Laptop", "Laptops", "Portables"],
 };
 
