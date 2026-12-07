@@ -18,7 +18,7 @@ Kiểm tra trên 28 trang mẫu do máy GPU lấy từ database staging (1 trang
 | Thế Giới Di Động, Điện Máy Xanh | dữ liệu Next.js `specificationTemplate` + các dòng JSON-LD `additionalProperty` chưa có | 31–51 | có ("Bộ xử lý", "Kích thước - Khối lượng - Pin"…) |
 | CellphoneS | dữ liệu Next.js `specification.full_by_group` (dự phòng: `basic`, rồi JSON-LD) | 17–29 (trang "laptop" mẫu là miếng dán màn hình, 3 dòng, không tính) | có |
 | Phong Vũ | JSON-LD `additionalProperty` | 10–28 | không |
-| FPT Shop | JSON-LD `additionalProperty` + `productAttributeHighlight` (giá trị đang chọn) | 2–5 | không |
+| FPT Shop | API thông số của FPT (bảng "Xem tất cả thông số", từ 08/12/2026) + các dòng chính trong trang (JSON-LD, `productAttributeHighlight`) mà API không có | 20 dòng có giá trị trên 39 thuộc tính (mẫu đồng hồ Amazfit); trước đó 2–5 | có |
 
 ### Khối lượng và xuất xứ (cần cho giai đoạn 3)
 
@@ -78,3 +78,16 @@ Bộ phận (`parts`): mỗi dòng xếp vào màn hình / vi xử lý & đồ h
 
 - **Test đối chiếu 5 máy demo cũ**: giá trị gõ tay cũ đã lưu ở `airflow/scrapers/tests/fixtures/teardown_typed_2026-11-24.json` (kèm 5 link Phong Vũ). Cần 5 trang Phong Vũ đó (máy GPU tải, như các trang mẫu phần 1) để so. Lưu ý: bản gõ tay lấy một phần từ trang hãng (dòng `approx`), trang Phong Vũ có thể không có các dòng đó — sẽ ghi rõ dòng nào khớp, dòng nào trang không có.
 - Tỷ lệ sản phẩm có thông số theo danh mục: chờ số liệu cào lại trên staging.
+
+## FPT Shop: bảng thông số đầy đủ (08/12/2026, nhánh `feature/fpt-full-specs`)
+
+Bảng "Xem tất cả thông số" của FPT không có trong HTML; trình duyệt tải nó từ API công khai (máy GPU bắt được request ngày 08/12/2026):
+
+`GET https://papi.fptshop.com.vn/gw/v1/public/bff-before-order/product/attribute?slug=<đường dẫn trang>%3Fsku%3D<sku>`, header `order-channel: 1`, `referer: https://fptshop.com.vn/`, `accept: application/json`, `accept-language: vi-VN`. Không cần đăng nhập hay token.
+
+- Crawler FPT gọi API này sau mỗi trang sản phẩm (thêm 1 request / sản phẩm, cùng giới hạn tốc độ). `sku` lấy từ JSON-LD `Product.sku` của trang; không có thì gọi không kèm sku (API trả biến thể mặc định).
+- `data.attributeItem[]` → dòng `product_spec`: `groupName` → nhóm, `displayName` → khóa. Giá trị có 5 dạng (chuỗi; danh sách chuỗi; danh sách hoặc một object `{displayValue, value}`; số kèm `unit`) → một dòng chữ; thuộc tính không có giá trị (sàn để trống) bỏ qua.
+- API lỗi hoặc trả không phải JSON → giữ các dòng chính trong trang như trước.
+- Bộ chuẩn hóa thêm khóa "Trọng lượng sản phẩm" (khối lượng) và "Dung lượng (ROM)" (bộ nhớ); "Xuất xứ" đã có.
+- Mẫu kiểm tra: phản hồi thật của API cho đồng hồ Amazfit Cheetah Square (sku 00911654), lấy 08/12/2026 từ laptop (1 request), lưu ở `airflow/scrapers/tests/fixtures/fpt_attribute_watch.json`: 39 thuộc tính, 20 có giá trị; đọc ra khối lượng 37 g, màn hình 1,75 inch, xuất xứ Trung Quốc, năm 2023.
+- Số liệu cho toàn bộ FPT: chờ máy GPU cào lại riêng FPT.

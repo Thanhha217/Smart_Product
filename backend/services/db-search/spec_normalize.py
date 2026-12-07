@@ -102,13 +102,14 @@ FIELDS = {
     # ĐMX monitors give two weights; the product as sold has its stand, so that one is read first
     # (staging crawl 07/12/2026: "Khối lượng có chân đế", "Khối lượng (không chân đế)")
     "weight_kg": (_weight_kg, (r"khoi luong co chan de",
-                               r"khoi luong( may)?|trong luong|can nang|nang",
+                               # "Trọng lượng sản phẩm": FPT's attribute API (08/12/2026)
+                               r"khoi luong( may)?|trong luong( san pham)?|can nang|nang",
                                r"khoi luong \(?khong chan de\)?"),
                   r"kich thuoc,? khoi luong|kich thuoc( - khoi luong)?"),
     # "Màn hình rộng" is the TGDĐ phone row (staging crawl 07/12/2026)
     "screen_inch": (_inch, r"kich thuoc man hinh|man hinh|man hinh rong|kich thuoc mat dong ho", None),
     "ram_gb": (_gb, r"(dung luong )?ram", None),
-    "storage_gb": (_gb, r"o cung|luu tru|bo nho trong|dung luong (luu tru|bo nho)|bo nho", None),
+    "storage_gb": (_gb, r"o cung|luu tru|bo nho trong|dung luong (luu tru|bo nho)|bo nho|dung luong \(rom\)", None),
     "battery_mah": (_mah, r"pin|dung luong pin|thong tin pin", None),
     "battery_wh": (_wh, r"pin|dung luong pin|thong tin pin", None),
     "release_year": (_year, r"thoi (diem|gian) ra mat|nam ra mat", None),
@@ -148,7 +149,7 @@ def normalize(rows: list[dict]) -> dict:
 # Rows are sorted by their key (the shop's own label), first matching part wins. The shop's group
 # name is used as a second hint when the key alone says nothing ("Công nghệ" under "Màn hình").
 PARTS = [
-    ("info", r"thuong hieu|ten|part-number|series model|model|ma san pham|bao hanh|mau sac|nhu cau|hang san xuat"),
+    ("info", r"thuong hieu|ten|part-number|series model|model|ma san pham|bao hanh|thoi gian bao hanh.*|mau sac|nhu cau|hang san xuat"),
     ("memory", r"ram|loai ram|dung luong ram|toc do bus ram|ho tro ram toi da|o cung|luu tru|bo nho.*|khe .*the nho.*"
                # TGDĐ phones (staging crawl 07/12/2026)
                r"|dung luong luu tru|dung luong con lai.*|the nho"),
