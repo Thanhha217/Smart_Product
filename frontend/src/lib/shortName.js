@@ -6,7 +6,8 @@ const LEADING = [
   "máy tính xách tay", "máy tính bảng", "màn hình máy tính", "màn hình gaming", "màn hình di động", "màn hình", "điện thoại di động",
   "điện thoại", "đồng hồ thông minh", "đồng hồ", "tai nghe bluetooth", "tai nghe chụp tai", "tai nghe có dây",
   "tai nghe không dây", "tai nghe", "laptop gaming", "laptop", "gaming", "smartwatch", "tablet", "monitor",
-  "true wireless", "bluetooth", "có dây", "chụp tai", "không dây",
+  "true wireless", "bluetooth", "có dây", "chụp tai", "không dây", "choàng đầu", "nhét tai", "kẹp tai",
+  "open-ear", "tws", "ows", "thể thao",
 ];
 const BRAND_CASE = { macbook: "MacBook", iphone: "iPhone", ipad: "iPad", aoc: "AOC", msi: "MSI", hp: "HP", lg: "LG", asus: "Asus" };
 
@@ -49,8 +50,8 @@ export function shortName(name, maxWords = 4) {
   for (const lead of LEADING) {
     if (lower.startsWith(`${lead} `)) { s = s.slice(lead.length).trim(); break; }
   }
-  // a second category word can follow ("Laptop Gaming MSI ...", "Tai nghe Bluetooth True Wireless ...")
-  for (let i = 0; i < 2; i += 1) {
+  // more category / form-factor words can follow ("Laptop Gaming MSI ...", "Tai nghe Bluetooth True Wireless ...")
+  for (let i = 0; i < 4; i += 1) {
     const l2 = s.toLowerCase();
     const hit = LEADING.find((lead) => l2.startsWith(`${lead} `));
     if (hit) s = s.slice(hit.length).trim();

@@ -23,7 +23,7 @@ export default function FindCard({ product: raw, onCompareFull }) {
   const price = formatPrice(p.price_vnd, lang);
   const hasCo2 = p.co2e_kg !== null;
   const estimated = hasCo2 && co2Kind(p) !== "published";
-  const name = shortName(p.name);
+  const name = shortName(p.display_name);
   // only the demo machines have a teardown; the button stays hidden for the rest
   const teardown = teardownOf(p.product_id);
   const [bookOpen, setBookOpen] = useState(false);

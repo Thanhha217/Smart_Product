@@ -41,7 +41,7 @@ function BooksArt() {
 
 /** A 3D-ish book cover on the shelf. */
 function Book({ product, no, cover, badge, lang }) {
-  const { title, sub } = coverTitle(product.name);
+  const { title, sub } = coverTitle(product.display_name || product.name);
   const L3 = tri(lang);
   return (
     <Link to={`/story/${product.product_id}`} aria-label={`${L3("Đọc sách", "Read the book", "Lire le livre")}: ${product.name}`}
@@ -226,7 +226,7 @@ export default function BookShelf() {
           <div className="flex flex-wrap gap-8 px-6 sm:px-8 pt-3 pb-5">
             {books && books.map((b) => (
               <div key={b.product.product_id} className="w-[150px] sm:w-[160px]">
-                <p className="text-[14px] font-semibold leading-snug text-[#1E2B22] line-clamp-2">{b.product.name}</p>
+                <p className="text-[14px] font-semibold leading-snug text-[#1E2B22] line-clamp-2">{b.product.display_name || b.product.name}</p>
                 <p className="mt-0.5 text-[12.5px] text-[#6B7468] line-clamp-2">{caption(b)}</p>
                 <Link to={`/story/${b.product.product_id}`} className="mt-1 inline-block text-[13.5px] font-bold text-[#1F5D3A] hover:underline">
                   {L3("Đọc sách", "Read the book", "Lire le livre")} →
