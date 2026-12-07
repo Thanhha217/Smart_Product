@@ -6,6 +6,7 @@
 >
 > **Quy tắc GitHub:** không để tên AI trong commit/PR/issue (không `Co-Authored-By: Claude`, không "Generated with Claude Code"); commit bằng danh tính git của người dùng.
 >
+> **Stack staging (chạy song song web thật, cào T5):** [deploy/run-staging.md](deploy/run-staging.md) — `docker-compose.staging.yml`, cổng 15173/18000/18100, crawler không cần Airflow.
 > **Chạy toàn bộ trên máy:** [demo/run-local.md](demo/run-local.md) (khôi phục dump → backfill CO₂ + FAISS → Airflow cào thật → `scripts/demo/smoke_e2e.py`).
 
 ## 1. Đề tài trong 5 dòng
@@ -263,10 +264,11 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py` | 64 |
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
 | `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py` (đánh giá ngoại tuyến + chế độ hybrid, không cần catboost/khóa API) | 37 |
+| Stack staging tách biệt web thật: `python -m pytest -q scripts/tests` (cần pyyaml) | 31 |
 | `airflow/scrapers`: `python -m pytest -q tests` (cần scrapy 2.16.0; không cần mạng — 6 danh mục, robots.txt, giá FPT, điểm đánh giá, lọc hàng cũ, link ảnh) | 58 |
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 59 |
 | `gateway`: `pytest tests` | 3 |
-| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py` | 18 |
+| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py` | 20 |
 | `mcp-server`: `pytest` | 17 |
 | `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 108 |
 | `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 161 |
