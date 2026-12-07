@@ -265,7 +265,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
 | `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py` (đánh giá ngoại tuyến + chế độ hybrid, không cần catboost/khóa API) | 37 |
 | Stack staging tách biệt web thật: `python -m pytest -q scripts/tests` (cần pyyaml) | 32 |
-| `airflow/scrapers`: `python -m pytest -q tests` (cần scrapy 2.16.0; không cần mạng — 6 danh mục, robots.txt, giá FPT, điểm đánh giá, lọc hàng cũ, link ảnh) | 58 |
+| `airflow/scrapers`: `python -m pytest -q tests` (cần scrapy 2.16.0; không cần mạng — 6 danh mục, robots.txt, giá FPT, điểm đánh giá, lọc hàng cũ, link ảnh, giới hạn mỗi loại) | 67 |
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 59 |
 | `gateway`: `pytest tests` | 3 |
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |

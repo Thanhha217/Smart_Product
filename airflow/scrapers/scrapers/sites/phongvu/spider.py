@@ -46,7 +46,7 @@ class PhongVuSpider(BaseProductSpider):
     # de vuot Cloudflare + render JS, roi tra ve HTML that.
     custom_settings = {
         "ITEM_PIPELINES": {
-            "scrapers.base.pipeline.KafkaPipeline": 300,
+            "scrapers.base.pipeline.CategoryCapPipeline": 200, "scrapers.base.pipeline.KafkaPipeline": 300,
         },
         # FlareSolverr tu lo viec tai trang -> tat rotating proxies cho spider nay
         "DOWNLOADER_MIDDLEWARES": {},

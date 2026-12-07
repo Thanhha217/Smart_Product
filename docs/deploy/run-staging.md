@@ -45,6 +45,11 @@ CRAWL_ARGS="-s CLOSESPIDER_ITEMCOUNT=5" docker compose -f docker-compose.staging
 # cào thật, giờ thấp điểm (đêm), từng sàn một; robots.txt và độ trễ của từng sàn vẫn giữ (TGDĐ 5 s/trang)
 docker compose -f docker-compose.staging.yml --profile crawl run --rm crawler
 # hoặc chọn sàn: SPIDERS="fpt_shop cellphone_s" docker compose ... run --rm crawler
+
+# cào có giới hạn, chia đều 6 loại: tối đa N sản phẩm khác nhau mỗi loại, mỗi sàn
+# (5 sàn × 6 loại × 30 = tối đa 900; sàn không bán loại nào thì ít hơn). Trang trùng URL chỉ gửi một lần;
+# đủ cả 6 loại thì sàn đó dừng sớm (finish=category_cap trong file tóm tắt).
+CRAWL_ARGS="-s MAX_ITEMS_PER_CATEGORY=30" docker compose -f docker-compose.staging.yml --profile crawl run --rm crawler
 cat airflow/scrapers/logs/*_summary.txt             # mỗi sàn: số item, lý do kết thúc, thời gian
 ```
 
