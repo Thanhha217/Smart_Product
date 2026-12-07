@@ -51,12 +51,12 @@ Nhánh `feature/specs-api`, 08/12/2026.
 
 | Trường | Đọc từ khóa (so không dấu, nguyên khóa) | Ví dụ thật |
 |---|---|---|
-| `weight_kg` | Khối lượng (máy), Trọng lượng, Cân nặng; nếu không có thì phần "Nặng …" trong ô gộp "Kích thước(, khối lượng)" | "Nặng 1.36 kg" → 1.36; "… - Nặng 50.3g" → 0.0503; "295 g" → 0.295 |
+| `weight_kg` | Khối lượng có chân đế (màn hình ĐMX, ưu tiên vì máy bán ra kèm chân đế), Khối lượng (máy), Trọng lượng, Cân nặng, Khối lượng (không chân đế); nếu không có thì phần "Nặng …" trong ô gộp "Kích thước(, khối lượng)" | "Nặng 1.36 kg" → 1.36; "… - Nặng 50.3g" → 0.0503; "295 g" → 0.295 |
 | `screen_inch` | Kích thước màn hình, Màn hình, Kích thước mặt đồng hồ — chỉ khi có đơn vị inch / `"` | "14 inch", `14" ( 1920 x 1200 )`, "8.8 inches"; "44 mm" → không có số |
 | `ram_gb`, `storage_gb` | RAM / Dung lượng RAM; Ổ cứng, Lưu trữ, Bộ nhớ (trong) | "1 x 8GB DDR5" → 8; "2 × 16 GB" → 32; "128 MB" → 0.125; "1 TB" → 1024 |
 | `battery_mah`, `battery_wh` | Pin, Dung lượng pin, Thông tin Pin | "6500 mAh"; "3-cell Li-ion, 41 Wh" → 41 |
 | `release_year` | Thời điểm / Thời gian ra mắt | "05/2026" → 2026 |
-| `origin` | Sản xuất tại, Xuất xứ, Nơi sản xuất (**không** "Hãng sản xuất" — đó là thương hiệu) | "Trung Quốc"; "Đang cập nhật" → không có |
+| `origin` | Sản xuất tại, Xuất xứ, Nơi sản xuất (CellphoneS) (**không** "Hãng sản xuất" — đó là thương hiệu) | "Trung Quốc"; "Đang cập nhật" → không có |
 
 Chỉ có hai phép tính, đều trên số ghi trong dòng: nhân "N x M GB" và đổi đơn vị (g→kg, MB/TB→GB). Không có dòng hoặc dòng không có số đúng đơn vị thì trường đó vắng mặt. Công suất W, kWh/năm và số sao nhãn năng lượng (nêu trong T7) chỉ có ở đồ gia dụng (T8, đang hoãn); chưa thấy trên trang mẫu của 6 danh mục nên chưa đọc.
 
