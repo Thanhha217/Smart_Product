@@ -535,6 +535,13 @@ export async function search(params = {}) {
            relaxations: [], sample: true };
 }
 
+// The sample products carry no spec rows: the "Inside the machine" button stays hidden offline.
+export async function getProductSpecs(id) {
+  await delay();
+  return { product_id: String(id), count: 0, specs: [], normalized: {}, parts: [], source_url: null, scraped_at: null,
+           sample: true };
+}
+
 export async function getCategories() {
   await delay();
   return { categories: [], sample: true };

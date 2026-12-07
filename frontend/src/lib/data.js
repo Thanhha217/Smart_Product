@@ -97,6 +97,8 @@ export function normalizeProduct(raw) {
     co2_category: text(raw.co2_category ?? p.co2e_category ?? raw.category),
     condition: text(raw.condition ?? p.condition),
     accessory: Boolean(raw.accessory ?? p.accessory),
+    // the shop's spec table was read for it (product_spec, T7): the "Inside the machine" button
+    has_specs: Boolean(raw.has_specs ?? p.has_specs),
     specs: Array.isArray(raw.specs ?? p.specs) ? (raw.specs ?? p.specs).filter((s) => s && text(s.key) && text(s.value)) : [],
     price_vnd: priceVnd,
     original_price_vnd: original && priceVnd && original > priceVnd ? original : null,

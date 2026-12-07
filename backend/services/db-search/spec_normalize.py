@@ -155,7 +155,7 @@ _PART_RE = [(part, re.compile(rf"^(?:{pattern})$")) for part, pattern in PARTS]
 _GROUP_HINT = [("screen", "man hinh"), ("chip", "xu ly"), ("chip", "cau hinh"), ("memory", "bo nho"),
                ("camera", "camera"), ("sound", "am thanh"), ("connectivity", "ket noi"), ("battery_body", "pin"),
                ("battery_body", "thiet ke"), ("battery_body", "kich thuoc")]
-PART_ORDER = [p for p, _ in PARTS if p != "info"] + ["other", "info"]
+PART_ORDER = ["screen", "chip", "memory", "camera", "sound", "connectivity", "battery_body", "made", "other", "info"]
 
 
 def part_of(key, group=None) -> str:

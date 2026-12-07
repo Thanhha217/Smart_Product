@@ -140,7 +140,7 @@ def test_duplicate_jsonld_rows_are_hidden_from_the_view_only():
 
 def test_parts_order_and_empties():
     got = parts(PV_LAPTOP)
-    assert [p["part"] for p in got] == ["memory", "screen", "battery_body", "info"]
+    assert [p["part"] for p in got] == ["screen", "memory", "battery_body", "info"]
 
 
 def test_build_api_body():

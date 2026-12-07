@@ -5,10 +5,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { LanguageProvider } from "../../../../i18n/LanguageContext";
-import { teardownOf } from "../../../../lib/teardown";
 import IsoMachine, { ISO_W, iso } from "../IsoMachine";
-import MachineExplorer from "../MachineExplorer";
-import { HOTSPOTS } from "../PhotoMachine";
+import MachineExplorer, { headline } from "../MachineExplorer";
+import LAPTOP from "./fixtures/specs_tgdd_laptop.json";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {},
@@ -16,8 +15,9 @@ window.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, r
 // jsdom ships neither of these; the camera watches its element and reads its box.
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 
-const data = teardownOf("660");
-const rows = (list) => <ul>{list.map((r) => <li key={r.k}>{r.k}: {r.v}</li>)}</ul>;
+// what the API answers for a real TGDĐ laptop page (fixtures/specs_tgdd_laptop.json)
+const props = { parts: LAPTOP.parts, normalized: LAPTOP.normalized };
+const rows = (list) => <ul>{list.map((r, i) => <li key={i}>{r.key}: {r.value}</li>)}</ul>;
 
 let container;
 let root;
@@ -55,34 +55,40 @@ describe("MachineExplorer", () => {
   const zone = (part) => container.querySelector(`[data-part="${part}"]`);
 
   it("draws the two zones a visitor can pick", () => {
-    mount(<MachineExplorer data={data} lang="en" renderRows={rows} />);
+    mount(<MachineExplorer {...props} lang="en" renderRows={rows} />);
     expect(zone("screen")).not.toBeNull();
     expect(zone("base")).not.toBeNull();
   });
 
   it("invites a tap before anything is picked", () => {
-    mount(<MachineExplorer data={data} lang="en" renderRows={rows} />);
+    mount(<MachineExplorer {...props} lang="en" renderRows={rows} />);
     expect(container.textContent).toContain("Tap a part");
   });
 
   it("shows the screen's own rows when the screen is picked", () => {
-    mount(<MachineExplorer data={data} lang="en" renderRows={rows} />);
+    mount(<MachineExplorer {...props} lang="en" renderRows={rows} />);
     click(zone("screen"));
-    expect(container.textContent).toContain("180 Hz");
-    expect(container.textContent).toContain("100 % sRGB");
-    expect(container.textContent).not.toContain("i7-14650HX");   // that belongs to the body
+    expect(container.textContent).toContain("Tần số quét: 60 Hz");
+    expect(container.textContent).toContain("45% NTSC");
+    expect(container.textContent).not.toContain("7530U");        // that belongs to the body
   });
 
   it("shows the processor, memory and battery rows when the body is picked", () => {
-    mount(<MachineExplorer data={data} lang="en" renderRows={rows} />);
+    mount(<MachineExplorer {...props} lang="en" renderRows={rows} />);
     click(zone("base"));
-    expect(container.textContent).toContain("i7-14650HX");
-    expect(container.textContent).toContain("2 × 16 GB DDR5 5600 MHz");
-    expect(container.textContent).toContain("90 Wh");
+    expect(container.textContent).toContain("AMD Ryzen 5 - 7530U");
+    expect(container.textContent).toContain("512 GB SSD NVMe PCIe");
+    expect(container.textContent).toContain("3-cell Li-ion, 41 Wh");
+  });
+
+  it("takes the headline figures from the API's numbers and the shop's rows", () => {
+    expect(headline(LAPTOP.parts, LAPTOP.normalized, "en"))
+      .toEqual({ screen: '14" · 60 Hz', cpu: "AMD Ryzen 5 - 7530U", power: "41 Wh" });
+    expect(headline([], {}, "en")).toEqual({ screen: null, cpu: null, power: null });   // nothing said, nothing shown
   });
 
   it("marks the picked zone so the drawing shows what is selected", () => {
-    mount(<MachineExplorer data={data} lang="en" renderRows={rows} />);
+    mount(<MachineExplorer {...props} lang="en" renderRows={rows} />);
     expect(zone("screen").getAttribute("data-on")).toBe("0");
     click(zone("screen"));
     expect(zone("screen").getAttribute("data-on")).toBe("1");
@@ -112,63 +118,9 @@ describe("semantic zoom", () => {
   });
 });
 
-// The real photograph the catalogue already stores, with hotspots laid over it. The picture is
-// the shop's own shot (product.image_url) -- the same one the cards show, not a new download.
-const withPhoto = { product_id: "660", image_url: "https://example.test/acer.jpg" };
-
-describe("the real photo", () => {
-  const zone = (part) => container.querySelector(`[data-part="${part}"]`);
-
-  it("is what a product with a photo opens on", () => {
-    mount(<MachineExplorer data={data} product={withPhoto} lang="en" renderRows={rows} />);
-    const img = container.querySelector("image");
-    expect(img).not.toBeNull();
-    expect(img.getAttribute("href")).toBe("https://example.test/acer.jpg");
-  });
-
-  it("falls back to the drawing when the catalogue has no photo", () => {
-    mount(<MachineExplorer data={data} product={{ product_id: "660" }} lang="en" renderRows={rows} />);
-    expect(container.querySelector("image")).toBeNull();
-    expect(zone("base")).not.toBeNull();        // the drawn machine, with its own zones
-  });
-
-  it("splits the photo into display, keyboard deck and chassis", () => {
-    mount(<MachineExplorer data={data} product={withPhoto} lang="en" renderRows={rows} />);
-    for (const h of HOTSPOTS) expect(zone(h.part), h.part).not.toBeNull();
-  });
-
-  it("reads the keyboard deck as the processor and memory", () => {
-    mount(<MachineExplorer data={data} product={withPhoto} lang="en" renderRows={rows} />);
-    click(zone("deck"));
-    expect(container.textContent).toContain("i7-14650HX");
-    expect(container.textContent).toContain("2 × 16 GB DDR5 5600 MHz");
-    expect(container.textContent).not.toContain("90 Wh");    // the battery belongs to the chassis
-  });
-
-  it("reads the chassis as the battery", () => {
-    mount(<MachineExplorer data={data} product={withPhoto} lang="en" renderRows={rows} />);
-    click(zone("body"));
-    expect(container.textContent).toContain("90 Wh");
-    expect(container.textContent).not.toContain("i7-14650HX");
-  });
-
-  it("keeps every hotspot inside the picture", () => {
-    for (const h of HOTSPOTS) {
-      const [l, t, r, b] = h.box;
-      expect(l, h.part).toBeGreaterThanOrEqual(0);
-      expect(t, h.part).toBeGreaterThanOrEqual(0);
-      expect(r, h.part).toBeLessThanOrEqual(1);
-      expect(b, h.part).toBeLessThanOrEqual(1);
-      expect(r, h.part).toBeGreaterThan(l);
-      expect(b, h.part).toBeGreaterThan(t);
-    }
-  });
-});
-
 // Labels used to be placed by a fixed offset, so a long one ran off the edge and was clipped.
 // Every box now has to land inside the drawing, in every language and at both zoom levels.
 describe("labels stay inside the frame", () => {
-  const withPhoto = { product_id: "660", image_url: "https://example.test/acer.jpg" };
   const boxes = () => [...container.querySelectorAll("g rect")].map((r) => ({
     x: Number(r.getAttribute("x")), y: Number(r.getAttribute("y")),
     w: Number(r.getAttribute("width")), h: Number(r.getAttribute("height")),
@@ -176,7 +128,7 @@ describe("labels stay inside the frame", () => {
 
   for (const lang of ["en", "vi", "fr"]) {
     it(`fits every label in ${lang}`, () => {
-      mount(<MachineExplorer data={data} product={withPhoto} lang={lang} renderRows={rows} />);
+      mount(<MachineExplorer {...props} lang={lang} renderRows={rows} />);
       const found = boxes();
       expect(found.length).toBeGreaterThan(0);
       for (const b of found) {
