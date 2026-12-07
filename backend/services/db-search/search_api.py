@@ -24,6 +24,7 @@ from sqlmodel import Session, text
 from green_score import green_score, parse_references
 from product_specs import brand_of, condition_of, specs_of
 from search_query import BRAND_ALIASES, CATEGORY_WORDS, fold, parse_query
+from spec_api import HAS_SPECS_SQL, SPEC_TABLE
 
 # 1 when the product has its own photo. Used only to order equal products, never to filter or score CO2.
 _OWN_PHOTO = ("CASE WHEN EXISTS (SELECT 1 FROM image i WHERE i.product_id = p.id AND i.image_url IS NOT NULL "
@@ -87,6 +88,9 @@ def _conditions(f: dict) -> tuple[list[str], dict]:
         # only for picking a stand-in picture in the UI; it never changes how CO2 is computed
         where.append("EXISTS (SELECT 1 FROM image i WHERE i.product_id = p.id "
                      "AND i.image_url IS NOT NULL AND btrim(i.image_url) <> '')")
+    if f.get("has_specs"):
+        # the shop's spec table was read for it (T7); before T7 the table does not exist: nothing has specs
+        where.append(HAS_SPECS_SQL if f.get("_spec_table") else "FALSE")
     if f.get("co2_source"):
         where.append("p.co2e_source = :co2_source")
         params["co2_source"] = f["co2_source"]
@@ -162,13 +166,16 @@ def card(row: dict) -> dict:
                       else ("cradle_to_shelf" if row["co2e_kg"] is not None else None),
         "co2e_reference_count": len(parse_references(row["co2e_references"])) if row["co2e_kg"] is not None else 0,
         "green_score": green_score(row["co2e_kg"], row["co2e_category"]),
+        # the "Inside the machine" button is shown only when this is true
+        "has_specs": bool(row.get("has_specs")),
     }
 
 
 def search(engine, q: str | None = None, category: str | None = None, brand: str | None = None,
            platform: str | None = None, min_price: float | None = None, max_price: float | None = None,
            has_co2: bool = False, has_price: bool = False, co2_source: str | None = None, sort: str = "relevance",
-           page: int = 1, page_size: int = 24, include_accessories: bool = False, has_image: bool = False) -> dict:
+           page: int = 1, page_size: int = 24, include_accessories: bool = False, has_image: bool = False,
+           has_specs: bool = False) -> dict:
     parsed = parse_query(q)
     understood = {"category": parsed.category, "brand": parsed.brand, "min_price": parsed.min_price,
                   "max_price": parsed.max_price, "eco": parsed.eco, "terms": parsed.terms}
@@ -176,7 +183,7 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
         "category": category or parsed.category, "brand": brand or parsed.brand, "platform": platform,
         "min_price": min_price if min_price is not None else parsed.min_price,
         "max_price": max_price if max_price is not None else parsed.max_price,
-        "has_co2": has_co2, "has_price": has_price, "has_image": has_image,
+        "has_co2": has_co2, "has_price": has_price, "has_image": has_image, "has_specs": has_specs,
         "co2_source": co2_source if co2_source in CO2_SOURCES else None, "terms": parsed.terms,
         "include_accessories": include_accessories,
     }
@@ -187,7 +194,7 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
     page_size = max(1, min(page_size, MAX_PAGE_SIZE))
     result: dict[str, Any] = {
         "query": parsed.raw, "understood": understood, "unsupported": parsed.unsupported,
-        "filters": {k: v for k, v in f.items() if k != "terms" and v not in (None, False)},
+        "filters": {k: v for k, v in f.items() if k != "terms" and not k.startswith("_") and v not in (None, False)},
         "sort": sort, "effective_sort": effective_sort, "page": page, "page_size": page_size,
         "total": 0, "items": [], "facets": {}, "relaxations": [],
     }
@@ -195,6 +202,8 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
         return result
 
     with Session(engine) as session:
+        f["_spec_table"] = bool(session.exec(text(SPEC_TABLE)).one()[0])
+        has_specs_col = HAS_SPECS_SQL if f["_spec_table"] else "FALSE"
         where, params = _conditions(f)
         total = session.exec(text(f"SELECT count(*) {FROM} WHERE {' AND '.join(where)}"), params=params).one()[0]
         order = SORTS[effective_sort]
@@ -212,7 +221,7 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
         rows = session.exec(text(f"""
             SELECT p.id, p.name, p.display_name, p.product_url, p.final_price, p.original_price, p.product_rating, p.review_count,
                    p.co2e_kg, p.co2e_source, p.co2e_confidence, p.co2e_category, p.co2e_references,
-                   c.slug AS category, pl.name AS platform, img.image_url
+                   c.slug AS category, pl.name AS platform, img.image_url, {has_specs_col} AS has_specs
             {FROM}
             LEFT JOIN LATERAL (SELECT image_url FROM image WHERE image.product_id = p.id ORDER BY image.id LIMIT 1) img ON true
             WHERE {' AND '.join(where)}
@@ -227,13 +236,15 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
             "brand": _brand_facet(session, f),
             "has_price": _count(session, {**f, "has_price": True}),
             "has_co2": _count(session, {**f, "has_co2": True}),
+            "has_specs": _count(session, {**f, "has_specs": True}),
             "accessories_hidden": 0 if include_accessories else _count(session, {**f, "include_accessories": True}) - total,
         }
         if total == 0:
             options = []
-            for key in ("brand", "max_price", "min_price", "category", "platform", "co2_source", "has_co2", "has_price"):
+            for key in ("brand", "max_price", "min_price", "category", "platform", "co2_source", "has_co2", "has_price",
+                        "has_specs"):
                 if f.get(key) not in (None, False):
-                    n = _count(session, {**f, key: None if key not in ("has_co2", "has_price") else False})
+                    n = _count(session, {**f, key: None if key not in ("has_co2", "has_price", "has_specs") else False})
                     if n:
                         options.append({"drop": key, "value": f[key], "count": n})
             for term in parsed.terms:

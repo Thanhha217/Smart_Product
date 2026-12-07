@@ -65,3 +65,8 @@ def test_health_statuses(monkeypatch):
     assert services["ranking"]["status"] == "degraded"
     assert services["db-search"]["status"] == "online"
     assert services["assistant"]["detail"] == "rule-based"
+
+
+def test_specs_go_to_db_search_not_the_assistant():
+    # /api/products/{id}/specs must not fall into the /api/{path} catch-all of the assistant
+    assert client.get("/api/products/5/specs").json()["url"] == "http://db.test/products/5/specs"
