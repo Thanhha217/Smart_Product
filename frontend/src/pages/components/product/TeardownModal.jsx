@@ -2,16 +2,14 @@
 // backdrop or the X. While it is open the page behind cannot scroll, and when it closes the
 // focus goes back to the button that opened it, so a keyboard never loses its place.
 //
-// The rows are loaded from GET /api/products/{id}/specs when the pop-up opens. A laptop is shown
-// on the shared isometric drawing (one drawing for every laptop: nothing is measured on one
-// product's photo); every other product as a book.
+// The rows are loaded from GET /api/products/{id}/specs when the pop-up opens and shown beside
+// the product's own photo, one button per part (PartsExplorer), the same for every category.
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../api/client";
 import { tri } from "../../../i18n/LanguageContext";
 import { formatDate } from "../../../lib/data";
 import Icon from "../ui/Icon";
-import TeardownBook, { Rows } from "./TeardownBook";
-import MachineExplorer from "./MachineExplorer";
+import PartsExplorer from "./PartsExplorer";
 
 function host(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
@@ -89,10 +87,7 @@ export default function TeardownModal({ product, lang, onClose, load = api.getPr
         )}
         {status === "ready" && (
           <>
-            {product.category === "laptops"
-              ? <MachineExplorer parts={data.parts} normalized={data.normalized} lang={lang} height={420}
-                                 renderRows={(rows) => <Rows rows={rows} />} />
-              : <TeardownBook product={product} data={data} lang={lang} height={420} />}
+            <PartsExplorer product={product} parts={data.parts} normalized={data.normalized} lang={lang} height={420} />
             <p className="mt-3 text-[13px] leading-snug text-[#6b6354]">
               {L3("Thông số chép nguyên văn từ trang của sàn", "Specs copied word for word from the shop's page",
                   "Caractéristiques recopiées mot pour mot depuis la page du magasin")}

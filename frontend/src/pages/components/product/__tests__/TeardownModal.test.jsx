@@ -13,13 +13,6 @@ import TABLET from "./fixtures/specs_cellphones_tablet.json";
 import LAPTOP from "./fixtures/specs_tgdd_laptop.json";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-let WIDE = false;   // Flipbook lays out two pages when there is room, one when there is not
-window.matchMedia = (query) => ({
-  matches: WIDE, media: query, onchange: null,
-  addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
-  dispatchEvent: () => false,
-});
-globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 
 const tablet = { product_id: "102", name: "Máy tính bảng Alldocube iPlay 80 Mini Turbo 8GB 256GB",
                  display_name: "Alldocube iPlay 80 Mini Turbo", price_vnd: 4990000, co2e_kg: null,
@@ -40,15 +33,15 @@ const press = (key) => act(() => { window.dispatchEvent(new KeyboardEvent("keydo
 const click = (el) => act(async () => { el.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
 const loads = (body) => vi.fn(() => Promise.resolve(body));
 
-afterEach(() => { act(() => root.unmount()); container.remove(); document.body.style.overflow = ""; WIDE = false; });
+afterEach(() => { act(() => root.unmount()); container.remove(); document.body.style.overflow = ""; });
 
 describe("TeardownModal", () => {
   it("asks the API for this product's specs", async () => {
     const load = loads(TABLET);
     await mount(<TeardownModal product={tablet} load={load} lang="en" onClose={() => {}} />);
     expect(load).toHaveBeenCalledWith("102");
-    expect(container.textContent).toContain(`1 / ${TABLET.parts.length + 1}`);   // cover of the book
-    expect(container.textContent).toContain("Dec 7, 2026");                     // scraped_at
+    expect(container.textContent).toContain("8.8 inches");             // the screen part opens first
+    expect(container.textContent).toContain("Dec 7, 2026");             // scraped_at
   });
 
   it("names the shop page and the day it was read", async () => {
@@ -59,10 +52,12 @@ describe("TeardownModal", () => {
     expect(container.textContent).toContain("no manufacturer publishes such a number");
   });
 
-  it("shows the laptop on the shared drawing, not as a book", async () => {
-    await mount(<TeardownModal product={laptop} load={loads(LAPTOP)} lang="en" onClose={() => {}} />);
-    expect(container.querySelector('[data-part="screen"]')).not.toBeNull();
-    expect(container.querySelector("image")).toBeNull();          // no product photo with hand-placed zones
+  it("shows the product's photo and its parts, whatever the category", async () => {
+    await mount(<TeardownModal product={{ ...laptop, image_url: "https://cdn.test/hp.jpg" }} load={loads(LAPTOP)}
+                               lang="en" onClose={() => {}} />);
+    expect(container.querySelector('img[src="https://cdn.test/hp.jpg"]')).not.toBeNull();
+    expect(container.querySelector('button[data-part="screen"]')).not.toBeNull();
+    expect(container.textContent).toContain("45% NTSC");               // first part open
   });
 
   it("says so when the page had no spec table, and when the API fails", async () => {
@@ -109,36 +104,5 @@ describe("the button on a Find products card", () => {
   it("stays away from a product without specs", async () => {
     await mount(<FindCard product={plain} />);
     expect(openers()).toHaveLength(0);
-  });
-});
-
-// Flipbook rounds the index down to an even number on a wide screen, so the controls must step
-// by the spread and the counter must name it.
-describe("paging the book", () => {
-  const next = () => [...container.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Next page");
-  const counter = () => container.querySelector('[aria-live="polite"]').textContent.trim();
-  const pages = TABLET.parts.length + 1;
-
-  it("names the pair on screen and moves two pages at a time", async () => {
-    WIDE = true;
-    await mount(<TeardownModal product={tablet} load={loads(TABLET)} lang="en" onClose={() => {}} />);
-    expect(counter()).toBe(`1–2 / ${pages}`);
-    await click(next());
-    expect(counter()).toBe(`3–4 / ${pages}`);
-  });
-
-  it("keeps the book in normal block flow, never as a flex child", async () => {
-    WIDE = true;
-    await mount(<TeardownModal product={tablet} load={loads(TABLET)} lang="en" onClose={() => {}} />);
-    const spine = container.querySelector('[class*="mx-auto"][class*="rounded-"]');
-    expect(spine, "Flipbook root not found").not.toBeNull();
-    expect(spine.parentElement.className.split(" ")).not.toContain("flex");
-  });
-
-  it("counts single pages on a narrow screen", async () => {
-    await mount(<TeardownModal product={tablet} load={loads(TABLET)} lang="en" onClose={() => {}} />);
-    expect(counter()).toBe(`1 / ${pages}`);
-    await click(next());
-    expect(counter()).toBe(`2 / ${pages}`);
   });
 });

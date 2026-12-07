@@ -70,7 +70,8 @@ Bộ phận (`parts`): mỗi dòng xếp vào màn hình / vi xử lý & đồ h
 
 - Nút "Inside the machine" trên thẻ Find hiện cho **mọi** sản phẩm có `has_specs`, không còn theo danh sách id.
 - Hộp tải thông số khi mở; ghi "Thông số chép nguyên văn từ trang của sàn", link trang nguồn, ngày lấy; nói rõ không chia CO₂ theo bộ phận. Trang không có bảng thông số / API lỗi → báo đúng như vậy.
-- Laptop: hình vẽ chung `IsoMachine` (một hình cho mọi laptop). Loại khác: cuốn sách, mỗi bộ phận một trang.
+- Mọi loại (`PartsExplorer.jsx`): **ảnh thật** của sản phẩm (ảnh sàn, `image_url`, như trên thẻ) + một nút cho mỗi bộ phận; dưới tên nút là số API đọc được (vd. `14"`, `8 GB · 512 GB`, `41 Wh · 1,36 kg`). Bấm nút → các dòng của bộ phận đó. Không đặt vùng bấm lên ảnh: ảnh của sàn khác góc chụp, hay có chữ quảng cáo, tọa độ đo trên một ảnh sẽ sai ở ảnh khác. Tự tìm vùng trên ảnh bằng mô hình (cần bộ ảnh người khoanh tay để kiểm định) không làm. Sản phẩm không có ảnh: hiện biểu tượng của loại, không mượn ảnh máy khác.
+- Đã bỏ hình vẽ chung `IsoMachine`/`MachineExplorer` và cuốn sách `TeardownBook` (thay bằng giao diện trên).
 - Đã xóa `frontend/src/lib/teardown.js` (5 laptop gõ tay) và `PhotoMachine.jsx` (tọa độ đo tay trên ảnh của một máy). Ghi chú "theo dòng máy" (`approx`) bỏ theo: thông số lấy từ trang sản phẩm của sàn, là của đúng mã máy đó.
 
 ### Chưa xong
