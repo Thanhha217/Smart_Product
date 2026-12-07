@@ -225,3 +225,14 @@ def test_battery_type_is_not_a_speaker_and_storage_is_memory():
     assert part_of("Loa ngoài") == part_of("Loa") == "sound"
     for key in ("Dung lượng lưu trữ", "Dung lượng còn lại (khả dụng) khoảng", "Thẻ nhớ"):
         assert part_of(key, "Cấu hình & Bộ nhớ") == "memory"
+
+
+def test_fpt_attribute_api_keys():
+    # key names of FPT's attribute API (real answer for an Amazfit watch, 08/12/2026)
+    rows = [r("Trọng lượng sản phẩm", "37 g", "Thiết kế & Trọng lượng"),
+            r("Kích thước màn hình", "1.75 inch", "Màn hình"),
+            r("Xuất xứ", "Trung Quốc", "Thông tin hàng hóa"),
+            r("Thời điểm ra mắt", "2023", "Thông tin hàng hóa")]
+    assert values(rows) == {"weight_kg": 0.037, "screen_inch": 1.75, "origin": "Trung Quốc", "release_year": 2023}
+    assert values([r("Dung lượng (ROM)", "256 GB")]) == {"storage_gb": 256}     # shape only
+    assert part_of("Thời gian bảo hành theo chính sách hãng", "Thông tin hàng hóa") == "info"

@@ -3,7 +3,7 @@ import json
 
 from scrapy import Request
 
-from scrapers.base.specs import fpt_specs
+from scrapers.base.specs import fpt_attribute_specs, fpt_attribute_url, fpt_sku, fpt_specs, fpt_with_page
 from scrapers.base.ratings import fpt_rating
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.fpt_shop.loader import FptShopLoader, fpt_api_fields, fpt_image_url, is_accessory
@@ -12,6 +12,15 @@ from functools import partial
 
 MAX_PRODUCTS_PER_REQUEST = 50
 IMAGES_PER_PRODUCT = 2
+
+# Headers the browser sends to FPT's attribute API (seen on the GPU machine, 08/12/2026)
+ATTRIBUTE_HEADERS = {
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+    "order-channel": "1",
+    "Referer": "https://fptshop.com.vn/",
+    "Accept-Language": "vi-VN",
+}
 
 # Only the 6 in-scope categories (docs/TASKS.md): API slug -> category label sent to the ETL.
 # Verified 06/12/2026 (totalCount: phones 139, laptops 389, tablets 94, monitors 188,
@@ -154,5 +163,22 @@ class FptShopSpider(BaseProductSpider):
         loader.add_value("scraped_at", datetime.now(timezone.utc).timestamp())
 
         item = loader.load_item()
+        # the page has only the headline specs; the full table comes from the attribute API, one more
+        # request per product. If that request fails the item goes out with the page rows.
         item["specs"] = fpt_specs(response.text)
+        return Request(fpt_attribute_url(response.url, fpt_sku(response.text)), headers=ATTRIBUTE_HEADERS,
+                       callback=self.parse_attributes, errback=self.attributes_failed,
+                       cb_kwargs={"item": item, "page": response.text}, dont_filter=True)
+
+    def parse_attributes(self, response, item, page):
+        try:
+            rows = fpt_attribute_specs(json.loads(response.text))
+        except ValueError:
+            rows = []
+        if rows:
+            item["specs"] = fpt_with_page(rows, page)
         return item
+
+    def attributes_failed(self, failure):
+        self.logger.warning("FPT attribute API failed (%s): keeping the page's headline specs", failure.value)
+        return failure.request.cb_kwargs["item"]
