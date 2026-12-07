@@ -8,9 +8,10 @@ Sources (checked on GPU staging samples, 07/12/2026: one page per shop and categ
   CellphoneS   Next.js data "specification.full_by_group" (group label + key/label/value); fallback
                "specification.basic", then JSON-LD
   Phong Vũ     JSON-LD Product.additionalProperty (CPU, RAM, Khối lượng, ...; no group)
-  FPT Shop     JSON-LD Product.additionalProperty + "productAttributeHighlight" (selected values). The full
-               FPT table is loaded later by the browser from an API that is not in the page: FPT products
-               only get these headline specs (gap recorded in docs/research/t7-specs.md).
+  FPT Shop     the full table from FPT's public attribute API, the one the page calls for "Xem tất cả
+               thông số" (fpt_attribute_specs; found on the GPU machine 08/12/2026), plus the page's
+               JSON-LD and "productAttributeHighlight" headline rows the API does not have. When the API
+               call fails the page rows alone are kept.
 
 The source of every row is the product URL the item already carries (product_spec.source_url).
 """
@@ -122,3 +123,63 @@ def fpt_specs(page: str) -> list[dict]:
 
 def phongvu_specs(page: str) -> list[dict]:
     return jsonld_specs(page)
+
+
+FPT_ATTRIBUTE_API = "https://papi.fptshop.com.vn/gw/v1/public/bff-before-order/product/attribute"
+
+
+def _fpt_value(attr: dict):
+    """One FPT attribute value as text. Seen 08/12/2026: a string, a list of strings, a list or a
+    single object {displayValue, value}, or a number with a separate `unit` ("12" + "tháng")."""
+    value = attr.get("value")
+    if value is None or value == "" or value == []:
+        return None
+
+    def one(v):
+        if isinstance(v, dict):
+            v = v.get("displayValue") if v.get("displayValue") not in (None, "") else v.get("value")
+        return None if v is None else str(v).strip()
+
+    if isinstance(value, list):
+        parts = [p for p in (one(v) for v in value) if p]
+        return ", ".join(parts) or None
+    text = one(value)
+    unit = (attr.get("unit") or "").strip()
+    if text and unit and isinstance(value, (int, float)):
+        text = f"{text} {unit}"
+    return text or None
+
+
+def fpt_attribute_specs(data) -> list[dict]:
+    """Rows of the FPT attribute API answer: data.attributeItem[] = {groupName, attributes[]};
+    an attribute without a value (the shop left it empty) gives no row."""
+    groups = ((data or {}).get("data") or {}).get("attributeItem") or []
+    rows = []
+    for group in groups if isinstance(groups, list) else []:
+        for attr in (group or {}).get("attributes") or []:
+            if isinstance(attr, dict):
+                rows.append((group.get("groupName"), attr.get("displayName"), _fpt_value(attr)))
+    return _rows(rows)
+
+
+def fpt_with_page(api_rows: list[dict], page: str) -> list[dict]:
+    """The API's table, plus the page's headline rows whose key it does not have."""
+    return _with_extras(api_rows, fpt_specs(page))
+
+
+def fpt_sku(page: str) -> str | None:
+    """The product's sku from the page's JSON-LD Product ("sku": "00911654"), or None."""
+    for obj in jsonld_objects(page):
+        if obj.get("@type") == "Product" and obj.get("sku"):
+            return str(obj["sku"]).strip() or None
+    return None
+
+
+def fpt_attribute_url(product_url: str, sku: str | None) -> str:
+    """The attribute API address for a product page: slug = the page path, plus "?sku=" when the page
+    names one (without it the API answers for the default variant)."""
+    from urllib.parse import quote, urlparse
+    slug = urlparse(product_url).path.strip("/")
+    if sku:
+        slug = f"{slug}?sku={sku}"
+    return f"{FPT_ATTRIBUTE_API}?slug={quote(slug, safe='')}"

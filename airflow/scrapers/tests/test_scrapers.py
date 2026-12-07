@@ -154,7 +154,8 @@ def test_fpt_product_item_takes_price_and_category_from_the_api_not_the_page():
     url = "https://fptshop.com.vn/may-tinh-xach-tay/lenovo-ideapad-slim-3"
     html = "<html><body><h1>Lenovo IdeaPad Slim 3 16IWC11</h1><div id='MoTaSanPham'><p>Mô tả</p></div></body></html>"
     response = HtmlResponse(url=url, body=html.encode(), encoding="utf-8", request=Request(url))
-    item = fpt.FptShopSpider().parse_product(response, api_item=API_ITEM, category="Laptop")
+    request = fpt.FptShopSpider().parse_product(response, api_item=API_ITEM, category="Laptop")
+    item = request.cb_kwargs["item"]          # the item waits for the attribute API answer
     assert item["final_price"] == 18690000 and item["original_price"] == 24990000
     assert item["category"] == "Laptop" and item["warranty_duration"] == 24
     assert abs(item["product_rating"] - 0.96) < 1e-9
@@ -520,3 +521,83 @@ def test_spiders_send_specs_with_the_item():
     response = HtmlResponse(url="https://www.thegioididong.com/laptop/hp-245-g10-r5-b8pf9at", body=html.encode(), encoding="utf-8")
     item = TGDDSpider().parse_product(response, listing_data={"name": "HP 245 G10", "final_price": "10990000", "category": "Laptop"})
     assert _spec_map(item["specs"])["RAM"] == "8 GB"
+
+
+import types  # noqa: E402
+
+# --- FPT full spec table from the attribute API (T7). fpt_attribute_watch.json is the API's real answer
+# for https://fptshop.com.vn/smartwatch/amazfit-cheetah-square (sku 00911654), fetched 08/12/2026.
+FPT_WATCH_PAGE = "https://fptshop.com.vn/smartwatch/amazfit-cheetah-square"
+
+
+def _fpt_attr():
+    import json as _json
+    return _json.loads((FIXTURES / "fpt_attribute_watch.json").read_text(encoding="utf-8"))
+
+
+def test_fpt_attribute_rows_take_every_value_shape():
+    rows = spec_reader.fpt_attribute_specs(_fpt_attr())
+    by_key = {r["key"]: r for r in rows}
+    assert by_key["Trọng lượng sản phẩm"]["value"] == "37 g"                    # [{displayValue, value}]
+    assert by_key["Kích thước màn hình"]["value"] == "1.75 inch"                # {displayValue, value}
+    assert by_key["Xuất xứ"]["value"] == "Trung Quốc"                           # ["..."]
+    assert by_key["Hệ điều hành tương thích"]["value"] == "Android, iOS"        # list joined
+    assert by_key["Thời gian bảo hành theo chính sách hãng"]["value"] == "12 tháng"   # number + unit
+    assert by_key["Công nghệ màn hình"] == {"group": "Màn hình", "key": "Công nghệ màn hình", "value": "AMOLED"}
+    assert by_key["Trọng lượng sản phẩm"]["group"] == "Thiết kế & Trọng lượng"
+
+
+def test_fpt_attribute_rows_skip_empty_values():
+    keys = {r["key"] for r in spec_reader.fpt_attribute_specs(_fpt_attr())}
+    for empty in ("CPU", "Dung lượng (ROM)", "Dung lượng pin", "Hướng dẫn bảo quản", "Wifi"):
+        assert empty not in keys
+    assert len(keys) == 20          # 39 attributes in the answer, 19 of them without a value
+    assert spec_reader.fpt_attribute_specs({}) == [] and spec_reader.fpt_attribute_specs(None) == []
+
+
+def test_fpt_attribute_url_uses_the_page_path_and_its_sku():
+    page = (FIXTURES / "specs_fpt_watch.html").read_text(encoding="utf-8")
+    assert spec_reader.fpt_sku(page) == "00911654"
+    assert spec_reader.fpt_attribute_url(FPT_WATCH_PAGE, "00911654") == (
+        "https://papi.fptshop.com.vn/gw/v1/public/bff-before-order/product/attribute"
+        "?slug=smartwatch%2Famazfit-cheetah-square%3Fsku%3D00911654")
+    # no sku on the page: the API answers for the default variant
+    assert spec_reader.fpt_attribute_url(FPT_WATCH_PAGE, None).endswith("?slug=smartwatch%2Famazfit-cheetah-square")
+    assert spec_reader.fpt_sku("<html></html>") is None
+
+
+def _watch_request():
+    page = (FIXTURES / "specs_fpt_watch.html").read_text(encoding="utf-8")
+    response = HtmlResponse(url=FPT_WATCH_PAGE, body=page.encode(), encoding="utf-8", request=Request(FPT_WATCH_PAGE))
+    return fpt.FptShopSpider().parse_product(response, api_item=API_ITEM, category="Đồng hồ thông minh")
+
+
+def test_fpt_product_asks_the_attribute_api_with_the_browser_headers():
+    request = _watch_request()
+    assert request.url.startswith(spec_reader.FPT_ATTRIBUTE_API) and "sku%3D00911654" in request.url
+    assert request.headers.get("order-channel") == b"1"
+    assert request.headers.get("Referer") == b"https://fptshop.com.vn/"
+
+
+def test_fpt_item_gets_the_full_table_plus_the_page_headline_rows():
+    request = _watch_request()
+    body = (FIXTURES / "fpt_attribute_watch.json").read_bytes()
+    from scrapy.http import TextResponse
+    answer = TextResponse(url=request.url, body=body, encoding="utf-8", request=request)
+    item = request.callback(answer, **request.cb_kwargs)
+    keys = [r["key"] for r in item["specs"]]
+    assert "Trọng lượng sản phẩm" in keys and "Xuất xứ" in keys
+    assert len(keys) > 20                                   # API table + page rows it does not name
+    assert "Kích thước mặt đồng hồ" in keys                 # a headline row only the page has
+
+
+def test_fpt_item_keeps_the_page_rows_when_the_api_fails():
+    request = _watch_request()
+    page_rows = list(request.cb_kwargs["item"]["specs"])
+    failure = types.SimpleNamespace(request=request, value="HTTP 503")
+    item = request.errback(failure)
+    assert item["specs"] == page_rows and len(page_rows) >= 2
+    from scrapy.http import TextResponse
+    item = request.callback(TextResponse(url=request.url, body=b"not json", encoding="utf-8", request=request),
+                            **request.cb_kwargs)
+    assert item["specs"] == page_rows
