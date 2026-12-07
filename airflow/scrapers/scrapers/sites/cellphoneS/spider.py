@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 
 import scrapy
 
-from scrapers.base.ratings import CELLPHONES_DESCRIPTION_CSS, jsonld_description, jsonld_rating
+from scrapers.base.ratings import CELLPHONES_DESCRIPTION_CSS, jsonld_description, jsonld_objects, jsonld_rating
+from scrapers.base.accessory import fold, is_accessory_name
 from scrapers.base.spider import BaseProductSpider
 from scrapers.sites.cellphoneS.loader import CellphoneSLoader
 
@@ -86,6 +87,23 @@ def is_used(product: dict) -> bool:
     return bool(USED_NAME.search(str(product.get("name") or "")))
 
 
+# "Dán màn hình laptop Kasr" sits in Phụ kiện > Dán màn hình > Laptop: its category list contains "laptop".
+def is_accessory(product: dict) -> bool:
+    """An accessory, not a device: filed under a "phu-kien..." category, or named like one."""
+    if any(str(cat.get("uri") or "").startswith("phu-kien") for cat in product.get("category_objects") or []):
+        return True
+    return is_accessory_name(product.get("name"))
+
+
+def breadcrumb_is_accessory(html: str) -> bool:
+    """The product page's own breadcrumb (JSON-LD BreadcrumbList) starts with "Phụ kiện"."""
+    for obj in jsonld_objects(html):
+        if obj.get("@type") == "BreadcrumbList":
+            names = [fold((el.get("item") or {}).get("name") or el.get("name")) for el in obj.get("itemListElement") or []]
+            return len(names) > 1 and names[1].startswith("phu kien")
+    return False
+
+
 IMAGE_BASE = "https://cdn.cellphones.com.vn/media/catalog/product/"
 IMAGES_PER_PRODUCT = 2
 
@@ -161,6 +179,8 @@ class CellphoneSSpider(BaseProductSpider):
                 continue
             if is_used(product):
                 continue   # used / activated / display units (06/12/2026: 32 of 60 search results)
+            if is_accessory(product):
+                continue   # screen protectors, cases, straps found by the device keyword
 
             yield scrapy.Request(
                 url=f"{BASE_URL}/{product['url_path']}",
@@ -190,6 +210,9 @@ class CellphoneSSpider(BaseProductSpider):
             )
 
     def parse_product(self, response, api_product, std_category):
+        if breadcrumb_is_accessory(response.text):
+            self.logger.info("accessory skipped: %s", response.url)
+            return None
         loader = CellphoneSLoader(response=response)
 
         loader.add_value("url", f"{BASE_URL}/{api_product['url_path']}")

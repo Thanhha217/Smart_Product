@@ -18,6 +18,7 @@ import urllib.request
 from urllib.parse import urljoin
 
 from scrapers.base import politeness
+from scrapers.base.accessory import is_accessory_name, is_out_of_scope_category
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,9 @@ def _parse_fragment(fragment: str, base_url: str, default_category: str) -> list
         if not href:
             continue
         url = urljoin(base_url, href.split("?")[0])
+        # e-readers in the tablet listing, accessories: not one of the 6 categories
+        if is_out_of_scope_category(card.attrib.get("data-cate")) or is_accessory_name(card.attrib.get("data-name")):
+            continue
 
         price_raw = card.attrib.get("data-price")
         try:

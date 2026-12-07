@@ -410,3 +410,55 @@ def test_no_cap_by_default():
 def test_every_spider_runs_the_cap_before_kafka(spider_cls):
     pipes = spider_cls.custom_settings["ITEM_PIPELINES"]
     assert pipes["scrapers.base.pipeline.CategoryCapPipeline"] < pipes["scrapers.base.pipeline.KafkaPipeline"]
+
+
+# ---- CellphoneS: accessories found by a device keyword (staging crawl 07/12/2026) ----
+
+@pytest.mark.parametrize("product, accessory", [
+    ({"name": "Dán màn hình laptop Kasr", "category_objects": [{"uri": "laptop"}]}, True),
+    ({"name": "Kasr 14 inch", "category_objects": [{"uri": "phu-kien"}, {"uri": "laptop"}]}, True),
+    ({"name": "Ốp lưng iPhone 16 Pro Max", "category_objects": [{"uri": "mobile"}]}, True),
+    ({"name": "Dây đeo Apple Watch 45mm", "category_objects": [{"uri": "dong-ho-thong-minh"}]}, True),
+    ({"name": "Laptop ASUS Vivobook 15", "category_objects": [{"uri": "laptop"}]}, False),
+    ({"name": "Tai nghe không dây JBL Tune Beam 2", "category_objects": [{"uri": "tai-nghe"}]}, False),
+    ({"name": "Đồng hồ thông minh Masstel Smart Hero 16i", "category_objects": [{"uri": "dong-ho-thong-minh"}]}, False),
+])
+def test_cellphones_accessory_filter(product, accessory):
+    assert cellphones.is_accessory(product) is accessory
+
+
+def test_cellphones_accessory_page_is_dropped():
+    html = (FIXTURES / "cellphones_accessory_breadcrumb.html").read_text(encoding="utf-8")
+    assert cellphones.breadcrumb_is_accessory(html) is True
+    assert cellphones.CellphoneSSpider().parse_product(
+        HtmlResponse(url="https://cellphones.com.vn/dan-man-hinh-laptop-kasr.html", body=html.encode(), encoding="utf-8"),
+        api_product={"name": "Dán màn hình laptop Kasr", "url_path": "dan-man-hinh-laptop-kasr.html"},
+        std_category="laptop") is None
+
+
+def test_cellphones_device_page_is_kept():
+    html = (FIXTURES / "cellphones_ip16.html").read_text(encoding="utf-8")
+    assert cellphones.breadcrumb_is_accessory(html) is False
+
+
+def test_fpt_accessory_by_name():
+    assert is_accessory({"displayName": "Dây đeo đo nhịp tim Garmin HRM-600 Size XS-S", "productType": {"name": "Đồng hồ"}})
+    assert not is_accessory({"displayName": "Đồng hồ thông minh Garmin Forerunner 265", "productType": {"name": "Đồng hồ"}})
+
+
+def test_mwg_listing_drops_e_readers_and_accessories():
+    fragment = """
+      <a class="main-contain" href="/may-tinh-bang/samsung-galaxy-tab-s10-fe" data-name="Samsung Galaxy Tab S10 FE" data-cate="Máy tính bảng" data-price="9990000"></a>
+      <a class="main-contain" href="/may-doc-sach/kindle-2024" data-name="Máy đọc sách New Kindle 2024 6 inch 16 GB" data-cate="Máy đọc sách" data-price="2990000"></a>
+      <a class="main-contain" href="/op-lung/op-ipad" data-name="Ốp lưng iPad Air" data-cate="Máy tính bảng" data-price="290000"></a>"""
+    items = mwg_listing._parse_fragment(fragment, "https://www.thegioididong.com", "Máy tính bảng")
+    assert [i["name"] for i in items] == ["Samsung Galaxy Tab S10 FE"]
+
+
+@pytest.mark.parametrize("name, accessory", [
+    ("RAM Laptop Transcend DDR5 4800MHz 32GB", True), ("Dán  Màn hình laptop Kasr", True),
+    ("Laptop HP 250R G10", False), ("Ramsung Phone", False), ("Tai nghe Sony WH-1000XM6", False),
+])
+def test_shared_accessory_names(name, accessory):
+    from scrapers.base.accessory import is_accessory_name
+    assert is_accessory_name(name) is accessory

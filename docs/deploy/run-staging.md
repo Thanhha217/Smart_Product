@@ -127,6 +127,33 @@ long-wait-new  max_poll_records=1   max_poll_interval_ms=15000  per_message=10.0
 ```
 Chạy lại: `docker run --rm --network carbonsense-staging-net -v "$PWD/backend/services/etl-worker:/src:ro" -w /src --entrypoint python carbonsense-staging-etl-worker -m tools.poll_interval_repro --bootstrap kafka:9092`
 
+## Phụ kiện và máy đọc sách lọt vào 6 loại (lần cào 07/12/2026)
+
+Xem lại database staging (bản dump `2026-12-07_staging_after_t5.dump`): 7 sản phẩm không thuộc 6 loại.
+
+| id | Sàn | Nằm trong | Tên |
+|---|---|---|---|
+| 78 | FPT Shop | smartwatches | Dây đeo đo nhịp tim Garmin HRM-600 Size XS-S |
+| 243 | CellphoneS | laptops | Dán màn hình laptop Kasr |
+| 248 | CellphoneS | laptops | RAM Laptop Transcend DDR5 4800MHz 32GB |
+| 633, 637, 638, 647 | Thế Giới Di Động | uncategorized | Máy đọc sách Boox / Kindle (danh sách máy tính bảng của TGDĐ có cả máy đọc sách) |
+
+Crawler đã sửa (nhánh `fix/cellphones-accessories`, `scrapers/base/accessory.py`): CellphoneS bỏ sản phẩm thuộc danh mục `phu-kien...`, tên bắt đầu bằng từ phụ kiện, hoặc trang có breadcrumb "Phụ kiện"; FPT bỏ thêm theo tên; TGDĐ/ĐMX bỏ thẻ `data-cate` "Máy đọc sách"/"Phụ kiện" và tên phụ kiện.
+
+Xóa 7 dòng cũ khỏi staging (đã chạy thử trên bản sao của dump: 789 → 782 sản phẩm, 1.089 → 1.079 ảnh):
+```bash
+cd ~/smart_latest && git pull --ff-only
+docker compose -f docker-compose.staging.yml up -d --no-deps --build etl-worker
+D=$(date +%F)
+docker exec staging-database pg_dump -U postgres -Fc smart_product_finder > data/backups/${D}_staging_before_drop.dump
+ls -la data/backups/${D}_staging_before_drop.dump                      # phải > 0
+docker cp data/backups/${D}_staging_before_drop.dump staging-etl-worker:/tmp/
+docker exec -e BACKUP_DIR=/tmp staging-etl-worker python -m tools.drop_products --ids 78 243 248 633 637 638 647
+docker exec -e BACKUP_DIR=/tmp staging-etl-worker python -m tools.drop_products --ids 78 243 248 633 637 638 647   --apply --backup-confirmed ${D}_staging_before_drop.dump
+docker exec staging-etl-worker python -m tools.backfill --keep-co2    # dựng lại products.faiss không có 7 sản phẩm
+```
+`images.faiss` không được dựng lại ở bước này (vector ảnh của 7 sản phẩm còn lại nhưng không trỏ tới sản phẩm nào); T6 dựng lại chỉ mục ảnh.
+
 ## Chưa có
 
 - Airflow (cào định kỳ): scheduler đang lỗi, chưa đưa vào staging. Lần cào đầu chạy tay bằng service `crawler`.

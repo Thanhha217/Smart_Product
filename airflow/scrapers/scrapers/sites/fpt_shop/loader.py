@@ -1,5 +1,6 @@
 import re
 
+from scrapers.base.accessory import is_accessory_name
 from scrapers.base.loader import BaseProductLoader
 from itemloaders.processors import MapCompose
 
@@ -19,7 +20,9 @@ class FptShopLoader(BaseProductLoader):
 
 def is_accessory(item: dict) -> bool:
     """The "smartwatch" listing also holds straps and chargers (productType "Phụ kiện ...")."""
-    return "phụ kiện" in str((item.get("productType") or {}).get("name", "")).lower()
+    # also by name: "Dây đeo đo nhịp tim Garmin HRM-600" came through the smartwatch listing (07/12/2026)
+    return ("phụ kiện" in str((item.get("productType") or {}).get("name", "")).lower()
+            or is_accessory_name(item.get("displayName") or item.get("name")))
 
 
 def fpt_api_fields(item: dict) -> dict:
