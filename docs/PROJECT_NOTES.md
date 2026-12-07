@@ -270,7 +270,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 59 |
 | `gateway`: `pytest tests` | 4 |
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
-| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 54 |
+| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 57 |
 | `mcp-server`: `pytest` | 17 |
 | `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 83 |
 | `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 139 |

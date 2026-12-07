@@ -185,3 +185,43 @@ def test_camera_group_owns_its_rows():
     # TGDĐ phones list "Độ phân giải" under both "Màn hình" and "Camera sau"
     assert part_of("Độ phân giải:", "Camera sau") == "camera"
     assert part_of("Độ phân giải:", "Màn hình") == "screen"
+
+
+# TGDĐ phone, rows copied from the staging database (product_spec of
+# https://www.thegioididong.com/dtdd/vivo-v70-fe-8gb-256gb, crawled 07/12/2026)
+TGDD_PHONE = [
+    r("Độ phân giải camera sau", "Chính 200MP & Phụ 8 MP", "Camera & Màn hình"),
+    r("Quay phim camera sau", "FullHD 1080p@30fps|4K 2160p@30fps", "Camera & Màn hình"),
+    r("Độ phân giải camera trước", "32 MP", "Camera & Màn hình"),
+    r("Công nghệ màn hình", "AMOLED", "Camera & Màn hình"),
+    r("Độ phân giải màn hình", "1.5K (1260 x 2800 Pixels)", "Camera & Màn hình"),
+    r("Màn hình rộng:", '6.83" - Tần số quét 120 Hz', "Camera & Màn hình"),
+    r("RAM", "8 GB", "Cấu hình & Bộ nhớ"),
+    r("Dung lượng lưu trữ", "256 GB", "Cấu hình & Bộ nhớ"),
+    r("Dung lượng pin", "7000 mAh", "Pin & Sạc"),
+    r("Kích thước, khối lượng", "Khối lượng 200g - Dày 7.59 mm - Dài 163.7 mm - Ngang 76.2 mm", "Thiết kế & Chất liệu"),
+    r("Thời điểm ra mắt", "03/3026", "Thiết kế & Chất liệu"),
+]
+
+
+def test_tgdd_phone_weight_written_as_khoi_luong_in_the_combined_cell():
+    got = normalize(TGDD_PHONE)["weight_kg"]
+    assert got["value"] == 0.2 and got["from_key"] == "Kích thước, khối lượng"
+    # the shop's own typo "03/3026" is not a year: left out, not corrected
+    assert values(TGDD_PHONE) == {"weight_kg": 0.2, "screen_inch": 6.83, "ram_gb": 8, "storage_gb": 256,
+                                  "battery_mah": 7000}
+
+
+def test_mixed_camera_and_screen_group_is_split_by_key():
+    parts = {row["key"]: part_of(row["key"], row["group"]) for row in TGDD_PHONE[:6]}
+    assert parts == {"Độ phân giải camera sau": "camera", "Quay phim camera sau": "camera",
+                     "Độ phân giải camera trước": "camera", "Công nghệ màn hình": "screen",
+                     "Độ phân giải màn hình": "screen", "Màn hình rộng:": "screen"}
+
+
+def test_battery_type_is_not_a_speaker_and_storage_is_memory():
+    # "Loại pin" used to match the speaker pattern "loa.*"; TGDĐ phone keys, staging crawl 07/12/2026
+    assert part_of("Loại pin", "Pin & Sạc") == "battery_body"
+    assert part_of("Loa ngoài") == part_of("Loa") == "sound"
+    for key in ("Dung lượng lưu trữ", "Dung lượng còn lại (khả dụng) khoảng", "Thẻ nhớ"):
+        assert part_of(key, "Cấu hình & Bộ nhớ") == "memory"

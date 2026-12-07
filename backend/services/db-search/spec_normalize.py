@@ -47,8 +47,10 @@ def _clean(x: float) -> float | int:
 # Each parser takes the folded value and returns a number (or text) or None.
 
 def _weight_kg(v: str, combined: bool) -> float | None:
-    # in a combined cell ("Dài 324 mm - ... - Nặng 1.36 kg") only the part after "nặng" is the weight
-    m = re.search(rf"nang\s*(?:khoang\s*)?{_NUM}\s*(kg|g)\b", v) if combined else \
+    # in a combined cell only the figure after "nặng" or "khối lượng" is the weight:
+    # "Dài 324 mm - ... - Nặng 1.36 kg" (TGDĐ laptop), "Khối lượng 200g - Dày 7.59 mm - ..." (TGDĐ/ĐMX
+    # phones, staging crawl 07/12/2026)
+    m = re.search(rf"(?:nang|khoi luong)\s*(?:khoang\s*)?{_NUM}\s*(kg|g)\b", v) if combined else \
         re.search(rf"{_NUM}\s*(kg|g|gram)\b", v)
     if not m:
         return None
@@ -147,14 +149,16 @@ def normalize(rows: list[dict]) -> dict:
 # name is used as a second hint when the key alone says nothing ("Công nghệ" under "Màn hình").
 PARTS = [
     ("info", r"thuong hieu|ten|part-number|series model|model|ma san pham|bao hanh|mau sac|nhu cau|hang san xuat"),
-    ("memory", r"ram|loai ram|dung luong ram|toc do bus ram|ho tro ram toi da|o cung|luu tru|bo nho.*|khe .*the nho.*"),
+    ("memory", r"ram|loai ram|dung luong ram|toc do bus ram|ho tro ram toi da|o cung|luu tru|bo nho.*|khe .*the nho.*"
+               # TGDĐ phones (staging crawl 07/12/2026)
+               r"|dung luong luu tru|dung luong con lai.*|the nho"),
     # before "screen": "Card màn hình" is the graphics card
     ("chip", r".*cpu.*|chipset|chip.*|npu|hieu nang .*|so nhan.*|so luong|toc do cpu|gpu|card .*|.*do hoa.*"
              r"|thiet ke card"),
     ("screen", r".*man hinh.*|do phan giai|tam nen|tan so quet|do phu mau|do sang|kich thuoc mat.*|mat kinh.*"
                r"|cong nghe hien thi|ty le khung hinh|thoi gian phan hoi|goc nhin|hdr"),
     ("camera", r"camera.*|quay video.*|tinh nang camera|den flash|webcam"),
-    ("sound", r"am thanh|cong nghe am thanh|loa.*|micro.*|chong on.*|driver|tan so dap ung|tro khang|do nhay"),
+    ("sound", r"am thanh|cong nghe am thanh|loa(?!i\b).*|micro.*|chong on.*|driver|tan so dap ung|tro khang|do nhay"),
     ("connectivity", r"cong (?!nghe).*|ket noi.*|wi-?fi|bluetooth|gps|dinh vi|nfc|ho tro mang|the sim|sim|jack.*|usb.*|hdmi"
                      r"|tuong thich|ung dung.*|khoang cach ket noi"),
     ("battery_body", r".*pin.*|thoi gian (su dung|sac).*|cong nghe sac|sac.*|kich thuoc.*|khoi luong.*"
@@ -172,8 +176,13 @@ PART_ORDER = ["screen", "chip", "memory", "camera", "sound", "connectivity", "ba
 def part_of(key, group=None) -> str:
     k = key_of(key)
     g = fold(group)
-    # a camera group owns its rows: "Độ phân giải" under "Camera sau" is the camera's, not the screen's
-    if "camera" in g:
+    # a row that names the camera is the camera's ("Độ phân giải camera sau")
+    if "camera" in k:
+        return "camera"
+    # a camera-only group owns its rows: "Độ phân giải" under "Camera sau" is the camera's. TGDĐ phones
+    # use one mixed group "Camera & Màn hình" (staging crawl 07/12/2026): there the key decides, so
+    # "Màn hình rộng:" and "Độ phân giải màn hình" stay with the screen.
+    if "camera" in g and "man hinh" not in g:
         return "camera"
     for part, pattern in _PART_RE:
         if pattern.match(k):
