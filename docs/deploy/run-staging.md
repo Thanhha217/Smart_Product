@@ -109,6 +109,24 @@ docker logs --tail 30 staging-etl-worker   # 5 dòng "Connected to Topic ... (gr
 ```
 Lần dựng này còn tải model một lần nữa (volume mới), các lần sau thì không.
 
+### Lần chạy thứ hai (07/12/2026, 07:37–08:16 UTC): mỗi tin bị xử lý hai lần
+
+Sau bản sửa trên, `grep -c "Skipped (no price"` ra **14** thay vì 7: vẫn đúng 7 URL, mỗi URL hai lần (database không trùng: 72 dòng, 72 `product_url`). Container không restart; log Kafka ghi `explicit LeaveGroup` ở cả 5 group.
+
+| # | Lỗi | Sửa (nhánh `fix/etl-slow-message-rebalance`) |
+|---|---|---|
+| 5 | kafka-python lấy tối đa `max_poll_records`=500 tin mỗi lần `poll()` và chỉ poll lại khi xử lý xong cả lô. Quá `max_poll_interval_ms`=300 s mà chưa poll lại thì consumer **tự rời group**, offset chưa commit, vào lại group thì xử lý lại cả lô. Lần này một tin chờ clip-provider tải model 38 phút (request không có timeout, bị treo chứ không retry) | `max_poll_records`=1 (`KAFKA_MAX_POLL_RECORDS`); `max_poll_interval_ms` = `CLIP_WAIT_S` + 900 s (`KAFKA_MAX_POLL_INTERVAL_MS`); mỗi consumer **chờ clip-provider báo `model_loaded`** trước lần poll đầu (lúc đó chưa vào group nên không bị tính giờ); mọi request tới CLIP có timeout `CLIP_REQUEST_TIMEOUT_S`=300 s, hết giờ thì retry như lỗi kết nối |
+
+Tái hiện trên Kafka staging thật, thời gian thu nhỏ (interval 10 s thay 300 s; script `backend/services/etl-worker/tools/poll_interval_repro.py`, chạy 07/12/2026 08:26 UTC, 6 tin mỗi kịch bản, topic tạm đã xóa):
+
+```
+old-defaults   max_poll_records=500 max_poll_interval_ms=10000  per_message= 4.0s  processed=10 distinct=6 repeated_offsets=[0, 1, 2, 3]
+one-per-poll   max_poll_records=1   max_poll_interval_ms=10000  per_message= 4.0s  processed= 6 distinct=6 repeated_offsets=[]
+long-wait-old  max_poll_records=500 max_poll_interval_ms=10000  per_message=10.0s  processed= 8 distinct=6 repeated_offsets=[0, 1]
+long-wait-new  max_poll_records=1   max_poll_interval_ms=15000  per_message=10.0s  processed= 6 distinct=6 repeated_offsets=[]
+```
+Chạy lại: `docker run --rm --network carbonsense-staging-net -v "$PWD/backend/services/etl-worker:/src:ro" -w /src --entrypoint python carbonsense-staging-etl-worker -m tools.poll_interval_repro --bootstrap kafka:9092`
+
 ## Chưa có
 
 - Airflow (cào định kỳ): scheduler đang lỗi, chưa đưa vào staging. Lần cào đầu chạy tay bằng service `crawler`.
