@@ -38,7 +38,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 
 ## GIAI ĐOẠN 2 — Dữ liệu thật, đầy đủ, mới
 
-- [ ] **T4. Dọn database** (hiện trạng: 74,5 % trùng URL; 42,5 % giá = 0; 78,9 % mô tả rỗng) — phần code + chạy thử database local xong 06/12/2026 (nhánh `fix/db-dedupe`, `etl-worker/tools/clean_db.py`): 55.409 → 14.130 dòng, 0 trùng, giá 0 → NULL, unique index, FAISS dựng lại. Còn: chạy trên máy GPU. Xem [research/t4-db-cleanup.md](research/t4-db-cleanup.md)
+- [ ] **T4. Dọn database** (hiện trạng: 74,5 % trùng URL; 42,5 % giá = 0; 78,9 % mô tả rỗng) — phần code + chạy thử database local xong 06/12/2026 (nhánh `fix/db-dedupe`, `etl-worker/tools/clean_db.py`): 55.409 → 14.130 dòng, 0 trùng, giá 0 → NULL, unique index, FAISS dựng lại. Còn: chạy trên database đang phục vụ web ở máy GPU — **chỉ sau khi giám khảo chấm xong** (đóng băng từ 07/12/2026). Xem [research/t4-db-cleanup.md](research/t4-db-cleanup.md)
   - Sao lưu → xóa trùng theo (product_url, platform_id), giữ bản mới nhất có giá → thêm unique index `ux_product_url_platform` → giá 0 thành NULL → loại sản phẩm không giá khỏi FAISS → dựng lại FAISS.
   - Nghiệm thu: script audit in số trước/sau, lưu vào `docs/research/data/` kèm ngày.
 

@@ -1,5 +1,7 @@
 # T4 trên máy GPU — các lệnh theo thứ tự
 
+> **⛔ CHƯA ĐƯỢC CHẠY (07/12/2026):** web trên máy GPU đang được giám khảo chấm — không `git pull`, không rebuild/restart, không đổi database đang phục vụ web. Chỉ chạy runbook này **sau khi nhóm gỡ lệnh đóng băng**. Trong lúc chờ, dữ liệu mới (T5) đi vào một stack riêng có database sạch (unique index có sẵn từ đầu), nên không cần T4.
+
 Chạy trong Git Bash (hoặc WSL) ở `~/smart/Smart_Product`, **sau khi PR `fix/db-dedupe` đã merge vào main**.
 Máy dùng chung với Viral prediction: không đụng cổng 8000, không `docker compose down`, không `prune`, chỉ thao tác từng service của Smart_Product.
 
