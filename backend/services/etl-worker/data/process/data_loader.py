@@ -45,35 +45,34 @@ image_index_path.parent.mkdir(parents=True, exist_ok=True)
 index = _open_index(index_path)
 image_index = _open_index(image_index_path)
 
+# The five shop threads create platform / seller / category / return-policy rows. On an empty
+# database two of them created "smartphones" at the same moment: the second hit the unique index
+# ix_category_slug and its message was lost (staging run 07/12/2026). One lock serialises these
+# small look-ups inside the worker; the IntegrityError branch covers a second worker process.
+_lookup_lock = threading.Lock()
+
+
 def get_or_create(session: Session, instance, unique_column="name"):
+    model_class = type(instance)
+    columns = unique_column if isinstance(unique_column, list) else [unique_column]
+    statement = select(model_class).where(*[getattr(model_class, c) == getattr(instance, c) for c in columns])
 
-    if(type(unique_column) == list):
-        model_class = type(instance)
-        filters = [getattr(model_class, col) == getattr(instance, col) for col in unique_column]
-        statement = select(model_class).where(*filters)
+    with _lookup_lock:
         existing_instance = session.exec(statement).first()
-
         if existing_instance:
             return existing_instance
-        
         session.add(instance)
-        session.commit()
+        try:
+            session.commit()
+        except IntegrityError:
+            # created by another process between our SELECT and INSERT: use that row
+            session.rollback()
+            existing_instance = session.exec(statement).first()
+            if existing_instance is None:
+                raise
+            return existing_instance
         session.refresh(instance)
         return instance
-    
-    model_class = type(instance)
-    unique_value = getattr(instance, unique_column)
-
-    statement = select(model_class).where(getattr(model_class, unique_column) == unique_value)
-    existing_instance = session.exec(statement).first()
-
-    if existing_instance:
-        return existing_instance
-    
-    session.add(instance)
-    session.commit()
-    session.refresh(instance)
-    return instance
 
 
 def get_or_create_product(session: Session, product, platform_id):
