@@ -1,0 +1,54 @@
+{
+  "run_at": "2026-12-07T02:43:36+00:00",
+  "database": "smart_product_finder",
+  "mode": "audit",
+  "before": {
+    "rows": 14130,
+    "unique_url_platform": 14130,
+    "duplicate_rows": 0,
+    "duplicate_pct": 0.0,
+    "no_price": 6741,
+    "no_price_pct": 47.7,
+    "price_zero": 6741,
+    "empty_description": 12377,
+    "empty_description_pct": 87.6,
+    "no_rating": 12456,
+    "no_rating_pct": 88.2,
+    "with_co2": 7389,
+    "image_rows": 8,
+    "duplicate_image_rows": 0,
+    "products_with_image": 7,
+    "by_platform": [
+      {
+        "platform": "CellPhones",
+        "rows": 12498,
+        "urls": 12498,
+        "no_price": 6698
+      },
+      {
+        "platform": "Điện Máy Xanh",
+        "rows": 1246,
+        "urls": 1246,
+        "no_price": 27
+      },
+      {
+        "platform": "Phong Vu",
+        "rows": 236,
+        "urls": 236,
+        "no_price": 8
+      },
+      {
+        "platform": "FPT Shop",
+        "rows": 150,
+        "urls": 150,
+        "no_price": 8
+      }
+    ],
+    "indexes": [
+      "ix_image_product_id",
+      "ix_product_category_id",
+      "ix_product_co2e_category",
+      "ix_product_co2e_kg"
+    ]
+  }
+}

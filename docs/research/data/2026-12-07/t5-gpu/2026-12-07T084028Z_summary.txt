@@ -1,0 +1,6 @@
+run 2026-12-07T084028Z spiders: fpt_shop cellphone_s dienmayxanh tgdd_products phongvu args: -s MAX_ITEMS_PER_CATEGORY=30
+fpt_shop exit=0 items=180 finish=category_cap seconds=1206
+cellphone_s exit=0 items=145 finish=finished seconds=281
+dienmayxanh exit=0 items=180 finish=category_cap seconds=1504
+tgdd_products exit=0 items=184 finish=category_cap seconds=7387
+phongvu exit=0 items=126 finish=finished seconds=2252

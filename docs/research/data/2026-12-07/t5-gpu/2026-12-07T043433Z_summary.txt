@@ -1,0 +1,6 @@
+run 2026-12-07T043433Z spiders: fpt_shop cellphone_s dienmayxanh tgdd_products phongvu args: -s CLOSESPIDER_ITEMCOUNT=5
+fpt_shop exit=0 items=15 finish=closespider_itemcount seconds=23
+cellphone_s exit=0 items=15 finish=closespider_itemcount seconds=26
+dienmayxanh exit=0 items=21 finish=closespider_itemcount seconds=224
+tgdd_products exit=0 items=21 finish=closespider_itemcount seconds=609
+phongvu exit=0 items=7 finish=closespider_itemcount seconds=251
