@@ -18,6 +18,8 @@ class ProductBase(SQLModel):
     # The category label exactly as the source sent it, kept so a bad mapping
     # can be found and audited without replaying Kafka.
     raw_category: str = ""
+    # The name without the shop's type / colour words (data/process/display_name.py), for cards
+    display_name: Optional[str] = None
 
 class ProductImages(ProductBase):
     files_urls: list[str]

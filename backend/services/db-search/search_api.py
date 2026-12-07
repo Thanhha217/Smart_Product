@@ -139,6 +139,8 @@ def card(row: dict) -> dict:
     return {
         "product_id": str(row["id"]),
         "name": row["name"].strip(),
+        # short name for cards, set by etl-worker (display_name.py); the full name on older rows
+        "display_name": (row.get("display_name") or row["name"]).strip(),
         "brand": brand_of(row["name"]),
         "category": category,                      # taxonomy slug (laptops, monitors...)
         "co2_category": row["co2e_category"],      # reference category used for the green score
@@ -208,7 +210,7 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
                      "CASE WHEN p.co2e_kg IS NOT NULL THEN 0 ELSE 1 END, "
                      "p.review_count DESC NULLS LAST, length(p.name), p.id")
         rows = session.exec(text(f"""
-            SELECT p.id, p.name, p.product_url, p.final_price, p.original_price, p.product_rating, p.review_count,
+            SELECT p.id, p.name, p.display_name, p.product_url, p.final_price, p.original_price, p.product_rating, p.review_count,
                    p.co2e_kg, p.co2e_source, p.co2e_confidence, p.co2e_category, p.co2e_references,
                    c.slug AS category, pl.name AS platform, img.image_url
             {FROM}

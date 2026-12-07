@@ -17,7 +17,7 @@ export const NEED_GROUPS = [
       { value: "smartphone", label: { vi: "Điện thoại", en: "Phone", fr: "Téléphone" }, word: { vi: "điện thoại", en: "smartphone", fr: "smartphone" }, params: { category: "smartphones" } },
       { value: "tablet", label: { vi: "Máy tính bảng", en: "Tablet", fr: "Tablette" }, word: { vi: "máy tính bảng", en: "tablet", fr: "tablet" }, params: { category: "tablets" } },
       { value: "smartwatch", label: { vi: "Đồng hồ", en: "Smartwatch", fr: "Montre" }, word: { vi: "đồng hồ thông minh", en: "smartwatch", fr: "smartwatch" }, params: { category: "smartwatches" } },
-      { value: "headphone", label: { vi: "Tai nghe", en: "Headphones", fr: "Casque" }, word: { vi: "tai nghe", en: "headphones", fr: "headphones" }, params: { category: "headphones" } },
+      { value: "headphone", label: { vi: "Tai nghe", en: "Headphones/Earphones", fr: "Casque" }, word: { vi: "tai nghe", en: "headphones", fr: "headphones" }, params: { category: "headphones" } },
     ],
   },
   {

@@ -29,7 +29,7 @@ mcp-server:8100/mcp ──▶ gateway /api/* (+ /query)
 |---|---|---|
 | frontend | `frontend/` | React 19, Vite 6, Tailwind 4, router 7; cổng 5173 (compose). Vega-Lite tải từ CDN (`ChartView.jsx`) |
 | gateway | `backend/services/gateway/main.py` | `/query`, `/product/{id}`, `/assistant` (cũ) + `/api/*` chuyển tiếp (giữ status + header `X-Confirm-Source`) |
-| etl-worker | `backend/services/etl-worker/` | Kafka consumer 5 shop; tính CO₂ lúc nhập; chứa package dùng chung **`green/`** |
+| etl-worker | `backend/services/etl-worker/` | Kafka consumer 5 shop; tính CO₂ lúc nhập; chứa package dùng chung **`green/`**. Lúc nhập cũng lưu `product.display_name` (`data/process/display_name.py`: bỏ chữ loại sản phẩm/kiểu đeo/màu, vd. "Tai nghe Gaming không dây choàng đầu Logitech ASTRO A20X 939-002248 (Đen)" → "Logitech ASTRO A20X 939-002248"); `product.name` giữ nguyên tên của sàn (tìm kiếm, so tham chiếu CO₂). Điền cho dòng cũ: `python -m tools.display_names --apply` |
 | db-search | `backend/services/db-search/` | `get_product_data_from_ids` (trả cả co2e_detail/breakdown/confidence); `co2_queries.py`: related, category stats (percentile_cont) |
 | ranking_system | `backend/services/ranking_system/` | `ranker.py`, `rrf.py` (k=60, w=0,2, thiếu CO₂ → hạng giữa), `hybrid_retrieval.py`, `evaluation/` (LLM judge, NDCG). `RANKER_MODE` trong `.env.dev`: `faiss` (mặc định, FAISS + CatBoost 7 đặc trưng) hoặc `hybrid` (FAISS + từ khóa db-search gộp RRF, CatBoost 11 đặc trưng `models/catboost_ranker_hybrid.txt`; db-search lỗi → chỉ FAISS). Build context `backend/services` để chép `db-search/search_query.py` |
 | clip-provider | `backend/services/clip-provider/` | OpenCLIP ViT-B-32 laion2b; `/encode-text`, `/encode-image-*` |
@@ -261,7 +261,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 ## 9. Test (không cần Docker)
 | Lệnh | Số test |
 |---|---|
-| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py tests/test_fresh_stack.py` | 84 |
+| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py tests/test_display_name.py tests/test_fresh_stack.py` | 102 |
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
 | `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py` (đánh giá ngoại tuyến + chế độ hybrid, không cần catboost/khóa API) | 37 |
 | Stack staging tách biệt web thật: `python -m pytest -q scripts/tests` (cần pyyaml) | 32 |
@@ -269,10 +269,10 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `assistant`: `pytest` (fake db-search + fake LLM; `test_api`/`test_explain_api` cần gói `anthropic`, chạy trong container) | 59 |
 | `gateway`: `pytest tests` | 3 |
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
-| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py` | 20 |
+| `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py` | 22 |
 | `mcp-server`: `pytest` | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 108 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 161 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 109 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 165 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).

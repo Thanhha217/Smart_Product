@@ -63,7 +63,7 @@ const EN = {
   relax: (label, n) => `Without ${label}: ${n} products`,
   relaxLabels: { brand: "the brand", max_price: "the maximum price", min_price: "the minimum price", category: "the category", platform: "the shop", co2_source: "the CO₂ source", has_co2: "the CO₂ filter", has_price: "the price filter", term: (v) => `“${v}”` },
   errorBody: "The search service did not answer. Your search is kept; try again.",
-  categories: { laptops: "Laptops", monitors: "Monitors", smartphones: "Smartphones", headphones: "Headphones", smartwatches: "Smartwatches", tablets: "Tablets" },
+  categories: { laptops: "Laptops", monitors: "Monitors", smartphones: "Smartphones", headphones: "Headphones/Earphones", smartwatches: "Smartwatches", tablets: "Tablets" },
   sources: { manufacturer: "Manufacturer report", neighbor_average: "Average of similar products", category_model: "Category level", lifecycle_formula: "Electricity formula", eeio_price: "Price-based estimate", llm_estimate: "AI-adjusted estimate", none: "No figure" },
   noValue: "—",
 

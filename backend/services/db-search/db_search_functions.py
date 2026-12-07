@@ -15,6 +15,7 @@ def get_product_data_from_ids(product_id):
             SELECT
                 product.id AS product_id,
                 product.name AS product_name,
+                product.display_name AS display_name,
                 product.product_url AS product_url,
                 product.original_price AS original_price,
                 product.final_price AS final_price,
@@ -77,6 +78,7 @@ def get_product_data_from_ids(product_id):
                 "id": product_data_dict["product_id"],
                 "product_url": product_data_dict["product_url"],
                 "name": product_data_dict["product_name"],
+                "display_name": product_data_dict.get("display_name") or product_data_dict["product_name"],
                 "original_price": product_data_dict["original_price"],
                 "final_price": product_data_dict["final_price"],
                 "product_rating": product_data_dict["product_rating"],

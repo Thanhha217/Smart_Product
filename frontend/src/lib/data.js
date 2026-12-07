@@ -90,6 +90,8 @@ export function normalizeProduct(raw) {
   return {
     product_id: id,
     name,
+    // short card name stored by etl-worker (display_name.py); the full shop name on older rows
+    display_name: text(raw.display_name ?? p.display_name) || name,
     brand: text(raw.brand ?? p.brand),
     category: text(raw.category ?? p.category ?? p.co2e_category),
     co2_category: text(raw.co2_category ?? p.co2e_category ?? raw.category),

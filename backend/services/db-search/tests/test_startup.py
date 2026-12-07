@@ -10,6 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("RANKING_SYSTEM_URL", "http://ranking.test")
 os.environ.setdefault("POSTGRES_URL", "sqlite://")
 
+# other test files stub sqlmodel / green_score to test pure helpers; this one needs the real modules
+for _stub in ("sqlmodel", "green_score", "search_api", "co2_queries", "db_search_functions", "main"):
+    sys.modules.pop(_stub, None)
 main = pytest.importorskip("main")
 
 
