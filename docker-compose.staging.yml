@@ -30,6 +30,7 @@ volumes:
   staging-pg:
   staging-kafka:
   staging-faiss:
+  staging-clip-cache:   # the OpenCLIP model (~600 MB) is downloaded once, not on every rebuild
 
 services:
   database:
@@ -79,6 +80,10 @@ services:
     image: carbonsense-staging-clip-provider
     container_name: staging-clip-provider
     env_file: [./backend/.env.dev]
+    environment:
+      HF_HOME: /opt/hf-cache
+    volumes:
+      - staging-clip-cache:/opt/hf-cache
     networks:
       staging: { aliases: [smartproductfinder-backend-clip-provider] }
     restart: unless-stopped

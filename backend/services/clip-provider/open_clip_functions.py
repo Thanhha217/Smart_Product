@@ -1,6 +1,7 @@
 import base64
 import io
 import os
+import threading
 
 import open_clip
 import requests
@@ -10,6 +11,8 @@ from PIL import Image
 _model = None
 _preprocess = None
 _tokenizer = None
+# Requests arriving while the model downloads must wait for that one download, not start their own.
+_load_lock = threading.Lock()
 
 # Fewer threads than cores: several requests run at once, and 8 threads per call on
 # an 8-core machine thrash (measured: 6-12 s per sentence instead of milliseconds).
@@ -20,11 +23,25 @@ def _load_model():
     global _model, _preprocess, _tokenizer
     if _model is not None:
         return
-    print("Loading OpenCLIP model...", flush=True)
-    _model, _, _preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
-    _model.eval()  # create_model_and_transforms returns the model in training mode
-    _tokenizer = open_clip.get_tokenizer('ViT-B-32')
-    print("OpenCLIP loaded!", flush=True)
+    with _load_lock:
+        if _model is not None:
+            return
+        print("Loading OpenCLIP model...", flush=True)
+        model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
+        model.eval()  # create_model_and_transforms returns the model in training mode
+        _tokenizer = open_clip.get_tokenizer('ViT-B-32')
+        _preprocess = preprocess
+        _model = model  # set last: a non-None model means everything is ready
+        print("OpenCLIP loaded!", flush=True)
+
+
+def model_loaded() -> bool:
+    return _model is not None
+
+
+def preload_in_background() -> None:
+    """Start downloading/loading the model at startup instead of on the first request."""
+    threading.Thread(target=_load_model, daemon=True).start()
 
 
 @torch.inference_mode()

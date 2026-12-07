@@ -1,13 +1,18 @@
 from fastapi import FastAPI
 
 from dto.encode_text_images_dto import EncodeTextDTO, EncodeTextsDTO, EncodeImageFromUrlDTO, EncodeImagesFromUrlsDTO, EncodeImageFromBase64DTO
-from open_clip_functions import encode_text, encode_texts, encode_image_from_url, encode_images_from_urls, encode_image_from_base64
+from open_clip_functions import model_loaded, preload_in_background, encode_text, encode_texts, encode_image_from_url, encode_images_from_urls, encode_image_from_base64
 
 app = FastAPI()
 
+@app.on_event("startup")
+def _preload():
+    preload_in_background()
+
+
 @app.get("/")
 def root():
-    return {"status": "Ok"}
+    return {"status": "Ok", "model_loaded": model_loaded()}
 
 @app.post("/encode-text")
 async def encode_text_endpoint(body: EncodeTextDTO):
