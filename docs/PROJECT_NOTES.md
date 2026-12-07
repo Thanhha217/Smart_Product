@@ -272,8 +272,8 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
 | `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 57 |
 | `mcp-server`: `pytest` | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 83 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 139 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 84 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 140 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).

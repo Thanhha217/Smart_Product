@@ -106,3 +106,15 @@ describe("the button on a Find products card", () => {
     expect(openers()).toHaveLength(0);
   });
 });
+
+// A card without a memory size used to drop its second line, so the CO₂ figures of a row did not
+// line up. The line stays, empty when there is nothing to say.
+describe("the second line of a Find card", () => {
+  const line = () => container.querySelector("h3").parentElement.nextElementSibling;
+
+  it("is always there, empty or not", async () => {
+    await mount(<FindCard product={{ ...plain, name: "Apple Watch SE", display_name: "Apple Watch SE" }} />);
+    expect(line().tagName).toBe("P");
+    expect(line().textContent).toBe(" ");
+  });
+});

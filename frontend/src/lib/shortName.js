@@ -67,3 +67,4 @@ export function shortName(name, maxWords = 4) {
   const short = out.join(" ").replace(/[-–,]+$/, "").trim();
   return short || String(name).trim();
 }
+
