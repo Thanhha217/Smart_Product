@@ -81,6 +81,29 @@ Web staging (`localhost:15173`) trả 200; `/api/search` cho "iphone", "tai nghe
 
 Lỗi tìm ra khi chạy thử và đã sửa: database mới chưa có extension `unaccent`; db-search tạo nó lúc khởi động nhưng khởi động trước khi Postgres nhận kết nối → `/api/search` lỗi 500. Sửa: các service dùng database chờ Postgres `healthy`; db-search thử lại 10 lần. (Web thật không gặp vì database cũ đã có extension.)
 
+## Chạy thử trên máy GPU (07/12/2026) và các lỗi đã sửa
+
+Cào thử 5 sản phẩm/sàn: cả 5 sàn đều cào được (FPT 15, CellphoneS 15, ĐMX 21, TGDĐ 21, Phong Vũ 7 tin). Kafka nhận 79 tin, nhưng database chỉ có 72 sản phẩm: 7 tin CellphoneS bị mất. Bốn lỗi, sửa ở nhánh `fix/etl-fresh-stack`:
+
+| # | Lỗi | Sửa |
+|---|---|---|
+| 1 | Năm consumer dùng chung group `etl-worker-group`, mỗi cái nghe một topic. Kafka mới tinh chưa có topic, nên mỗi topic crawler tạo ra lại kéo cả group rebalance; group không ổn định cho tới khi restart etl-worker | etl-worker tạo trước các topic còn thiếu (`ensure_topics`); mỗi topic có group riêng `etl-worker-<topic>`; chờ Kafka (tối đa `KAFKA_BROKER_WAIT_S`=300 s) thay vì chết vì `NoBrokersAvailable` |
+| 2 | Hai luồng cùng tạo category `smartphones` trên database trống → `UniqueViolation ix_category_slug`, tin thứ hai bị bỏ | `get_or_create` có khóa trong tiến trình; nếu vẫn trùng (tiến trình khác) thì rollback và dùng dòng đã có |
+| 3 | clip-provider tải lại model OpenCLIP (~600 MB, ~35 phút) mỗi lần dựng; tin tới trong lúc đó gọi CLIP lỗi → bị bỏ qua và mất (offset đã commit) | model lưu trong volume `staging-clip-cache` (`HF_HOME`); clip-provider nạp model ngay khi khởi động, chỉ tải một lần dù nhiều request tới cùng lúc; etl-worker **chờ** CLIP (lỗi kết nối, 502/503/504) tối đa `CLIP_WAIT_S`=3600 s, tin nằm yên trong Kafka |
+| 4 | Spider gửi giá dạng chuỗi `"0"`, parser so với số `0.0` nên không nhận ra "không có giá"; thử với Postgres thật: sản phẩm vào database với giá **0** (không phải NULL) | `price_or_none`: chuỗi/số → float; 0, âm, rỗng, chữ → không có giá. Cả hai giá đều trống → không lưu, log `Skipped (no price on the shop page): <url>` |
+
+Về 7 tin CellphoneS: cả 7 đều có giá `"0"`. Lỗi 4 không làm mất tin (nó lưu với giá 0), nên tin bị mất là do lỗi 2 (2 tin) và gần như chắc chắn do lỗi 3 (CLIP chưa sẵn sàng). Xác nhận bằng log:
+`docker logs staging-etl-worker 2>&1 | grep -E "skipped|UniqueViolation" | head`.
+Sau bản sửa, 7 tin này sẽ bị bỏ **có chủ đích** (sàn không ghi giá) và có dòng log riêng.
+
+Cập nhật staging sau khi merge (dữ liệu giữ nguyên; group Kafka mới đọc lại tin còn trong Kafka, mỗi URL chỉ cập nhật dòng cũ nên không sinh trùng):
+```bash
+cd ~/smart_latest && git pull --ff-only
+docker compose -f docker-compose.staging.yml up -d --no-deps --build clip-provider etl-worker
+docker logs --tail 30 staging-etl-worker   # 5 dòng "Connected to Topic ... (group etl-worker-...)"
+```
+Lần dựng này còn tải model một lần nữa (volume mới), các lần sau thì không.
+
 ## Chưa có
 
 - Airflow (cào định kỳ): scheduler đang lỗi, chưa đưa vào staging. Lần cào đầu chạy tay bằng service `crawler`.
