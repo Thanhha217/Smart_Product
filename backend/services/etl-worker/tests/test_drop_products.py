@@ -23,7 +23,7 @@ def conn():
 
 
 def test_drops_only_the_listed_products_and_their_images(conn):
-    assert drop_products.drop(conn, [243, 638]) == {"products_removed": 2, "images_removed": 3}
+    assert drop_products.drop(conn, [243, 638]) == {"products_removed": 2, "images_removed": 3, "specs_removed": 0}
     assert [r.id for r in conn.execute(text("SELECT id FROM product"))] == [300]
     assert [r.product_id for r in conn.execute(text("SELECT product_id FROM image"))] == [300]
 
