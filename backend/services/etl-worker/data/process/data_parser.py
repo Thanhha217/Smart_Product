@@ -5,6 +5,7 @@ from data.schemes.return_policy import ReturnPolicy
 from data.schemes.category import Category
 from data.schemes.image import Image
 from taxonomy.matcher import match_category
+from data.process.display_name import display_name
 
 def rating_or_none(value):
     """0-1 rating from the crawler; missing or the old -1 / -2 "unknown" markers -> None (NULL)."""
@@ -65,6 +66,7 @@ def parse_product_data(data: dict):
 
     product = Product(
         name=data.get("name", ""),
+        display_name=display_name(data.get("name", "")),
         product_url=data.get("url", ""),
         original_price=original_price,
         final_price=final_price,
