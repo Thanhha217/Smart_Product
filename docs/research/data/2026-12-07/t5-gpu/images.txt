@@ -1,0 +1,14 @@
+     loai      | sp  | co_anh | so_anh 
+---------------+-----+--------+--------
+ headphones    | 133 |    133 |    192
+ laptops       | 134 |    134 |    178
+ monitors      | 152 |    152 |    214
+ smartphones   | 131 |    131 |    173
+ smartwatches  | 122 |    122 |    182
+ tablets       | 113 |    113 |    146
+ uncategorized |   4 |      4 |      4
+(7 rows)
+
+products.faiss: 789 | images.faiss: 722
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  149G  807G  16% /

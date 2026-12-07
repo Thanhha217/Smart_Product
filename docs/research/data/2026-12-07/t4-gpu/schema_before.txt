@@ -1,0 +1,11 @@
+image_pkey
+ix_image_product_id
+ix_product_category_id
+ix_product_co2e_category
+ix_product_co2e_kg
+product_pkey
+original_price|NO
+final_price|NO
+product_rating|NO
+review_count|NO
+128|55451

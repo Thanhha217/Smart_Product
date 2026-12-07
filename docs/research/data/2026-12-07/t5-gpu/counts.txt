@@ -1,0 +1,42 @@
+       san        |     loai      | sp  | co_gia | co_co2 | co_danh_gia | co_mo_ta 
+------------------+---------------+-----+--------+--------+-------------+----------
+ CellPhones       | headphones    |  30 |     30 |     30 |          24 |       30
+ CellPhones       | laptops       |  14 |     14 |     14 |           2 |       14
+ CellPhones       | monitors      |  31 |     31 |     31 |           8 |       31
+ CellPhones       | smartphones   |  18 |     18 |     18 |          11 |       18
+ CellPhones       | smartwatches  |  30 |     30 |     30 |          11 |       30
+ CellPhones       | tablets       |   3 |      3 |      3 |           2 |        3
+ CellPhones       |               | 126 |    126 |    126 |          58 |      126
+ Điện Máy Xanh    | headphones    |  30 |     30 |     30 |          30 |       30
+ Điện Máy Xanh    | laptops       |  30 |     30 |     30 |          30 |       30
+ Điện Máy Xanh    | monitors      |  30 |     30 |     30 |          30 |       30
+ Điện Máy Xanh    | smartphones   |  31 |     31 |     31 |          31 |       31
+ Điện Máy Xanh    | smartwatches  |  30 |     30 |     30 |          30 |       30
+ Điện Máy Xanh    | tablets       |  29 |     29 |     29 |          29 |       29
+ Điện Máy Xanh    |               | 180 |    180 |    180 |         180 |      180
+ FPT Shop         | headphones    |  30 |     30 |     30 |          15 |       30
+ FPT Shop         | laptops       |  30 |     30 |     30 |           8 |       30
+ FPT Shop         | monitors      |  31 |     31 |     31 |           2 |       31
+ FPT Shop         | smartphones   |  29 |     29 |     29 |          17 |       26
+ FPT Shop         | smartwatches  |  30 |     30 |     30 |          22 |       30
+ FPT Shop         | tablets       |  31 |     31 |     31 |          22 |       31
+ FPT Shop         |               | 181 |    181 |    181 |          86 |      178
+ Phong Vu         | headphones    |  13 |     13 |     13 |           0 |       13
+ Phong Vu         | laptops       |  30 |     30 |     30 |           0 |       30
+ Phong Vu         | monitors      |  30 |     30 |     30 |           1 |       30
+ Phong Vu         | smartphones   |  22 |     22 |     22 |           0 |       22
+ Phong Vu         | smartwatches  |   2 |      2 |      2 |           0 |        2
+ Phong Vu         | tablets       |  20 |     20 |     20 |           0 |       20
+ Phong Vu         |               | 117 |    117 |    117 |           1 |      117
+ Thế Giới Di Động | headphones    |  30 |     30 |     30 |          29 |       30
+ Thế Giới Di Động | laptops       |  30 |     30 |     30 |          30 |       30
+ Thế Giới Di Động | monitors      |  30 |     30 |     30 |          30 |       30
+ Thế Giới Di Động | smartphones   |  31 |     31 |     31 |          31 |       31
+ Thế Giới Di Động | smartwatches  |  30 |     30 |     30 |          30 |       30
+ Thế Giới Di Động | tablets       |  30 |     30 |     30 |          30 |       30
+ Thế Giới Di Động | uncategorized |   4 |      4 |      0 |           4 |        4
+ Thế Giới Di Động |               | 185 |    185 |    181 |         184 |      185
+                  |               | 789 |    789 |    785 |         509 |      786
+(37 rows)
+
+FAISS: 789

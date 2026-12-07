@@ -1,0 +1,1 @@
+FAISS vectors: 7389
