@@ -30,7 +30,7 @@ class FptShopSpider(BaseProductSpider):
     kafka_topic = "fpt_topic"
 
     custom_settings = {
-        "ITEM_PIPELINES": {"scrapers.base.pipeline.KafkaPipeline": 300},
+        "ITEM_PIPELINES": {"scrapers.base.pipeline.CategoryCapPipeline": 200, "scrapers.base.pipeline.KafkaPipeline": 300},
         "DOWNLOAD_DELAY": 1,
         "CONCURRENT_REQUESTS_PER_DOMAIN": 4,
         "AUTOTHROTTLE_ENABLED": False,

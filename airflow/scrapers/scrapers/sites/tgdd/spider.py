@@ -15,7 +15,7 @@ class TGDDSpider(BaseProductSpider):
     kafka_topic = "tgdd_topic"
 
     custom_settings = {
-        "ITEM_PIPELINES": {"scrapers.base.pipeline.KafkaPipeline": 300},
+        "ITEM_PIPELINES": {"scrapers.base.pipeline.CategoryCapPipeline": 200, "scrapers.base.pipeline.KafkaPipeline": 300},
         # thegioididong.com/robots.txt asks Crawl-delay: 5 (checked 06/12/2026)
         "DOWNLOAD_DELAY": 5,
         "CONCURRENT_REQUESTS_PER_DOMAIN": 1,

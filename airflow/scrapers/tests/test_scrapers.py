@@ -343,3 +343,70 @@ def test_cellphones_item_takes_api_thumbnail_then_gallery_not_the_broken_og_imag
     item = cellphones.CellphoneSSpider().parse_product(response, api, "laptop")
     assert item["file_urls"] == ["https://cdn.cellphones.com.vn/media/catalog/product/t/e/z.png",
                                  "https://cdn.cellphones.com.vn/media/catalog/product/l/a/z_-_1.png"]
+
+
+# ---- bounded crawl spread over the 6 categories (MAX_ITEMS_PER_CATEGORY) ----
+
+from scrapy.exceptions import DropItem  # noqa: E402
+
+from scrapers.base.pipeline import CategoryCapPipeline  # noqa: E402
+from scrapers.sites.dienmayxanh.spider import DienmayxanhSpider  # noqa: E402
+
+
+class _Engine:
+    def __init__(self):
+        self.closed = []
+
+    def close_spider(self, spider, reason):
+        self.closed.append(reason)
+
+
+class _Crawler:
+    def __init__(self):
+        self.engine, self.spider = _Engine(), object()
+
+
+def _item(url, category):
+    return {"url": url, "category": category, "name": url}
+
+
+def test_category_cap_keeps_at_most_n_products_per_category():
+    cap = CategoryCapPipeline(cap=2, categories=6)
+    kept = []
+    for i in range(5):
+        for category in ("Laptop", "Điện thoại"):
+            try:
+                kept.append(cap.process_item(_item(f"https://shop/{category}/{i}", category)))
+            except DropItem:
+                pass
+    assert len(kept) == 4 and cap.counts == {"laptop": 2, "điện thoại": 2}
+
+
+def test_category_cap_sends_the_same_page_once():
+    cap = CategoryCapPipeline(cap=5)
+    cap.process_item(_item("https://cellphones.com.vn/a.html", "Điện thoại"))
+    with pytest.raises(DropItem):
+        cap.process_item(_item("https://cellphones.com.vn/a.html", "Điện thoại"))
+    assert cap.counts == {"điện thoại": 1}
+
+
+def test_category_cap_stops_the_spider_when_every_category_is_full():
+    crawler = _Crawler()
+    cap = CategoryCapPipeline(cap=1, categories=2, crawler=crawler)
+    cap.process_item(_item("u1", "Laptop"))
+    assert crawler.engine.closed == []
+    cap.process_item(_item("u2", "Tai nghe"))
+    assert crawler.engine.closed == ["category_cap"]
+
+
+def test_no_cap_by_default():
+    cap = CategoryCapPipeline()
+    for _ in range(3):
+        cap.process_item(_item("same", "Laptop"))   # nothing dropped, nothing counted
+    assert cap.counts == {}
+
+
+@pytest.mark.parametrize("spider_cls", [cellphones.CellphoneSSpider, fpt.FptShopSpider, PhongVuSpider, TGDDSpider, DienmayxanhSpider])
+def test_every_spider_runs_the_cap_before_kafka(spider_cls):
+    pipes = spider_cls.custom_settings["ITEM_PIPELINES"]
+    assert pipes["scrapers.base.pipeline.CategoryCapPipeline"] < pipes["scrapers.base.pipeline.KafkaPipeline"]
