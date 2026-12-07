@@ -38,7 +38,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 
 ## GIAI ĐOẠN 2 — Dữ liệu thật, đầy đủ, mới
 
-- [ ] **T4. Dọn database** (hiện trạng: 74,5 % trùng URL; 42,5 % giá = 0; 78,9 % mô tả rỗng)
+- [ ] **T4. Dọn database** (hiện trạng: 74,5 % trùng URL; 42,5 % giá = 0; 78,9 % mô tả rỗng) — phần code + chạy thử database local xong 06/12/2026 (nhánh `fix/db-dedupe`, `etl-worker/tools/clean_db.py`): 55.409 → 14.130 dòng, 0 trùng, giá 0 → NULL, unique index, FAISS dựng lại. Còn: chạy trên database đang phục vụ web ở máy GPU — **chỉ sau khi giám khảo chấm xong** (đóng băng từ 07/12/2026). Xem [research/t4-db-cleanup.md](research/t4-db-cleanup.md)
   - Sao lưu → xóa trùng theo (product_url, platform_id), giữ bản mới nhất có giá → thêm unique index `ux_product_url_platform` → giá 0 thành NULL → loại sản phẩm không giá khỏi FAISS → dựng lại FAISS.
   - Nghiệm thu: script audit in số trước/sau, lưu vào `docs/research/data/` kèm ngày.
 
@@ -57,6 +57,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Cào bảng "Thông số kỹ thuật" từng sản phẩm thuộc 6 danh mục trong phạm vi; bảng `product_spec` (product_id, nhóm, khóa, giá trị, source_url, scraped_at, approx); parser chuẩn hóa (màn hình, CPU, RAM, ổ cứng, pin, khối lượng, xuất xứ, công suất W, kWh/năm, số sao nhãn năng lượng).
   - API `GET /api/products/{id}/specs`; trang linh kiện đọc từ API cho mọi sản phẩm có thông số.
   - Bỏ tọa độ gõ tay trong `PhotoMachine.jsx`: dùng hình vẽ chung IsoMachine, hoặc phát hiện vùng bằng mô hình có kiểm định.
+  - **Hộp "Inside the machine"** (`TeardownModal` / `TeardownBook`, nút trên `FindCard`): hiện chỉ có 5 laptop demo vì đọc từ `TEARDOWN` gõ tay trong `frontend/src/lib/teardown.js` (id theo dump 03/08/2026, có thể mất sau khi T4 dọn trùng). Sau khi cào xong: lấy dữ liệu từ `GET /api/products/{id}/specs`, hiện nút cho **mọi sản phẩm có thông số** thuộc 6 danh mục; mỗi danh mục một bộ nhóm linh kiện (laptop: màn hình / bo mạch & CPU / thân & pin; điện thoại, máy tính bảng, màn hình, đồng hồ, tai nghe: nhóm riêng); sản phẩm không có thông số thì ẩn nút, không điền tay. Giữ ghi chú "theo dòng máy" cho số chỉ công bố theo dòng (`approx`) và dòng nguồn (`source_url`).
   - TUYỆT ĐỐI không thêm số CO₂ cho từng linh kiện (không hãng nào công bố).
   - Nghiệm thu: tỷ lệ sản phẩm có thông số theo danh mục; 5 máy demo cũ ra đúng thông số như bản gõ tay (test đối chiếu); xóa TEARDOWN khỏi frontend.
 

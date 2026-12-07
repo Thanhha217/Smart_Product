@@ -5,6 +5,7 @@ import threading
 import faiss
 import numpy as np
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from data import engine
@@ -76,9 +77,10 @@ def get_or_create(session: Session, instance, unique_column="name"):
 
 
 def get_or_create_product(session: Session, product, platform_id):
-    
+    """(product row, created). One row per (product_url, platform_id): a page crawled again updates
+    its row (unique index ux_product_url_platform, tools/clean_db.py)."""
     model_class = type(product)
-    
+
     statement = select(model_class).where(
         (model_class.product_url == product.product_url) &
         (model_class.platform_id == platform_id)
@@ -111,12 +113,17 @@ def get_or_create_product(session: Session, product, platform_id):
         session.add(existing_product)
         session.commit()
         session.refresh(existing_product)
-        return existing_product
-    
+        return existing_product, False
+
     session.add(product)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        # another worker stored the same page between our SELECT and INSERT: update that row
+        session.rollback()
+        return get_or_create_product(session, product, platform_id)
     session.refresh(product)
-    return product
+    return product, True
 
 
 def load_data_into_database(obj: dict, embeddings: tuple):
@@ -135,13 +142,18 @@ def load_data_into_database(obj: dict, embeddings: tuple):
         product.return_policy_id = return_policy.id
         product.category_id = category.id
 
-        product = get_or_create_product(session, product, platform.id)
-        
+        product, created = get_or_create_product(session, product, platform.id)
+
         images = []
         image_embeddings = embeddings[1] if len(embeddings) > 1 else []
+        known_urls = set(session.exec(select(Image.image_url).where(Image.product_id == product.id)).all())
 
-        # Persist all images first, even when one or more embeddings are missing.
+        # Persist new images first, even when one or more embeddings are missing. A picture the
+        # product already has is skipped (unique index ux_image_product_url).
         for idx, image in enumerate(obj["images"]):
+            if image.image_url in known_urls:
+                continue
+            known_urls.add(image.image_url)
             image.product_id = product.id
             session.add(image)
 
@@ -154,7 +166,11 @@ def load_data_into_database(obj: dict, embeddings: tuple):
             [image.id for image, image_embedding in images if image_embedding is not None],
             [image_embedding for _, image_embedding in images if image_embedding is not None],
         )
-        load_embedding(product.id, embeddings[0])
+        # The HNSW index cannot replace a vector: adding it again for a re-crawled product stored a
+        # second copy under the same id (the same product twice in search results). A changed name
+        # or description is picked up by the next rebuild (tools.backfill --keep-co2).
+        if created:
+            load_embedding(product.id, embeddings[0])
 
     with _faiss_lock:
         faiss.write_index(index, FAISS_INDEX_PATH)

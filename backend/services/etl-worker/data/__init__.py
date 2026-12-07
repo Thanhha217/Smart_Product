@@ -41,3 +41,14 @@ def create_db_and_tables():
                 "CREATE INDEX IF NOT EXISTS ix_product_co2e_kg ON product (co2e_kg)",
             ):
                 conn.execute(text(ddl))
+        # One row per product page and one per picture. Created by tools/clean_db.py --apply; on a
+        # database that still holds duplicates the index cannot be built: warn, keep running.
+        for ddl in (
+            "CREATE UNIQUE INDEX IF NOT EXISTS ux_product_url_platform ON product (product_url, platform_id)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS ux_image_product_url ON image (product_id, image_url)",
+        ):
+            try:
+                with engine.begin() as conn:
+                    conn.execute(text(ddl))
+            except Exception as error:  # duplicates left: python -m tools.clean_db
+                print(f"Unique index not created ({str(error).splitlines()[0]}); run tools.clean_db --apply.", flush=True)

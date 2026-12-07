@@ -7,8 +7,9 @@ from typing import List, Optional
 class ProductBase(SQLModel):
     name: str
     product_url: str
-    original_price: float
-    final_price: float
+    # NULL when the shop shows no price (tools/clean_db.py turned the old 0 values into NULL)
+    original_price: Optional[float] = None
+    final_price: Optional[float] = None
     description: str
     # 0-1 (shop's 0-5 rating / 5); NULL when the shop shows no rating -- never 0 for "no rating"
     product_rating: Optional[float] = None

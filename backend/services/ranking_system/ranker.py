@@ -151,7 +151,7 @@ def query_ranking_system(query, limit, image_base64=None):
 
     offset = 0
     for i in range(len(product_list)):     
-        if product_list[i-offset].final_price == 0:
+        if not (product_list[i-offset].final_price and product_list[i-offset].final_price > 0):   # 0 or NULL: no price
             product_list.pop(i-offset)
             query_distance = np.delete(query_distance, (i-offset))
             ranked_ids.pop(i-offset)
