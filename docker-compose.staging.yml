@@ -1,0 +1,231 @@
+# Guide: docs/deploy/run-staging.md
+# Staging stack: a second, fully separate copy of CarbonSense next to the live site (GPU machine,
+# ~/smart_latest) or on a laptop. Used for the new crawl (T5) while the live site is frozen.
+#
+#   docker compose -f docker-compose.staging.yml up -d --build            # web + API + worker
+#   docker compose -f docker-compose.staging.yml --profile crawl run --rm crawler   # one crawl run
+#
+# Separate from docker-compose.dev.yml on purpose. Nothing here can touch the live stack:
+#   - project name "carbonsense-staging"; every container_name starts with "staging-"
+#   - every image is tagged "carbonsense-staging-*" (a rebuild never replaces a live image)
+#   - own network and own volumes (database, Kafka, FAISS)
+#   - published ports default to 15173 (web), 18000 (API), 18100 (MCP); never 8000/5173/8100.
+#     Override with STAGING_WEB_PORT / STAGING_API_PORT / STAGING_MCP_PORT.
+#   - no Ollama: CO2E_USE_LLM and RANKING_LLM_EXPLANATIONS are off, so no GPU memory is used
+# Inside the staging network the services also answer to the live container names
+# (smart-product-finder-database, smartproductfinder-backend-clip-provider, ...), so
+# backend/.env.dev works unchanged; those names resolve only inside this network.
+name: carbonsense-staging
+
+x-limits: &small
+  deploy:
+    resources:
+      limits: { cpus: "1.0", memory: 1g }
+
+networks:
+  staging:
+    name: carbonsense-staging-net
+
+volumes:
+  staging-pg:
+  staging-kafka:
+  staging-faiss:
+
+services:
+  database:
+    image: postgres:17
+    container_name: staging-database
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=smart_product_finder
+    volumes:
+      - staging-pg:/var/lib/postgresql/data
+    networks:
+      staging: { aliases: [smart-product-finder-database] }
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    <<: *small
+
+  kafka:
+    image: apache/kafka:4.2.1-rc5
+    container_name: staging-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@localhost:9093'
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:9092'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT'
+      KAFKA_CLUSTER_ID: 'XKGrHgAAQACAAAAAAAAABw'   # any fixed 22-char base64 UUID
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_HEAP_OPTS: '-Xms256m -Xmx768m'    # the live Kafka was once OOM-killed (exit 137)
+    volumes:
+      - staging-kafka:/var/lib/kafka/data
+    networks: [staging]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1536m }
+
+  clip-provider:
+    build: { context: ./backend/services/clip-provider, dockerfile: Dockerfile }
+    image: carbonsense-staging-clip-provider
+    container_name: staging-clip-provider
+    env_file: [./backend/.env.dev]
+    networks:
+      staging: { aliases: [smartproductfinder-backend-clip-provider] }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "4.0", memory: 3g }
+
+  etl-worker:
+    build: { context: ./backend/services/etl-worker, dockerfile: Dockerfile }
+    image: carbonsense-staging-etl-worker
+    container_name: staging-etl-worker
+    env_file: [./backend/.env.dev]
+    environment:
+      CO2E_USE_LLM: "0"
+    volumes:
+      - ./product_images:/opt/product_images
+      - staging-faiss:/opt/faiss_index
+    networks:
+      staging: { aliases: [smartproductfinder-backend-etl-worker] }
+    depends_on:
+      database: { condition: service_healthy }
+      kafka: { condition: service_started }
+      clip-provider: { condition: service_started }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 3g }
+
+  ranking-system:
+    build: { context: ./backend/services, dockerfile: ranking_system/Dockerfile }
+    image: carbonsense-staging-ranking-system
+    container_name: staging-ranking-system
+    env_file: [./backend/.env.dev]
+    environment:
+      RANKING_LLM_EXPLANATIONS: "0"
+    volumes:
+      - staging-faiss:/opt/faiss_index
+      - ./datasets:/app/datasets
+    networks:
+      staging: { aliases: [smartproductfinder-ranking-system] }
+    depends_on:
+      database: { condition: service_healthy }
+      clip-provider: { condition: service_started }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 2g }
+
+  db-search:
+    build: { context: ./backend/services/db-search, dockerfile: Dockerfile }
+    image: carbonsense-staging-db-search
+    container_name: staging-db-search
+    env_file: [./backend/.env.dev]
+    networks:
+      staging: { aliases: [smartproductfinder-db-search] }
+    depends_on:
+      database: { condition: service_healthy }
+    restart: unless-stopped
+    <<: *small
+
+  assistant:
+    build: { context: ./backend/services, dockerfile: assistant/Dockerfile }
+    image: carbonsense-staging-assistant
+    container_name: staging-assistant
+    env_file: [./backend/.env.dev]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+    networks:
+      staging: { aliases: [smartproductfinder-assistant] }
+    depends_on:
+      database: { condition: service_healthy }
+      db-search: { condition: service_started }
+    restart: unless-stopped
+    <<: *small
+
+  gateway:
+    build: { context: ./backend/services/gateway, dockerfile: Dockerfile }
+    image: carbonsense-staging-gateway
+    container_name: staging-gateway
+    env_file: [./backend/.env.dev]
+    ports:
+      - "${STAGING_API_PORT:-18000}:8000"
+    networks:
+      staging: { aliases: [smartproductfinder-backend-gateway] }
+    depends_on: [ranking-system, db-search, assistant]
+    restart: unless-stopped
+    <<: *small
+
+  mcp-server:
+    build: { context: ./backend/services/mcp-server, dockerfile: Dockerfile }
+    image: carbonsense-staging-mcp-server
+    container_name: staging-mcp-server
+    environment:
+      GATEWAY_URL: http://smartproductfinder-backend-gateway:8000
+      PUBLIC_WEB_URL: ${STAGING_PUBLIC_WEB_URL:-http://localhost:15173}
+      MCP_RATE_LIMIT_PER_MIN: ${MCP_RATE_LIMIT_PER_MIN:-30}
+    ports:
+      - "${STAGING_MCP_PORT:-18100}:8100"
+    networks: [staging]
+    depends_on: [gateway]
+    restart: unless-stopped
+    <<: *small
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # the browser calls the API here (baked in at build time)
+        VITE_GATEWAY_URL: ${STAGING_PUBLIC_API_URL:-http://localhost:18000}
+    image: carbonsense-staging-frontend
+    container_name: staging-frontend
+    ports:
+      - "${STAGING_WEB_PORT:-15173}:80"
+    networks: [staging]
+    depends_on: [gateway]
+    restart: unless-stopped
+    <<: *small
+
+  # ---- crawl only (profile "crawl"): not started by "up" ----
+  flaresolverr:
+    profiles: [crawl]
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: staging-flaresolverr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      staging: { aliases: [flaresolverr] }
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1536m }
+
+  crawler:
+    profiles: [crawl]
+    build: { context: ./airflow/scrapers, dockerfile: Dockerfile.crawler }
+    image: carbonsense-staging-crawler
+    container_name: staging-crawler
+    environment:
+      SPIDERS: ${SPIDERS:-fpt_shop cellphone_s dienmayxanh tgdd_products phongvu}
+      CRAWL_ARGS: ${CRAWL_ARGS:-}
+    volumes:
+      - ./airflow/scrapers/logs:/app/logs
+    networks: [staging]
+    depends_on: [kafka, flaresolverr]
+    restart: "no"
+    <<: *small

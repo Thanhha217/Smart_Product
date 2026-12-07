@@ -10,3 +10,8 @@ credentials.json
 
 # Demo scripts, local only
 docs/demo/
+
+# dated database / FAISS backups (rule 12) stay on the machine that made them
+data/backups/20*
+# crawler logs of the staging stack
+airflow/scrapers/logs/

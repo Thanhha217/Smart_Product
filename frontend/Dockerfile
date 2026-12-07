@@ -10,6 +10,10 @@ RUN npm ci
 
 COPY . .
 
+# API address baked into the build; empty = the default in src/pages/utils/consts.js
+ARG VITE_GATEWAY_URL=""
+ENV VITE_GATEWAY_URL=$VITE_GATEWAY_URL
+
 RUN npm run build
 
 FROM nginx:alpine
