@@ -28,6 +28,11 @@ def fold(text) -> str:
     return " ".join(text.split())
 
 
+def key_of(key) -> str:
+    """A folded spec key without the trailing colon TGDĐ phone pages put on it ("Màn hình rộng:")."""
+    return fold(key).rstrip(" :")
+
+
 def number(text: str) -> float:
     """'1,36' and '1.36' -> 1.36 (the shops write both)."""
     return float(text.replace(",", "."))
@@ -98,7 +103,8 @@ FIELDS = {
                                r"khoi luong( may)?|trong luong|can nang|nang",
                                r"khoi luong \(?khong chan de\)?"),
                   r"kich thuoc,? khoi luong|kich thuoc( - khoi luong)?"),
-    "screen_inch": (_inch, r"kich thuoc man hinh|man hinh|kich thuoc mat dong ho", None),
+    # "Màn hình rộng" is the TGDĐ phone row (staging crawl 07/12/2026)
+    "screen_inch": (_inch, r"kich thuoc man hinh|man hinh|man hinh rong|kich thuoc mat dong ho", None),
     "ram_gb": (_gb, r"(dung luong )?ram", None),
     "storage_gb": (_gb, r"o cung|luu tru|bo nho trong|dung luong (luu tru|bo nho)|bo nho", None),
     "battery_mah": (_mah, r"pin|dung luong pin|thong tin pin", None),
@@ -122,7 +128,7 @@ def normalize(rows: list[dict]) -> dict:
             if pattern is None or field in out:
                 continue
             for row in rows:
-                key, value = fold(row.get("key")), str(row.get("value") or "")
+                key, value = key_of(row.get("key")), str(row.get("value") or "")
                 if not pattern.match(key):
                     continue
                 folded = fold(value)
@@ -164,11 +170,14 @@ PART_ORDER = ["screen", "chip", "memory", "camera", "sound", "connectivity", "ba
 
 
 def part_of(key, group=None) -> str:
-    k = fold(key)
+    k = key_of(key)
+    g = fold(group)
+    # a camera group owns its rows: "Độ phân giải" under "Camera sau" is the camera's, not the screen's
+    if "camera" in g:
+        return "camera"
     for part, pattern in _PART_RE:
         if pattern.match(k):
             return part
-    g = fold(group)
     for part, word in _GROUP_HINT:
         if word in g:
             return part
