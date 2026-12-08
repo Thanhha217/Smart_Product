@@ -5,6 +5,12 @@
 // recomputed except the share against the median, which is written out in the tile itself.
 import { Link } from "react-router-dom";
 import Co2BookLink from "../story/Co2BookLink";
+import { openAskAi } from "../../../lib/askAi";
+
+/** The Ask AI door opens the chat bubble over the page. */
+function AskButton({ className, children }) {
+  return <button type="button" aria-haspopup="dialog" onClick={() => openAskAi()} className={className}>{children}</button>;
+}
 import { tri } from "../../../i18n/LanguageContext";
 import { formatKg, formatNum, greenColor } from "../../../lib/format";
 
@@ -158,7 +164,7 @@ export function GoFurther({ productId, lang, listed }) {
       sub: isNum(listed)
         ? L3(`${formatNum(listed, lang, 0)} sản phẩm từ các cửa hàng Việt Nam`, `${formatNum(listed, lang, 0)} products from Vietnamese stores`)
         : L3("Sản phẩm từ các cửa hàng Việt Nam", "Products from Vietnamese stores") },
-    { to: "/assistant", icon: "✨", title: L3("Hỏi AI", "Ask AI"),
+    { key: "ask", ask: true, icon: "✨", title: L3("Hỏi AI", "Ask AI"),
       sub: L3("Nói bạn cần gì, nhận gợi ý ít CO₂", "Say what you need, get a low-CO₂ pick") },
   ];
   return (
@@ -167,8 +173,8 @@ export function GoFurther({ productId, lang, listed }) {
       <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => {
           const cls = "flex items-start gap-3 rounded-[18px] border border-[#E8E4D8] bg-white px-4 py-3.5 text-left transition hover:border-[#2E7D4F] hover:shadow-sm";
-          const Door = c.book ? Co2BookLink : Link;
-          const where = c.book ? { product: { product_id: productId } } : { to: c.to };
+          const Door = c.book ? Co2BookLink : c.ask ? AskButton : Link;
+          const where = c.book ? { product: { product_id: productId } } : c.ask ? {} : { to: c.to };
           return (
           <Door key={c.key || c.to} {...where} className={cls}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F1F7EF] text-[18px]" aria-hidden="true">{c.icon}</span>

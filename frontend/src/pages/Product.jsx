@@ -6,6 +6,7 @@ import { api } from "../api/client";
 import { useI18n } from "../i18n/LanguageContext";
 import { useShopText } from "../i18n/shop";
 import { addToCart } from "../lib/cart";
+import { openAskAi } from "../lib/askAi";
 import { addToCompare, removeFromCompare, useCompare } from "../lib/compare";
 import { co2Kind, co2Scope, formatCount, formatPrice, normalizeList, normalizeProduct, num, text } from "../lib/data";
 import { formatKg, formatNum } from "../lib/format";
@@ -146,7 +147,7 @@ export default function Product() {
               <Icon name="book" size={18} />{t("product.story")}
             </Co2BookLink>
             <button type="button" className="btn-secondary" onClick={() => navigate(`/world/${product.product_id}`)}><Icon name="globe" size={18} />{st("prod.world")}</button>
-            <button type="button" className="btn-secondary" onClick={() => navigate(`/assistant?q=${encodeURIComponent(t("product.askAiPrompt", { name: product.name }))}`)}>
+            <button type="button" className="btn-secondary" onClick={() => openAskAi(t("product.askAiPrompt", { name: product.name }))}>
               <Icon name="sparkles" size={18} />{st("prod.askAi")}
             </button>
             {product.product_url && (

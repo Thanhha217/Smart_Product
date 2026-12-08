@@ -5,6 +5,7 @@ import { Co2FormulaLine } from "./components/co2/Co2Explainer";
 import { LOCALES, tri, useI18n } from "../i18n/LanguageContext";
 import { api } from "../api/client";
 import { addToCart } from "../lib/cart";
+import { openAskAi } from "../lib/askAi";
 import { formatKg, formatNum, greenColor } from "../lib/format";
 import Flipbook from "./components/story/Flipbook";
 import BookShelf from "./components/story/BookShelf";
@@ -282,7 +283,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
       <H>{T.actTitle}</H>
       <ul className="space-y-1.5 text-[16px] mb-4">{T.tips.map((t) => <li key={t}>✅ {t}</li>)}</ul>
       <div className="grid gap-2">
-        <button type="button" className="rounded-xl bg-emerald-600 text-white font-semibold py-2.5" onClick={() => navigate(`/assistant?q=${encodeURIComponent(p.name)}&go=1`)}>✨ {T.actAsk}</button>
+        <button type="button" className="rounded-xl bg-emerald-600 text-white font-semibold py-2.5" onClick={() => openAskAi(p.name, { send: true })}>✨ {T.actAsk}</button>
         <button type="button" className="rounded-xl border border-emerald-600 text-emerald-700 font-semibold py-2.5" onClick={() => navigate(`/compare?ids=${p.product_id}${alt ? "," + alt.product_id : ""}`)}>⚖️ {T.actCompare}</button>
         <button type="button" className="rounded-xl border border-gray-300 font-semibold py-2.5" onClick={() => { addToCart(p); navigate("/cart"); }}>🛒 {T.actCart}</button>
         <Link className="text-center text-sm text-sky-700 underline" to={`/product/${p.product_id}`}>{T.actProduct}</Link>

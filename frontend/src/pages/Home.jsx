@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useI18n } from "../i18n/LanguageContext";
 import { dashText } from "../i18n/dashboard";
 import { formatKg, formatNum } from "../lib/format";
+import { openAskAi } from "../lib/askAi";
 import LanguageSwitcher from "./components/header/LanguageSwitcher.jsx";
 import Icon from "./components/ui/Icon";
 import { Logo } from "./components/layout/AppShell";
@@ -102,14 +103,13 @@ function PhonePreview({ D, o, lang }) {
 export default function Home() {
   const { t, lang } = useI18n();
   const D = dashText(lang);
-  const navigate = useNavigate();
   const [question, setQuestion] = useState("");
   const { overview: o } = useOverview();
   const catalogue = useCatalogue();
   const X = explore(lang);
   const ask = (q) => {
     const text = (q ?? question).trim();
-    if (text) navigate(`/assistant?q=${encodeURIComponent(text)}&go=1`);
+    if (text) openAskAi(text, { send: true });
   };
 
   return (
@@ -196,7 +196,7 @@ export default function Home() {
         </div>
         <p className="mt-4 flex flex-wrap gap-3">
           <Link to="/search" className="btn-primary">{X.linkSearch}</Link>
-          <Link to="/assistant" className="btn-secondary">{D.askCta}</Link>
+          <button type="button" className="btn-secondary" onClick={() => openAskAi()}>{D.askCta}</button>
           <Link to="/method" className="btn-secondary">{X.linkMethod}</Link>
         </p>
       </section>
