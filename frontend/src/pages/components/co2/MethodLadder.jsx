@@ -9,6 +9,7 @@ import { tri, useI18n } from "../../../i18n/LanguageContext";
 import { formatKg, formatNum } from "../../../lib/format";
 import { shortName } from "../../../lib/shortName";
 import Icon from "../ui/Icon";
+import Co2BookLink from "../story/Co2BookLink";
 
 export const RUNG_OF = { manufacturer: 0, neighbor_average: 1, llm_estimate: 1, category_model: 2, lifecycle_formula: 2, eeio_price: 2 };
 const CONF = [0.9, 0.5, 0.35, null];
@@ -258,9 +259,9 @@ export default function MethodLadder({ co2, scenario, custom, onSeeCalc, running
         )}
         {c.kind === "product" && (
           <p className="mt-3 text-[13.5px] text-white/75">
-            <Link to={`/story/${c.product.product_id}`} className="inline-flex items-center gap-1.5 underline hover:text-white">
+            <Co2BookLink product={c.product} className="inline-flex items-center gap-1.5 underline hover:text-white">
               <Icon name="book" size={14} />{L3("Đọc sách CO₂ của ", "Read the CO₂ book of ")}{shortName(c.product.name)}
-            </Link>
+            </Co2BookLink>
           </p>
         )}
       </aside>

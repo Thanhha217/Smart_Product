@@ -14,6 +14,7 @@ import { useRecent } from "../lib/recent";
 import { shortName } from "../lib/shortName";
 import DevicePicker from "./components/common/DevicePicker";
 import { CAT_OF_SLUG, defaultSecondLife, LIFETIME, PRODUCTION_SHARE, REUSE_EMBODIED, tradeIn } from "../lib/tradeIn";
+import Co2BookLink from "./components/story/Co2BookLink";
 
 const LANG_IDX = { vi: 0, en: 1 };
 /** "277,2" / "277.2" / "1.234,5" / "1,234.5" -> number: the last separator is the decimal mark. */
@@ -323,7 +324,7 @@ export default function TradeIn() {
               </ul>
               {newProduct && (
                 <p className="mt-3 flex flex-wrap gap-3 font-sans">
-                  <Link to={`/story/${newProduct.product_id}`} className="btn-secondary">{L3("Sách CO₂ của máy mới", "The new device's CO₂ book")}</Link>
+                  <Co2BookLink product={newProduct} className="btn-secondary">{L3("Sách CO₂ của máy mới", "The new device's CO₂ book")}</Co2BookLink>
                   <Link to="/method" className="btn-secondary">{L3("Phương pháp CO₂", "CO₂ method")}</Link>
                 </p>
               )}
