@@ -101,7 +101,7 @@ export function PhotoButtons({ onFile, texts, active = false }) {
     e.target.value = ""; // choosing the same file again must fire change again
     if (file) onFile(file);
   };
-  const btn = `grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D4F] ${active ? "border-[#1B4332] bg-[#E4F1E6] text-[#1B4332]" : "border-[#E1DCCD] bg-white text-[#1B4332] hover:border-[#2E7D4F]"}`;
+  const btn = `grid h-10 w-10 shrink-0 sm:h-12 sm:w-12 place-items-center rounded-[12px] border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D4F] ${active ? "border-[#1B4332] bg-[#E4F1E6] text-[#1B4332]" : "border-[#E1DCCD] bg-white text-[#1B4332] hover:border-[#2E7D4F]"}`;
   return (
     <>
       <button type="button" className={btn} onClick={() => uploadRef.current?.click()} aria-label={texts.upload} title={texts.upload}
@@ -128,18 +128,18 @@ export function PhotoButtons({ onFile, texts, active = false }) {
 export function PhotoHeader({ photo, texts, count }) {
   const busy = photo.status === "preparing" || photo.status === "loading";
   return (
-    <div className="mt-4 flex items-center gap-4 rounded-[18px] border border-[#E6E2D6] bg-white p-3" data-testid="photo-header">
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[18px] border border-[#E6E2D6] bg-white p-3 sm:flex-nowrap sm:gap-4" data-testid="photo-header">
       {photo.preview
-        ? <img src={photo.preview} alt={texts.preview} className="h-20 w-20 shrink-0 rounded-[12px] border border-[#E8E4D8] bg-[#F3EFE4] object-contain" />
-        : <span className="grid h-20 w-20 shrink-0 place-items-center rounded-[12px] bg-[#F3EFE4] text-[#6B7468]"><Icon name="image" size={28} /></span>}
+        ? <img src={photo.preview} alt={texts.preview} className="h-16 w-16 shrink-0 rounded-[12px] border border-[#E8E4D8] bg-[#F3EFE4] object-contain sm:h-20 sm:w-20" />
+        : <span className="grid h-16 w-16 shrink-0 sm:h-20 sm:w-20 place-items-center rounded-[12px] bg-[#F3EFE4] text-[#6B7468]"><Icon name="image" size={28} /></span>}
       <div className="min-w-0 flex-1">
-        <h2 className="font-display text-[20px] font-semibold text-[#1E2B22]">{texts.title}</h2>
+        <h2 className="font-display text-[18px] font-semibold leading-tight text-[#1E2B22] sm:text-[20px]">{texts.title}</h2>
         <p className="truncate text-[13.5px] text-[#6B7468]" title={photo.name}>
           {photo.name}{photo.status === "success" && count !== null ? ` · ${texts.count(count)}` : ""}
         </p>
         <p className="mt-1 text-[13px] leading-snug text-[#55604F]">{busy ? texts.working : texts.how}</p>
       </div>
-      <button type="button" className="btn-secondary shrink-0" onClick={photo.clear} data-testid="photo-clear">
+      <button type="button" className="btn-secondary w-full shrink-0 justify-center sm:w-auto" onClick={photo.clear} data-testid="photo-clear">
         <Icon name="close" size={14} className="mr-1 inline" />{texts.clear}
       </button>
     </div>
