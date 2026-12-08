@@ -70,3 +70,9 @@ def test_health_statuses(monkeypatch):
 def test_specs_go_to_db_search_not_the_assistant():
     # /api/products/{id}/specs must not fall into the /api/{path} catch-all of the assistant
     assert client.get("/api/products/5/specs").json()["url"] == "http://db.test/products/5/specs"
+
+
+def test_specs_language_is_passed_to_db_search():
+    # English mode asks for ?lang=en; db-search answers with the rows translated
+    assert client.get("/api/products/5/specs?lang=en").json()["url"] == "http://db.test/products/5/specs"
+    assert calls[-1]["params"] == {"lang": "en"}

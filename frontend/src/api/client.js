@@ -102,8 +102,10 @@ export const api = {
           greener_alternative: toProductCard(r.greener_alternative),
         })),
   /** The shop's spec rows of one product, numbers read from them, rows by part (T7). */
-  getProductSpecs: (id) => (MOCK_API ? mock.getProductSpecs(id)
-    : request("GET", `/api/products/${encodeURIComponent(id)}/specs`, { timeoutMs: 30000 })),
+  // lang "en": the shop's Vietnamese rows come back in English (db-search spec_translate.py)
+  getProductSpecs: (id, lang) => (MOCK_API ? mock.getProductSpecs(id)
+    : request("GET", `/api/products/${encodeURIComponent(id)}/specs${lang === "en" ? "?lang=en" : ""}`,
+              { timeoutMs: 30000 })),
   getCategoryStats: (cat, productId) =>
     MOCK_API
       ? mock.getCategoryStats(cat, productId)

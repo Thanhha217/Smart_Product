@@ -85,9 +85,10 @@ def related(product_id: int, limit: int = 6):
 
 
 @app.get("/products/{product_id}/specs")
-def product_specs(product_id: int):
-    """The shop's spec rows of one product, the numbers read from them, and the rows by part (T7)."""
-    result = spec_api.specs_for(engine, product_id)
+def product_specs(product_id: int, lang: str = "vi"):
+    """The shop's spec rows of one product, the numbers read from them, and the rows by part (T7).
+    lang=en: the rows in English (spec_translate.py, a committed vi->en table; numbers untouched)."""
+    result = spec_api.specs_for(engine, product_id, lang)
     if result is None:
         raise HTTPException(status_code=404, detail="Product not found")
     return result
