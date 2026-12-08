@@ -109,3 +109,47 @@ def test_unreadable_upload_is_reported_not_crashed(monkeypatch):
         pe.create_image_embedding("aGVsbG8=")
     monkeypatch.setattr(pe._session, "post", lambda url, json=None, timeout=None: _R(200, [3.0, 4.0]))
     assert np.allclose(pe.create_image_embedding("aGVsbG8="), [[0.6, 0.8]])
+
+
+def _import_ranker_with_fake_catboost(monkeypatch):
+    """ranker loads a CatBoost model at import: give it a stand-in whose scores reverse the input order."""
+    import importlib
+
+    class _FakeRanker:
+        def load_model(self, path):
+            self.path = path
+
+        def predict(self, features):
+            return -np.arange(len(features), dtype=float)[::-1]     # last candidate scores highest
+
+    monkeypatch.setitem(sys.modules, "catboost", types.SimpleNamespace(CatBoostRanker=_FakeRanker))
+    monkeypatch.setitem(sys.modules, "explanation_generator", types.SimpleNamespace(generate_ranking_explanations=lambda q, p: {}))
+    sys.modules.pop("ranker", None)
+    ranker = importlib.import_module("ranker")
+    return ranker
+
+
+def _cand(pid, co2=None):
+    return types.SimpleNamespace(product_id=pid, product_name=f"Product {pid}", final_price=100.0, review_count=0,
+                                 product_rating=None, seller_rating=-1, free_delivery=False, days_for_return=30,
+                                 warranty_duration=12, co2e_kg=co2)
+
+
+def test_photo_only_query_ranks_by_picture_similarity(monkeypatch):
+    ranker = _import_ranker_with_fake_catboost(monkeypatch)
+    products = [_cand(1), _cand(2), _cand(3)]
+    sims = np.array([0.9, 0.8, 0.7])
+    assert list(ranker._relevance(None, "aGVsbG8=", products, sims)) == [0.9, 0.8, 0.7]
+    # words present: the CatBoost model decides (the stand-in prefers the last candidate)
+    text_scores = ranker._relevance("laptop", None, products, sims)
+    assert int(np.argmax(text_scores)) == 2
+
+
+def test_photo_only_end_to_end_order_keeps_similarity_with_co2_tiebreak(monkeypatch):
+    ranker = _import_ranker_with_fake_catboost(monkeypatch)
+    monkeypatch.setattr(ranker, "create_image_embedding", lambda b64: np.ones((1, 4), dtype=np.float32))
+    monkeypatch.setattr(ranker, "get_similar_products_indices",
+                        lambda q, n, index_type="text": (np.array([[11, 12, 13]]), np.array([[0.95, 0.90, 0.60]])))
+    monkeypatch.setattr(ranker, "get_products_from_ids", lambda ids: [_cand(11, 500.0), _cand(12, 100.0), _cand(13, 50.0)])
+    ids, _ = ranker.query_ranking_system(None, 3, image_base64="aGVsbG8=")
+    assert ids == [11, 12, 13]

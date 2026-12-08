@@ -369,6 +369,46 @@ def cmd_offline(args):
     print(f"{len(rows)} rows -> {args.out}")
 
 
+def cmd_variants(args):
+    """Same candidates as POST /query (product_searcher, limit products, priced only), three orders:
+    similarity only; similarity + CO2 RRF (w=0.2); CatBoost (7 features) + CO2 RRF = the /query order
+    before 09/12/2026. Needs the ranking image (catboost, its model file) and the staging database."""
+    import faiss
+    import numpy as np
+    import product_searcher as ps
+    from product_featurer import compute_features
+    from rrf import _rrf_fuse
+    import catboost
+    ranker = catboost.CatBoostRanker()
+    ranker.load_model("models/catboost_ranker_model.txt")
+
+    rows = []
+    for q in _read_csv(args.queries):
+        _, image_index = ps._load_faiss()
+        vec = image_index.reconstruct(int(q["query_image_id"])).reshape(1, -1).astype("float32")
+        faiss.normalize_L2(vec)
+        ids, sims = ps.get_similar_products_indices(vec, args.limit, index_type="image")
+        pairs = [(int(i), float(d)) for i, d in zip(ids[0], sims[0]) if int(i) >= 0]
+        by_id = {int(p.product_id): p for p in ps.get_products_from_ids([i for i, _ in pairs])}
+        kept = [(by_id[i], d) for i, d in pairs if i in by_id and by_id[i].final_price and by_id[i].final_price > 0]
+        products = [p for p, _ in kept]
+        sim = np.array([d for _, d in kept])
+        co2 = np.array([p.co2e_kg if p.co2e_kg is not None else np.nan for p in products], dtype=float)
+        orders = {"similarity": list(range(len(products)))}
+        if products:
+            orders["similarity_co2rrf"] = list(_rrf_fuse(sim, co2))
+            orders["catboost_co2rrf"] = list(_rrf_fuse(ranker.predict(compute_features(products, sim)), co2))
+        truth, exclude = set(parse_ids(q["truth_ids"])), set(parse_ids(q["exclude_ids"]))
+        for name, order in orders.items():
+            ranked = [int(products[i].product_id) for i in order]
+            h = hits(ranked, truth, exclude)
+            rows.append({"query_id": q["query_id"], "mode": f"variant_{name}", "category": q["category"],
+                         "query_shop": q["query_shop"], **h,
+                         "top5": ";".join(map(str, [p for p in ranked if p not in exclude][:5])), "truth_ids": q["truth_ids"]})
+    _write_csv(args.out, rows)
+    print(f"{len(rows)} rows -> {args.out}")
+
+
 def _cache_file(cache_dir: Path, url: str) -> Path:
     from urllib.parse import urlparse
     suffix = Path(urlparse(url).path).suffix.lower()
@@ -440,6 +480,11 @@ def main(argv=None):
     p.add_argument("--queries", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.set_defaults(func=cmd_offline)
+    p = sub.add_parser("variants")
+    p.add_argument("--queries", required=True, type=Path)
+    p.add_argument("--limit", type=int, default=40)
+    p.add_argument("--out", required=True, type=Path)
+    p.set_defaults(func=cmd_variants)
     p = sub.add_parser("api")
     p.add_argument("--queries", required=True, type=Path)
     p.add_argument("--cache-dir", type=Path, default=Path("/cache"))
