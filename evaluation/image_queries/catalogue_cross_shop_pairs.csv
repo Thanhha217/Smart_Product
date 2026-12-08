@@ -1,0 +1,117 @@
+query_product_id,query_shop,query_name,truth_product_id,truth_shop,truth_name,category,rule,identical_picture
+19,TGDD,Điện thoại Tecno Spark 50 4GB/128GB,791,FPT,Tecno Spark 50 4GB 128GB,smartphones,name:tecnospark50/128GB,False
+21,DMX,Điện thoại Tecno Spark 50 4GB/128GB,791,FPT,Tecno Spark 50 4GB 128GB,smartphones,name:tecnospark50/128GB,False
+176,FPT,Màn hình Gaming LG UltraGear 27GX704A-B (27 inch/QHD 2560 x,311,CPS,Màn hình gaming LG UltraGear OLED GX7 27GX704A-B 27 inch,monitors,code:27gx704ab,False
+219,FPT,Lenovo Legion Tab Gen 3 WiFi 12GB 256GB,481,DMX,Máy tính bảng Lenovo Legion Tab Gen 3 WiFi 12GB/256GB,tablets,name:lenovolegiontabgen3wifi/256GB,False
+219,FPT,Lenovo Legion Tab Gen 3 WiFi 12GB 256GB,625,TGDD,Máy tính bảng Lenovo Legion Tab Gen 3 WiFi 12GB/256GB,tablets,name:lenovolegiontabgen3wifi/256GB,False
+236,FPT,Samsung Galaxy Tab S11 Ultra 5G 12GB 256GB,474,DMX,Máy tính bảng Samsung Galaxy Tab S11 Ultra 5G 12GB/256GB,tablets,name:galaxytabs11ultra5g/256GB,False
+236,FPT,Samsung Galaxy Tab S11 Ultra 5G 12GB 256GB,645,TGDD,Máy tính bảng Samsung Galaxy Tab S11 Ultra 5G 12GB/256GB,tablets,name:galaxytabs11ultra5g/256GB,False
+244,CPS,Tai nghe không dây JBL Tune Beam 2,849,FPT,Tai nghe Bluetooth nhét tai JBL Tune BEAM 2,headphones,name:jbltunebeam2,False
+246,CPS,Màn hình Viewsonic VA24G2-H 24 inch,781,PV,Màn hình ViewSonic VA24G2-H 23.8 inch (Full HD/ IPS/ 144Hz/ 1 ms),monitors,code:va24g2h,False
+255,CPS,Đồng hồ thông minh Garmin Venu 4 41mm,511,DMX,Garmin Venu 4 41mm dây silicone,smartwatches,name:garminvenu441mm,False
+267,CPS,Màn hình ASUS ProArt PA278CGRV 27 inch,446,DMX,"Màn hình Asus ProArt PA278CGRV (27 inch, 2K, IPS, 144Hz, 5ms)",monitors,code:pa278cgrv,False
+268,CPS,Màn hình Asus ProArt PA278QEV 27 inch,761,PV,Màn hình Asus ProArt Display PA278QEV 27 inch (2K/ IPS/ 75Hz/ 5 ms),monitors,code:pa278qev,False
+269,CPS,Màn hình Gaming VSP AiVision AG2717QS1 27 inch,453,DMX,"Màn hình Gaming VSP AiVision AG2717QS1 (27 inch QHD, IPS, 170Hz, 1ms)",monitors,code:ag2717qs1,False
+269,CPS,Màn hình Gaming VSP AiVision AG2717QS1 27 inch,594,TGDD,"Màn hình Gaming VSP AiVision AG2717QS1 (27 inch QHD, IPS, 170Hz, 1ms)",monitors,code:ag2717qs1,False
+270,CPS,Màn hình Asus ProArt PA248QFV 24 inch,444,DMX,"Màn hình Asus ProArt PA248QFV (24.1 inch, Full HD, IPS, 100Hz, 5ms)",monitors,code:pa248qfv,False
+271,CPS,Màn hình LG UltraFine 6K 32U990A-S 32 inch,820,FPT,Màn hình đồ họa LG UltraFine 32U990A-S (32 inch/6K 6144 x,monitors,code:32u990as,False
+289,CPS,Đồng hồ thông minh Huawei Watch GT7 41mm dây da,513,DMX,Huawei Watch GT 7 41mm dây Fluor,smartwatches,name:huaweiwatchgt741mm,False
+289,CPS,Đồng hồ thông minh Huawei Watch GT7 41mm dây da,837,FPT,Huawei Watch GT 7 41mm Leather,smartwatches,name:huaweiwatchgt741mm,False
+296,CPS,Tai nghe Bluetooth chụp tai JBL Tune 530BT,413,DMX,Tai nghe Bluetooth Chụp Tai JBL Tune 530BT,headphones,name:jbltune530bt,False
+297,CPS,Tai nghe Bluetooth True Wireless Anker Soundcore Liberty 5 (A3957),857,FPT,Tai nghe Bluetooth nhét tai Anker Soundcore Liberty 5,headphones,name:ankersoundcoreliberty5,False
+307,CPS,Điện thoại Nubia A57 4GB 64GB,892,FPT,Nubia A57 4GB 64GB,smartphones,name:nubiaa57/64GB,False
+311,CPS,Màn hình gaming LG UltraGear OLED GX7 27GX704A-B 27 inch,176,FPT,Màn hình Gaming LG UltraGear 27GX704A-B (27 inch/QHD 2560 x,monitors,code:27gx704ab,False
+324,CPS,Tai nghe Sony không dây chống ồn WF-1000XM6,579,TGDD,Tai nghe Bluetooth True Wireless Sony WF-1000XM6,headphones,name:sonywf1000xm6,False
+327,CPS,Tai nghe Bluetooth chụp tai Sony WH-1000XM6,578,TGDD,Tai nghe Bluetooth Chụp Tai Sony WH1000XM6,headphones,name:sonywh1000xm6,False
+349,CPS,Laptop Lenovo LOQ 15IRH11E 83Y9003VVN,905,FPT,Laptop Lenovo Gaming LOQ 15IRH11E Core 5,laptops,code:15irh11e,False
+352,CPS,Laptop Lenovo LOQ 15IRH11E 83Y9003YVN,905,FPT,Laptop Lenovo Gaming LOQ 15IRH11E Core 5,laptops,code:15irh11e,False
+353,CPS,Laptop Lenovo LOQ 15IRH11E 83Y9003WVN,905,FPT,Laptop Lenovo Gaming LOQ 15IRH11E Core 5,laptops,code:15irh11e,False
+354,CPS,Laptop Lenovo LOQ 15IRX9 83DV01ALVN,710,PV,"Laptop Lenovo LOQ 15IRX9 - 83DV01ALVN (i7-13650HX/ GeForce RTX™ 4050/ 16GB/ 512GB/ Win 11 Home SL, English)",laptops,code:15irx9+83dv01alvn,False
+362,DMX,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,749,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xám) (SM-A176BZAJXXV),smartphones,name:galaxya175g/128GB,False
+362,DMX,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,813,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xanh) (SM-A176BZBJXXV),smartphones,name:galaxya175g/128GB,False
+362,DMX,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,872,FPT,Samsung Galaxy A17 5G 8GB 128GB,smartphones,name:galaxya175g/128GB,False
+367,DMX,"Laptop Acer Aspire Go 15 AG15-52P-52WT - NX.JWKSV.001 (Ultra 5 115U, 16GB, 512GB, Full HD, Win11)",716,PV,Laptop Acer Aspire Go 15 AI AG15-52P-52WT (Ultra 5-115U/ 16GB/ 512GB/ Windows 11 Home SL),laptops,code:ag1552p52wt,False
+368,DMX,"Laptop Dell 15 DC15250 - CPH99 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeH24+365B, Win11)",922,FPT,Laptop Dell 15 DC15250 i5,laptops,code:dc15250,False
+383,DMX,"Laptop Dell 15 DC15250 - DC15250-i5U165W11SLU-27 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeHS24+365, Win11)",922,FPT,Laptop Dell 15 DC15250 i5,laptops,code:dc15250,False
+393,DMX,"Laptop Dell 15 DC15250 - DC5I5357W1 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeH24+365, Win11)",922,FPT,Laptop Dell 15 DC15250 i5,laptops,code:dc15250,False
+413,DMX,Tai nghe Bluetooth Chụp Tai JBL Tune 530BT,296,CPS,Tai nghe Bluetooth chụp tai JBL Tune 530BT,headphones,name:jbltune530bt,False
+444,DMX,"Màn hình Asus ProArt PA248QFV (24.1 inch, Full HD, IPS, 100Hz, 5ms)",270,CPS,Màn hình Asus ProArt PA248QFV 24 inch,monitors,code:pa248qfv,False
+446,DMX,"Màn hình Asus ProArt PA278CGRV (27 inch, 2K, IPS, 144Hz, 5ms)",267,CPS,Màn hình ASUS ProArt PA278CGRV 27 inch,monitors,code:pa278cgrv,False
+453,DMX,"Màn hình Gaming VSP AiVision AG2717QS1 (27 inch QHD, IPS, 170Hz, 1ms)",269,CPS,Màn hình Gaming VSP AiVision AG2717QS1 27 inch,monitors,code:ag2717qs1,False
+459,DMX,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,743,PV,Galaxy Tab A11 Wifi 64GB - Bạc,tablets,name:galaxytaba11wifi/64GB,False
+459,DMX,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,744,PV,Galaxy Tab A11 Wifi 64GB - Xám,tablets,name:galaxytaba11wifi/64GB,False
+460,DMX,Máy tính bảng Samsung Galaxy Tab S10 FE WiFi 8GB/128GB,753,PV,Galaxy Tab S10 FE Wifi 128GB - Xám classic,tablets,name:galaxytabs10fewifi/128GB,False
+474,DMX,Máy tính bảng Samsung Galaxy Tab S11 Ultra 5G 12GB/256GB,236,FPT,Samsung Galaxy Tab S11 Ultra 5G 12GB 256GB,tablets,name:galaxytabs11ultra5g/256GB,False
+481,DMX,Máy tính bảng Lenovo Legion Tab Gen 3 WiFi 12GB/256GB,219,FPT,Lenovo Legion Tab Gen 3 WiFi 12GB 256GB,tablets,name:lenovolegiontabgen3wifi/256GB,False
+497,DMX,Đồng hồ định vị trẻ em Zobo S6,803,CPS,Đồng hồ thông minh trẻ em Zobo S6,smartwatches,name:zobos6,False
+511,DMX,Garmin Venu 4 41mm dây silicone,255,CPS,Đồng hồ thông minh Garmin Venu 4 41mm,smartwatches,name:garminvenu441mm,False
+513,DMX,Huawei Watch GT 7 41mm dây Fluor,289,CPS,Đồng hồ thông minh Huawei Watch GT7 41mm dây da,smartwatches,name:huaweiwatchgt741mm,False
+513,DMX,Huawei Watch GT 7 41mm dây Fluor,837,FPT,Huawei Watch GT 7 41mm Leather,smartwatches,name:huaweiwatchgt741mm,False
+519,TGDD,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,749,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xám) (SM-A176BZAJXXV),smartphones,name:galaxya175g/128GB,False
+519,TGDD,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,813,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xanh) (SM-A176BZBJXXV),smartphones,name:galaxya175g/128GB,False
+519,TGDD,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,872,FPT,Samsung Galaxy A17 5G 8GB 128GB,smartphones,name:galaxya175g/128GB,False
+527,TGDD,"Laptop Dell 15 DC15250 - CPH99 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeH24+365B, Win11)",922,FPT,Laptop Dell 15 DC15250 i5,laptops,code:dc15250,False
+529,TGDD,"Laptop Acer Aspire Go 15 AG15-52P-52WT - NX.JWKSV.001 (Ultra 5 115U, 16GB, 512GB, Full HD, Win11)",716,PV,Laptop Acer Aspire Go 15 AI AG15-52P-52WT (Ultra 5-115U/ 16GB/ 512GB/ Windows 11 Home SL),laptops,code:ag1552p52wt,False
+531,TGDD,"Laptop Dell 15 DC15250 - DC15250-i5U165W11SLU-27 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeHS24+365, Win11)",922,FPT,Laptop Dell 15 DC15250 i5,laptops,code:dc15250,False
+578,TGDD,Tai nghe Bluetooth Chụp Tai Sony WH1000XM6,327,CPS,Tai nghe Bluetooth chụp tai Sony WH-1000XM6,headphones,name:sonywh1000xm6,False
+579,TGDD,Tai nghe Bluetooth True Wireless Sony WF-1000XM6,324,CPS,Tai nghe Sony không dây chống ồn WF-1000XM6,headphones,name:sonywf1000xm6,False
+594,TGDD,"Màn hình Gaming VSP AiVision AG2717QS1 (27 inch QHD, IPS, 170Hz, 1ms)",269,CPS,Màn hình Gaming VSP AiVision AG2717QS1 27 inch,monitors,code:ag2717qs1,False
+623,TGDD,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,743,PV,Galaxy Tab A11 Wifi 64GB - Bạc,tablets,name:galaxytaba11wifi/64GB,False
+623,TGDD,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,744,PV,Galaxy Tab A11 Wifi 64GB - Xám,tablets,name:galaxytaba11wifi/64GB,False
+625,TGDD,Máy tính bảng Lenovo Legion Tab Gen 3 WiFi 12GB/256GB,219,FPT,Lenovo Legion Tab Gen 3 WiFi 12GB 256GB,tablets,name:lenovolegiontabgen3wifi/256GB,False
+627,TGDD,Máy tính bảng Samsung Galaxy Tab S10 FE WiFi 8GB/128GB,753,PV,Galaxy Tab S10 FE Wifi 128GB - Xám classic,tablets,name:galaxytabs10fewifi/128GB,False
+645,TGDD,Máy tính bảng Samsung Galaxy Tab S11 Ultra 5G 12GB/256GB,236,FPT,Samsung Galaxy Tab S11 Ultra 5G 12GB 256GB,tablets,name:galaxytabs11ultra5g/256GB,False
+710,PV,"Laptop Lenovo LOQ 15IRX9 - 83DV01ALVN (i7-13650HX/ GeForce RTX™ 4050/ 16GB/ 512GB/ Win 11 Home SL, English)",354,CPS,Laptop Lenovo LOQ 15IRX9 83DV01ALVN,laptops,code:15irx9+83dv01alvn,False
+716,PV,Laptop Acer Aspire Go 15 AI AG15-52P-52WT (Ultra 5-115U/ 16GB/ 512GB/ Windows 11 Home SL),367,DMX,"Laptop Acer Aspire Go 15 AG15-52P-52WT - NX.JWKSV.001 (Ultra 5 115U, 16GB, 512GB, Full HD, Win11)",laptops,code:ag1552p52wt,False
+716,PV,Laptop Acer Aspire Go 15 AI AG15-52P-52WT (Ultra 5-115U/ 16GB/ 512GB/ Windows 11 Home SL),529,TGDD,"Laptop Acer Aspire Go 15 AG15-52P-52WT - NX.JWKSV.001 (Ultra 5 115U, 16GB, 512GB, Full HD, Win11)",laptops,code:ag1552p52wt,False
+729,PV,Điện thoại di động Honor 600s 5G 128GB - Đen,888,FPT,Honor 600s 5G 6GB 128GB,smartphones,name:honor600s5g/128GB,False
+730,PV,Điện thoại di động Honor 600s 5G 128GB - Vàng,888,FPT,Honor 600s 5G 6GB 128GB,smartphones,name:honor600s5g/128GB,False
+731,PV,Điện thoại di động Honor 600s 5G 128GB - Tím,888,FPT,Honor 600s 5G 6GB 128GB,smartphones,name:honor600s5g/128GB,False
+732,PV,Điện thoại di động Honor X7d 128GB - Xanh (LGN-LX2 OCEAN 128),895,FPT,Honor X7d 8GB 128GB,smartphones,name:honorx7d/128GB,False
+733,PV,Điện thoại di động Honor X7d 128GB - Vàng (LGN-LX2 GOLD 128),895,FPT,Honor X7d 8GB 128GB,smartphones,name:honorx7d/128GB,False
+734,PV,Điện thoại di động Honor X7d 128GB - Đen (LGN-LX2 BLACK 128),895,FPT,Honor X7d 8GB 128GB,smartphones,name:honorx7d/128GB,False
+739,PV,Điện thoại di động Honor 600 5G (8+256GB) - Cam (VKJ-NX9ORG8256),882,FPT,Honor 600 5G 8GB 256GB,smartphones,name:honor6005g/256GB,False
+740,PV,Điện thoại di động Honor 600 5G (8+256GB) - Vàng trắng (VKJ-NX9GOL8256),882,FPT,Honor 600 5G 8GB 256GB,smartphones,name:honor6005g/256GB,False
+743,PV,Galaxy Tab A11 Wifi 64GB - Bạc,459,DMX,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,tablets,name:galaxytaba11wifi/64GB,False
+743,PV,Galaxy Tab A11 Wifi 64GB - Bạc,623,TGDD,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,tablets,name:galaxytaba11wifi/64GB,False
+744,PV,Galaxy Tab A11 Wifi 64GB - Xám,459,DMX,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,tablets,name:galaxytaba11wifi/64GB,False
+744,PV,Galaxy Tab A11 Wifi 64GB - Xám,623,TGDD,Máy tính bảng Samsung Galaxy Tab A11 WiFi 4GB/64GB,tablets,name:galaxytaba11wifi/64GB,False
+749,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xám) (SM-A176BZAJXXV),362,DMX,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,smartphones,name:galaxya175g/128GB,False
+749,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xám) (SM-A176BZAJXXV),519,TGDD,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,smartphones,name:galaxya175g/128GB,False
+749,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xám) (SM-A176BZAJXXV),872,FPT,Samsung Galaxy A17 5G 8GB 128GB,smartphones,name:galaxya175g/128GB,False
+753,PV,Galaxy Tab S10 FE Wifi 128GB - Xám classic,460,DMX,Máy tính bảng Samsung Galaxy Tab S10 FE WiFi 8GB/128GB,tablets,name:galaxytabs10fewifi/128GB,False
+753,PV,Galaxy Tab S10 FE Wifi 128GB - Xám classic,627,TGDD,Máy tính bảng Samsung Galaxy Tab S10 FE WiFi 8GB/128GB,tablets,name:galaxytabs10fewifi/128GB,False
+761,PV,Màn hình Asus ProArt Display PA278QEV 27 inch (2K/ IPS/ 75Hz/ 5 ms),268,CPS,Màn hình Asus ProArt PA278QEV 27 inch,monitors,code:pa278qev,False
+781,PV,Màn hình ViewSonic VA24G2-H 23.8 inch (Full HD/ IPS/ 144Hz/ 1 ms),246,CPS,Màn hình Viewsonic VA24G2-H 24 inch,monitors,code:va24g2h,False
+791,FPT,Tecno Spark 50 4GB 128GB,19,TGDD,Điện thoại Tecno Spark 50 4GB/128GB,smartphones,name:tecnospark50/128GB,False
+791,FPT,Tecno Spark 50 4GB 128GB,21,DMX,Điện thoại Tecno Spark 50 4GB/128GB,smartphones,name:tecnospark50/128GB,False
+803,CPS,Đồng hồ thông minh trẻ em Zobo S6,497,DMX,Đồng hồ định vị trẻ em Zobo S6,smartwatches,name:zobos6,False
+813,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xanh) (SM-A176BZBJXXV),362,DMX,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,smartphones,name:galaxya175g/128GB,False
+813,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xanh) (SM-A176BZBJXXV),519,TGDD,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,smartphones,name:galaxya175g/128GB,False
+813,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xanh) (SM-A176BZBJXXV),872,FPT,Samsung Galaxy A17 5G 8GB 128GB,smartphones,name:galaxya175g/128GB,False
+820,FPT,Màn hình đồ họa LG UltraFine 32U990A-S (32 inch/6K 6144 x,271,CPS,Màn hình LG UltraFine 6K 32U990A-S 32 inch,monitors,code:32u990as,False
+837,FPT,Huawei Watch GT 7 41mm Leather,289,CPS,Đồng hồ thông minh Huawei Watch GT7 41mm dây da,smartwatches,name:huaweiwatchgt741mm,False
+837,FPT,Huawei Watch GT 7 41mm Leather,513,DMX,Huawei Watch GT 7 41mm dây Fluor,smartwatches,name:huaweiwatchgt741mm,False
+849,FPT,Tai nghe Bluetooth nhét tai JBL Tune BEAM 2,244,CPS,Tai nghe không dây JBL Tune Beam 2,headphones,name:jbltunebeam2,False
+857,FPT,Tai nghe Bluetooth nhét tai Anker Soundcore Liberty 5,297,CPS,Tai nghe Bluetooth True Wireless Anker Soundcore Liberty 5 (A3957),headphones,name:ankersoundcoreliberty5,False
+872,FPT,Samsung Galaxy A17 5G 8GB 128GB,362,DMX,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,smartphones,name:galaxya175g/128GB,False
+872,FPT,Samsung Galaxy A17 5G 8GB 128GB,519,TGDD,Điện thoại Samsung Galaxy A17 5G 8GB/128GB,smartphones,name:galaxya175g/128GB,False
+872,FPT,Samsung Galaxy A17 5G 8GB 128GB,749,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xám) (SM-A176BZAJXXV),smartphones,name:galaxya175g/128GB,False
+872,FPT,Samsung Galaxy A17 5G 8GB 128GB,813,PV,Điện thoại Samsung Galaxy A17 5G (8GB/128GB) (Xanh) (SM-A176BZBJXXV),smartphones,name:galaxya175g/128GB,False
+882,FPT,Honor 600 5G 8GB 256GB,739,PV,Điện thoại di động Honor 600 5G (8+256GB) - Cam (VKJ-NX9ORG8256),smartphones,name:honor6005g/256GB,False
+882,FPT,Honor 600 5G 8GB 256GB,740,PV,Điện thoại di động Honor 600 5G (8+256GB) - Vàng trắng (VKJ-NX9GOL8256),smartphones,name:honor6005g/256GB,False
+888,FPT,Honor 600s 5G 6GB 128GB,729,PV,Điện thoại di động Honor 600s 5G 128GB - Đen,smartphones,name:honor600s5g/128GB,False
+888,FPT,Honor 600s 5G 6GB 128GB,730,PV,Điện thoại di động Honor 600s 5G 128GB - Vàng,smartphones,name:honor600s5g/128GB,False
+888,FPT,Honor 600s 5G 6GB 128GB,731,PV,Điện thoại di động Honor 600s 5G 128GB - Tím,smartphones,name:honor600s5g/128GB,False
+892,FPT,Nubia A57 4GB 64GB,307,CPS,Điện thoại Nubia A57 4GB 64GB,smartphones,name:nubiaa57/64GB,False
+895,FPT,Honor X7d 8GB 128GB,732,PV,Điện thoại di động Honor X7d 128GB - Xanh (LGN-LX2 OCEAN 128),smartphones,name:honorx7d/128GB,False
+895,FPT,Honor X7d 8GB 128GB,733,PV,Điện thoại di động Honor X7d 128GB - Vàng (LGN-LX2 GOLD 128),smartphones,name:honorx7d/128GB,False
+895,FPT,Honor X7d 8GB 128GB,734,PV,Điện thoại di động Honor X7d 128GB - Đen (LGN-LX2 BLACK 128),smartphones,name:honorx7d/128GB,False
+905,FPT,Laptop Lenovo Gaming LOQ 15IRH11E Core 5,349,CPS,Laptop Lenovo LOQ 15IRH11E 83Y9003VVN,laptops,code:15irh11e,False
+905,FPT,Laptop Lenovo Gaming LOQ 15IRH11E Core 5,352,CPS,Laptop Lenovo LOQ 15IRH11E 83Y9003YVN,laptops,code:15irh11e,False
+905,FPT,Laptop Lenovo Gaming LOQ 15IRH11E Core 5,353,CPS,Laptop Lenovo LOQ 15IRH11E 83Y9003WVN,laptops,code:15irh11e,False
+922,FPT,Laptop Dell 15 DC15250 i5,368,DMX,"Laptop Dell 15 DC15250 - CPH99 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeH24+365B, Win11)",laptops,code:dc15250,False
+922,FPT,Laptop Dell 15 DC15250 i5,383,DMX,"Laptop Dell 15 DC15250 - DC15250-i5U165W11SLU-27 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeHS24+365, Win11)",laptops,code:dc15250,False
+922,FPT,Laptop Dell 15 DC15250 i5,393,DMX,"Laptop Dell 15 DC15250 - DC5I5357W1 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeH24+365, Win11)",laptops,code:dc15250,False
+922,FPT,Laptop Dell 15 DC15250 i5,527,TGDD,"Laptop Dell 15 DC15250 - CPH99 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeH24+365B, Win11)",laptops,code:dc15250,False
+922,FPT,Laptop Dell 15 DC15250 i5,531,TGDD,"Laptop Dell 15 DC15250 - DC15250-i5U165W11SLU-27 (i5 1334U, 16GB, 512GB, Full HD 120Hz, OfficeHS24+365, Win11)",laptops,code:dc15250,False
