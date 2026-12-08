@@ -4,6 +4,7 @@
 //
 // The rows are loaded from GET /api/products/{id}/specs when the pop-up opens and shown beside
 // the product's own photo, one button per part (PartsExplorer), the same for every category.
+// In English the API is asked for ?lang=en: the shop's Vietnamese rows come back in English.
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../../api/client";
 import { tri } from "../../../i18n/LanguageContext";
@@ -25,11 +26,11 @@ export default function TeardownModal({ product, lang, onClose, load = api.getPr
     let live = true;
     setState({ status: "loading", data: null });
     Promise.resolve()
-      .then(() => load(product.product_id))
+      .then(() => load(product.product_id, lang))
       .then((data) => { if (live) setState({ status: data?.count ? "ready" : "empty", data }); })
       .catch(() => { if (live) setState({ status: "error", data: null }); });
     return () => { live = false; };
-  }, [product.product_id, load]);
+  }, [product.product_id, lang, load]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
@@ -89,8 +90,8 @@ export default function TeardownModal({ product, lang, onClose, load = api.getPr
           <>
             <PartsExplorer product={product} parts={data.parts} normalized={data.normalized} lang={lang} height={420} />
             <p className="mt-3 text-[13px] leading-snug text-[#6b6354]">
-              {L3("Thông số chép nguyên văn từ trang của sàn", "Specs copied word for word from the shop's page",
-                  "Caractéristiques recopiées mot pour mot depuis la page du magasin")}
+              {L3("Thông số lấy từ trang của sàn", "Specs from the shop's page",
+                  "Caractéristiques tirées de la page du magasin")}
               {data.source_url && <>{" "}(<a href={data.source_url} target="_blank" rel="noreferrer"
                                             className="font-semibold text-[#1F5D3A] underline">{host(data.source_url)}</a>)</>}
               {data.scraped_at && <>, {L3("lấy ngày", "read on", "lues le")} {formatDate(data.scraped_at, lang)}</>}
