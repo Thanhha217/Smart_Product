@@ -95,13 +95,15 @@ def test_bad_input():
     assert client.post("/api/explain", json={"product_id": "999", "topic": "use"}).status_code == 404
 
 
-def test_french_rule_based_and_formatting():
+def test_french_is_answered_in_english():
+    # French was removed from the website (08/12/2026): lang=fr gets the English answer
     body = client.post("/api/explain", json={"product_id": "1", "topic": "co2e_total", "lang": "fr"}).json()
     assert body["model"] == "rule-based"
-    assert body["answer"].startswith("Sur tout son cycle de vie") and "332,6 kg" in body["answer"]
-    assert body["follow_ups"][0].startswith("Pourquoi")
+    assert body["answer"].startswith("Over its whole life") and "332.6 kg" in body["answer"]
+    assert body["follow_ups"][0].startswith("Why")
     for topic in explain_api.TOPICS:
-        assert client.post("/api/explain", json={"product_id": "3", "topic": topic, "lang": "fr"}).json()["answer"]
+        answer = client.post("/api/explain", json={"product_id": "3", "topic": topic, "lang": "fr"}).json()["answer"]
+        assert answer and "Pourquoi" not in answer
 
 
 def test_french_page_and_compare():
