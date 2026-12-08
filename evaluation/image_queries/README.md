@@ -9,8 +9,7 @@ There are two kinds of query:
 1. **Shop photos from another shop** (`catalogue_cross_shop_queries.csv`: one line per query with right answers and left-out ids; `catalogue_cross_shop_pairs.csv`: one line per query → right-answer pair; both built by the script from the staging database of 09/12/2026, product ids belong to that database). A shop's photo of a
    product is the query. The right answers are the products of the same model sold by another shop. Điện Máy Xanh
    and Thế Giới Di Động count as one shop, because they are one company and share photo files. "Same model" follows
-   the rule in `same_model()` (see the report, §3). Each line of the CSV is one query → right-answer pair, so a
-   person can check it.
+   the rule in `same_model()` (see the report, §4). The pairs CSV lets a person check every pair.
 2. **Your own photos** (`photos/` + `team_queries.csv`, empty until the team adds photos). These are pictures taken
    with a phone, in a shop or at home. None of them are in the index, so no leave-out is needed.
 
@@ -53,7 +52,7 @@ There are two kinds of query:
 ## Rebuilding the shop-photo set
 
 Run the steps in order, on the staging stack, from the repo root. The exact commands used on 09/12/2026 are in the
-report, §5.
+report, §3 and §5.
 
 1. Rebuild the picture index. This also saves every shop photo to a cache folder and writes a manifest with the
    sha256 of each one:
