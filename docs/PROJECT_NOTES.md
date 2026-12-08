@@ -164,7 +164,7 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 ### Bản thiết kế "CO₂ formula redesign (4).pdf" trang 2–9 (2026-11-24) — bố cục hiện hành
 
 Mỗi trang bám theo một trang PDF; ô [PRICE]/[STORE]/[CO₂] trong bản vẽ được điền bằng dữ liệu thật.
-- **Font/khung**: tiêu đề serif Fraunces (`--font-display`), chữ Be Vietnam Pro; nút ngôn ngữ EN/FR/VI không cờ.
+- **Font/khung**: tiêu đề serif Fraunces (`--font-display`), chữ Be Vietnam Pro; nút ngôn ngữ EN/VI không cờ.
 - **p2 Overview `HowCalculated`**: `components/co2/ThreeSteps.jsx` (tìm mẫu giống → cộng → chia, ô kết quả xanh đậm),
   nút "See the N similar products" / "The other methods and their order". Ký hiệu toán: `co2/MathBits.jsx`.
 - **p3 CO₂ world `/world/:id`**: thẻ đầu (tên serif, chip kg/điểm xanh/độ tin cậy/công thức/so với loại, link Book mode · Method),
@@ -209,7 +209,7 @@ Mỗi trang bám theo một trang PDF; ô [PRICE]/[STORE]/[CO₂] trong bản v�
   Số từng chặng = tổng × tỷ lệ điển hình của loại khi `basis ≠ "formula"`: bong bóng ghi thêm "estimate", thanh dưới có title giải thích.
 - **Sách CO₂** `/story/:id`: bìa cứng xanh, chiều cao theo màn hình (`useBookHeight`), hình có trần chiều cao
   (`.sb-paper svg[role=img]`), chừa chỗ số trang/góc lật; điện thoại: trang cao theo nội dung (không cuộn trong trang).
-- **Ngôn ngữ**: tiếng Anh mặc định; `?lang=` chỉ áp dụng lượt xem đó, không lưu (khóa `spf.lang.v3`).
+- **Ngôn ngữ**: chỉ còn **EN và VI** (bỏ tiếng Pháp 08/12/2026: `fr.json` đã xóa, `SUPPORTED_LANGS = ["en", "vi"]`, `tri(lang)(vi, en)`; "fr" đã lưu hoặc `?lang=fr` → tiếng Anh; assistant `/api/assistant`, `/api/compare`, `/api/explain` coi lang khác en/vi là en). Tiếng Anh mặc định; `?lang=` chỉ áp dụng lượt xem đó, không lưu (khóa `spf.lang.v3`). Test: `frontend/src/i18n/__tests__/noFrench.test.jsx`.
 
 ### CO₂ là trọng tâm (2026-11-23)
 
@@ -272,8 +272,8 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
 | `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 58 |
 | `mcp-server`: `pytest` | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 91 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 147 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 96 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 152 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).
