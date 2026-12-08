@@ -111,9 +111,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - 40 truy vấn trong `evaluation/eval_queries.txt` (cộng truy vấn đồ điện tử hiện có) với nhãn từ T2.
   - Nghiệm thu: P@5, P@10, NDCG@10, MRR, CI 95 % (bootstrap n=2000, seed 42).
 
-- [ ] **T19. Gom giá nhiều sàn**
-  - Ghép sản phẩm giữa các sàn theo mã model; bảng `price_history`; trang sản phẩm / so sánh hiện giá từng sàn kèm thời điểm; tăng tần suất cào cho sản phẩm đang được xem.
-  - Nghiệm thu: đo độ trễ thật (sàn đổi giá → web hiện giá mới). Đề bài yêu cầu < 5 phút: báo đúng số đo.
+- ~~**T19. Gom giá nhiều sàn**~~ — **bỏ (08/12/2026, quyết định của nhóm)**: thuyết minh nộp thi (`DUT-DUE_CarbonSenseAI_ThuyetMinh`) không nhắc tới so giá giữa các sàn, lịch sử giá hay độ trễ cập nhật giá. Giữ số thứ tự để các task sau không đổi số.
 
 - [ ] **T20. Điểm uy tín người bán**
   - Kiểm tra tỷ lệ các cột seller_rating, free_delivery, days_for_return, warranty có dữ liệu thật.
