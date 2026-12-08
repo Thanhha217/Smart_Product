@@ -162,6 +162,13 @@ export const api = {
     return request("GET", `/api/search?${qs.toString()}`, { signal, timeoutMs: 30000 });
   },
   getCategories: () => (MOCK_API ? mock.getCategories() : request("GET", "/api/categories", { timeoutMs: 20000 })),
+  /** Photo search (T17): POST /query {image: base64} -> CLIP picture index -> ranker. Returns the
+   *  db-search items as they come ({product, platform_name, image_url, ...}); FindCard reads them. */
+  searchByImage: async (imageBase64, { limit = 24, signal } = {}) => {
+    if (MOCK_API) return [];
+    const data = await request("POST", `/query?limit=${limit}`, { body: { image: imageBase64 }, signal, timeoutMs: 60000 });
+    return Array.isArray(data?.products) ? data.products : data?.products?.products || [];
+  },
   searchProducts: async (q, limit = 12) => {
     if (MOCK_API) return mock.searchProducts(q, limit);
     const data = await request("POST", `/query?q=${encodeURIComponent(q)}&limit=${limit}`, { body: {} });

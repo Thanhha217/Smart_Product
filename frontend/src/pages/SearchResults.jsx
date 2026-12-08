@@ -12,6 +12,7 @@ import { clearFilters, PAGE_SIZE, parseSearchParams, removeFilter, toApiParams, 
 import FindCard from "./components/find/FindCard";
 import CompareBar from "./components/find/CompareBar";
 import { openAskAi } from "./components/find/AskAiDock";
+import { PhotoButtons, PhotoHeader, photoText, usePhotoSearch } from "./components/find/PhotoSearch";
 import { EmptyState, ErrorState, InlineSpinner, SampleDataNote } from "./components/common/States";
 import Icon from "./components/ui/Icon";
 
@@ -97,6 +98,9 @@ export default function SearchResults() {
   const [draft, setDraft] = useState(state.q);
   const [compareNote, setCompareNote] = useState(null);
   const topRef = useRef(null);
+  const photo = usePhotoSearch();
+  const pt = photoText(L3);
+  const photoItems = normalizeList(photo.items);
   useEffect(() => setDraft(state.q), [state.q]);
   useEffect(() => {
     if (!compareNote) return undefined;
@@ -111,6 +115,7 @@ export default function SearchResults() {
   const onPage = (page) => { go({ ...state, page }); topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const submit = (e) => {
     e.preventDefault();
+    photo.clear(); // typed words replace a photo search
     go(updateState(state, { q: draft.replace(/\s+/g, " ").trim() }));
   };
 
@@ -196,12 +201,43 @@ export default function SearchResults() {
             </button>
           )}
         </label>
+        <PhotoButtons onFile={photo.start} texts={pt} active={photo.active} />
         <button type="submit" aria-label={st("search.button")} title={L3("Tìm thông minh: hiểu giá, loại, CO₂ thấp", "Smart search: understands price, category, low CO₂")}
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-[#1B4332] text-white hover:bg-[#143D26] transition">
           <Icon name="sparkles" size={20} />
         </button>
       </form>
 
+      {photo.active && (
+        <>
+          <PhotoHeader photo={photo} texts={pt} count={photo.status === "success" ? photoItems.length : null} />
+          <section className="mt-5" aria-live="polite" aria-busy={photo.status === "preparing" || photo.status === "loading"}
+                   aria-label={pt.title} data-testid="photo-results">
+            {(photo.status === "preparing" || photo.status === "loading") && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-[372px] animate-pulse rounded-[22px] border border-[#E8E4D8] bg-white" />)}
+              </div>
+            )}
+            {photo.status === "error" && (
+              <ErrorState title={pt.errors[photo.error] || pt.errors.server} body={pt.errorHint}
+                          onRetry={photo.error === "server" ? photo.retry : undefined} />
+            )}
+            {photo.status === "success" && photoItems.length === 0 && (
+              <EmptyState title={pt.none} body={pt.noneBody} />
+            )}
+            {photo.status === "success" && photoItems.length > 0 && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {photoItems.map((p) => (
+                  <FindCard key={p.product_id} product={p}
+                            onCompareFull={() => setCompareNote(L3("Đã đủ 4 món để so sánh", "The comparison already has 4 products"))} />
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {!photo.active && (<>
       <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]" role="group" aria-label={L3("Danh mục", "Category")}>
           <button type="button" className={chip(!state.category)} aria-pressed={!state.category} onClick={() => change({ category: "" })}>
@@ -291,6 +327,7 @@ export default function SearchResults() {
           </>
         )}
       </section>
+      </>)}
 
       <CompareBar note={compareNote} />
     </main>
