@@ -11,7 +11,10 @@ import time
 import uuid
 from typing import Any, Callable
 
+import requests
+
 import data_client
+import intent
 import llm_provider
 import page_spec as ps
 from green import parse_specs
@@ -21,6 +24,7 @@ from green.fallback import FORMULA_CATEGORY
 from store import Store, now_iso
 
 MAX_CANDIDATES = 6
+KEY_SPECS = ("ram_gb", "storage_gb", "screen_inch", "battery_mah", "battery_wh")
 _URL = re.compile(r"https?://[^\s,;)]+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|io)(?:/[^\s,;)]*)?", re.I)
 
 
@@ -67,6 +71,121 @@ def _sources_item(card: dict, row: dict) -> dict:
             "limitations_vi": lim[0], "limitations_en": lim[1]}
 
 
+def _parent_price_cap(parent: dict | None) -> float | None:
+    """'Cheaper' in a follow-up: below the cheapest product the previous page recommended."""
+    if not parent:
+        return None
+    rec = next((s.get("product_ids") or [] for s in parent.get("sections", []) if s.get("type") == "recommendations"), [])
+    prices = [(parent.get("products") or {}).get(pid, {}).get("price_vnd") for pid in rec]
+    prices = [p for p in prices if p]
+    return min(prices) if prices else None
+
+
+def retrieve(question: str, plan, parent: dict | None = None) -> dict[str, Any]:
+    """Candidates for the page, best first, and what was understood.
+
+    1. db-search reads category / brand / budget / low-CO2 intent from the question (GET /search
+       `understood`); the plan (model or keywords) only fills a missing category or budget.
+    2. A category the catalogue does not carry -> no product (`unsupported`), never another category.
+    3. "so sánh A và B" -> each named product looked up by name; names not in the database are listed.
+    4. Otherwise every priced product of the category (and brand / budget) is ranked by intent.rank:
+       hard needs from the spec table filter, soft needs reorder, lowest CO2 first otherwise.
+       Nothing within budget -> the same request without the budget, cheapest first (`relaxed`).
+    5. No category at all (or db-search /search unreachable) -> the old free-text search (/query),
+       priced products within budget only.
+    """
+    needs = intent.parse_needs(question)
+    out: dict[str, Any] = {"items": [], "specs": {}, "warnings": [], "mode": "structured", "category": None,
+                           "brand": None, "max_price": None, "min_price": None, "needs": needs.labels(),
+                           "relaxed": [], "unsupported": None, "compare_missing": []}
+    try:
+        u = data_client.understand(question)
+    except (requests.RequestException, ValueError) as error:
+        print(f"assistant: db-search /search unavailable ({error.__class__.__name__}), free-text search", flush=True)
+        u = {}
+    category = u.get("category") or (plan.category_slug if plan.category_slug in intent.CATEGORY_TO_CO2 else None)
+    out.update(category=category, brand=u.get("brand"), min_price=u.get("min_price"),
+               max_price=u.get("max_price") or plan.budget_max_vnd)
+    if u.get("unsupported"):
+        out.update(unsupported=u["unsupported"], mode="unsupported")
+        out["warnings"].append("unsupported_category")
+        return out
+
+    if needs.compare and u:
+        chosen: list[dict] = []
+        for name in needs.compare:
+            taken = {x["product_id"] for x in chosen}
+            hits = [c for c in data_client.browse(q=name, sort="relevance", max_items=6) if c["product_id"] not in taken]
+            if hits:
+                chosen.append(hits[0])
+            else:
+                out["compare_missing"].append(name)
+        if out["compare_missing"]:
+            out["warnings"].append("compare_product_not_found")
+        out["mode"] = "compare"
+        # lowest CO2 first, so the summary names the greener of the compared products (missing CO2 last)
+        chosen.sort(key=lambda c: (c.get("co2e_kg") is None, c.get("co2e_kg") or 0))
+        out["specs"] = data_client.specs_many([c["product_id"] for c in chosen])
+        out["items"] = data_client.products([c["product_id"] for c in chosen])
+        return out
+
+    if not category or not u:
+        items = data_client.search(plan.search_query)
+        budget = out["max_price"]
+        out["items"] = [i for i in items if ((i.get("product") or {}).get("final_price") or 0) > 0
+                        and (not budget or i["product"]["final_price"] <= budget)]
+        out["mode"] = "semantic"
+        return out
+
+    cap = _parent_price_cap(parent) if needs.cheaper else None
+
+    def ranked(max_price):
+        cards = data_client.browse(category, out["brand"], out["min_price"], max_price)
+        specs = data_client.specs_many([c["product_id"] for c in cards]) if intent.spec_needed(needs) else {}
+        result, info = intent.rank(cards, specs, needs, bool(u.get("eco")), cap)
+        return result, specs, info
+
+    result, specs, info = ranked(out["max_price"])
+    if not result and out["max_price"]:
+        result, specs, info = ranked(None)
+        result.sort(key=lambda c: c["price_vnd"])
+        if result:
+            out["relaxed"].append("budget")
+            out["warnings"].append("over_budget_alternatives")
+    for missing in info.get("no_spec_data", []):
+        out["warnings"].append(f"no_spec_data:{missing}")
+    top = [c["product_id"] for c in result[:MAX_CANDIDATES]]
+    extra = [pid for pid in top if pid not in specs]
+    if extra:
+        specs = {**specs, **data_client.specs_many(extra)}
+    out["specs"] = {pid: specs[pid] for pid in top if pid in specs}
+    out["items"] = data_client.products(top)
+    return out
+
+
+def notice_text(found: dict, lang: str) -> str:
+    """Server-written sentence on what could not be honoured (no model involved, no figure invented)."""
+    vi = lang == "vi"
+    label = intent.CATEGORY_LABEL.get(found.get("category") or "", ("sản phẩm", "products"))[0 if vi else 1]
+    if found.get("unsupported"):
+        what = intent.UNSUPPORTED_LABEL.get(found["unsupported"], ("loại này", "this category"))[0 if vi else 1]
+        scope = ", ".join(v[0 if vi else 1] for v in intent.CATEGORY_LABEL.values())
+        return (f"Hiện chưa có dữ liệu về {what}. CarbonSense đang có các loại: {scope}." if vi else
+                f"There is no data on {what} yet. CarbonSense covers: {scope}.")
+    if found.get("compare_missing"):
+        names = ", ".join(f"“{n}”" for n in found["compare_missing"])
+        return (f"Không tìm thấy {names} trong dữ liệu hiện có." if vi else
+                f"{names} could not be found in the current catalogue.")
+    if "budget" in found.get("relaxed", []):
+        budget = ps.fmt_price(found.get("max_price"), lang)
+        return (f"Không có {label} nào khớp yêu cầu với giá đến {budget}; dưới đây là các lựa chọn khớp yêu cầu có giá thấp nhất."
+                if vi else f"No {label} matching the request costs {budget} or less; these are the cheapest that match.")
+    if found.get("mode") != "semantic" and not found.get("items"):
+        return (f"Không tìm thấy {label} nào khớp với yêu cầu trong dữ liệu hiện có." if vi else
+                f"No {label} in the current catalogue matches the request.")
+    return ""
+
+
 def build_page(message: str, lang: str, store: Store, parent_id: str | None = None,
                plan_fn: Callable | None = None, compose_fn: Callable | None = None) -> dict[str, Any]:
     import assistant_llm  # imported lazily so tests can run without the SDK configured
@@ -77,20 +196,25 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
     warnings: list[str] = []
 
     question = message
-    if parent_id:
-        parent = store.get_page(parent_id)
-        if parent:
-            question = f"{parent['query']} — {message}"
+    parent_page = store.get_page(parent_id) if parent_id else None
+    if parent_page:
+        question = f"{parent_page['query']} — {message}"
     plan, plan_model = plan_fn(question)
     if plan_model == "rule-based":
         warnings.append("llm_unavailable")
 
-    items = data_client.search(plan.search_query)
-    if plan.budget_max_vnd:
-        items = [i for i in items if ((i.get("product") or {}).get("final_price") or 0) <= plan.budget_max_vnd]
+    found = retrieve(question, plan, parent_page)
+    warnings += found["warnings"]
+    items = found["items"]
     by_id = {data_client.card(i)["product_id"]: i for i in items}
     cards_all = [data_client.card(i) for i in items]
-    short = ps.shortlist(cards_all, MAX_CANDIDATES)
+    for c in cards_all:
+        spec = found["specs"].get(c["product_id"])
+        key_specs = {k: intent.spec_value(spec, k) for k in KEY_SPECS}
+        c["key_specs"] = {k: v for k, v in key_specs.items() if v is not None}
+    # structured retrieval already ordered the products by the request (and CO2); the free-text
+    # fallback keeps the old rule: dominant category, greenest first
+    short = cards_all[:MAX_CANDIDATES] if found["mode"] != "semantic" else ps.shortlist(cards_all, MAX_CANDIDATES)
     cards = {c["product_id"]: c for c in short}
     rows = {pid: data_client.row(by_id[pid]) for pid in cards}
     explained = {pid: explain(rows[pid]) for pid in cards}
@@ -99,10 +223,14 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
     page_id = str(uuid.uuid4())
     base = {"version": 1, "id": page_id, "url": f"/assistant/{page_id}", "lang": lang, "query": message,
             "parent_id": parent_id, "created_at": now_iso(),
-            "plan": {"search_query": plan.search_query, "category_slug": plan.category_slug,
-                     "budget_max_vnd": plan.budget_max_vnd}}
+            "plan": {"search_query": plan.search_query, "category_slug": found["category"] or plan.category_slug,
+                     "budget_max_vnd": found["max_price"], "min_price_vnd": found["min_price"],
+                     "brand": found["brand"], "needs": found["needs"], "retrieval": found["mode"],
+                     "relaxed": found["relaxed"], "unsupported": found["unsupported"],
+                     "compare_missing": found["compare_missing"]}}
+    notice = notice_text(found, lang)
     if not cards:
-        page = {**base, "summary": {"vi": "Không tìm thấy sản phẩm phù hợp.", "fr": "Aucun produit correspondant."}.get(lang, "No matching product found."),
+        page = {**base, "summary": notice or {"vi": "Không tìm thấy sản phẩm phù hợp."}.get(lang, "No matching product found."),
                 "products": {}, "sections": [], "warnings": warnings,
                 "meta": {"model": plan_model, "latency_ms": int((time.monotonic() - started) * 1000),
                          "number_check_failures": 0}}
@@ -121,7 +249,8 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
         candidates = [{"ref": a, "name": cards[pid]["name"], "price_vnd": cards[pid]["price_vnd"],
                        "co2e_kg": cards[pid]["co2e_kg"], "green_score": cards[pid]["green_score"],
                        "source": cards[pid]["co2e_source"], "confidence": cards[pid]["co2e_confidence"],
-                       "category": cards[pid]["category"], "platform": cards[pid]["platform"]}
+                       "category": cards[pid]["category"], "platform": cards[pid]["platform"],
+                       "specs": cards[pid].get("key_specs") or {}}
                       for a, pid in alias_map.items()]
         # name -> printed text, so the model sees which placeholder stands for which figure
         layout = compose_fn(message if not parent_id else question, lang, candidates, stats, savings,
@@ -131,7 +260,8 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
         print(f"assistant: layout via rules ({error.__class__.__name__}: {error})", flush=True)
         warnings.append("explanation_timeout" if "timeout" in error.__class__.__name__.lower() else "llm_unavailable")
 
-    literals = [c["name"] for c in cards.values() if c.get("name")] + [message]
+    literals = ([c["name"] for c in cards.values() if c.get("name")]
+                + [c["display_name"] for c in cards.values() if c.get("display_name")] + [message])
     failures = 0
     if layout:
         focus = (ps.valid_refs([layout.get("focus_ref")], alias_map) or [first["product_id"]])[0]
@@ -161,6 +291,10 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
         summary = ps.fill_text(raw_summary, values, literals)[0]
         bullets = [t for t in (ps.fill_text(b, values, literals)[0] for b in raw_bullets) if t]
         reasons = {}
+        for alias, raw in ps.default_reasons(alias_map, cards, found["needs"], lang).items():
+            text = ps.fill_text(raw, values, literals)[0]
+            if text:
+                reasons[alias_map[alias]] = text
     if failures:
         warnings.append("number_check_failed")
 
@@ -172,6 +306,11 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
     related_cards = [data_client.card(i) for i in (related or {}).get("items", [])]
     alt = (related or {}).get("greener_alternative")
     alt_card = data_client.card(alt) if alt else None
+    # the shopper's budget also holds for the "related" strip; a product without a price is never suggested
+    budget = found["max_price"]
+    related_cards = [c for c in related_cards if c.get("price_vnd") and (not budget or c["price_vnd"] <= budget)]
+    if alt_card and not (alt_card.get("price_vnd") and (not budget or alt_card["price_vnd"] <= budget)):
+        alt_card = None
 
     lifecycles = {pid: e["lifecycle"] for pid, e in explained.items()}
     sections: list[dict] = []
@@ -198,6 +337,8 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
         elif t == "sources":
             sections.append({"type": t, "items": [_sources_item(cards[pid], rows[pid]) for pid in cards]})
 
+    if notice:
+        summary = f"{notice} {summary}".strip()
     products = dict(cards)
     for c in related_cards + ([alt_card] if alt_card else []):
         products.setdefault(c["product_id"], c)

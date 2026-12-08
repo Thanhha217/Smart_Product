@@ -11,6 +11,12 @@ from fixtures import BY_ID, LAPTOPS, STATS
 
 @pytest.fixture(autouse=True)
 def fake_backend(monkeypatch):
+    import requests
+
+    def no_structured_search(message):
+        # these tests cover the free-text path (db-search /search unreachable); test_retrieve.py covers the other
+        raise requests.ConnectionError("no /search in these tests")
+    monkeypatch.setattr(data_client, "understand", no_structured_search)
     monkeypatch.setattr(data_client, "search", lambda q, limit=32: list(LAPTOPS))
     monkeypatch.setattr(data_client, "product", lambda pid: BY_ID.get(str(pid)))
     monkeypatch.setattr(data_client, "stats", lambda cat, pid=None: dict(STATS) if cat == "laptop" else None)
