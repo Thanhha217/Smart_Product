@@ -111,11 +111,12 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - 40 truy vấn trong `evaluation/eval_queries.txt` (cộng truy vấn đồ điện tử hiện có) với nhãn từ T2.
   - Nghiệm thu: P@5, P@10, NDCG@10, MRR, CI 95 % (bootstrap n=2000, seed 42).
 
-- [ ] **T19. Gom giá nhiều sàn**
+- [ ] **T19. Gom giá nhiều sàn** — ✖ BỎ (quyết định của nhóm, 08/12/2026): không làm trong bản thi. Mục tiêu đề bài "cập nhật giá < 5 phút" không được đáp ứng; khi trình bày phải nói rõ là chưa làm.
   - Ghép sản phẩm giữa các sàn theo mã model; bảng `price_history`; trang sản phẩm / so sánh hiện giá từng sàn kèm thời điểm; tăng tần suất cào cho sản phẩm đang được xem.
   - Nghiệm thu: đo độ trễ thật (sàn đổi giá → web hiện giá mới). Đề bài yêu cầu < 5 phút: báo đúng số đo.
 
-- [ ] **T20. Điểm uy tín người bán**
+- [ ] **T20. Điểm uy tín người bán** — ✖ BỎ (quyết định của nhóm, 08/12/2026): không làm trong bản thi.
+  - Hiện trạng đã kiểm 08/12/2026 (database 796 sản phẩm), để không bị quên: `seller_rating` = −1 (thiếu) ở 796/796; 646/796 sản phẩm có đúng (đổi trả 30 ngày, không miễn phí giao, bảo hành −1). Các giá trị này do bộ cào gõ cứng, không đọc từ trang: CellphoneS, ĐMX/TGDĐ, FPT `days_for_return = 30`; ĐMX `free_delivery = False`; FPT và CellphoneS `free_delivery` mặc định False; Phong Vũ không thấy thì điền 10 ngày (`airflow/scrapers/scrapers/sites/*/spider.py`). Trang sản phẩm vẫn hiện chip "30-day returns" từ dữ liệu này (trái quy tắc 1 và 5); nếu không làm T20 thì nên gỡ chip đó.
   - Kiểm tra tỷ lệ các cột seller_rating, free_delivery, days_for_return, warranty có dữ liệu thật.
   - Đủ: định nghĩa công thức minh bạch, hiển thị kèm thành phần, viết test. Không đủ: sửa bộ cào để lấy, hoặc báo chưa làm được. KHÔNG điền giá trị mặc định giả.
 
