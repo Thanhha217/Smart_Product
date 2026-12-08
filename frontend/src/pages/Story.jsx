@@ -50,7 +50,7 @@ function StagePill({ stage, lang, measured }) {
       ) : (
         <>
           <span className="text-3xl font-black text-[#1f3b4d]">{formatNum(stage.pct, lang, 0)}%</span>
-          <span className="text-sm text-amber-700">{tri(lang)("điển hình của loại", "typical for the category", "typique de la catégorie")}</span>
+          <span className="text-sm text-amber-700">{tri(lang)("điển hình của loại", "typical for the category")}</span>
         </>
       )}
       <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">
@@ -149,7 +149,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
       <Big kg={x.kg} lang={lang} />
       {p.green_score !== null && p.green_score !== undefined && (
         <p className="mt-2 inline-flex self-start rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: greenColor(p.green_score) }}>
-          {tri(lang)("Điểm xanh", "Green score", "Score vert")} {formatNum(p.green_score, lang, 1)}/5
+          {tri(lang)("Điểm xanh", "Green score")} {formatNum(p.green_score, lang, 1)}/5
         </p>
       )}
       <p className="mt-3 text-gray-700">{T.coverLead(x.kg)}</p>
@@ -221,7 +221,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
 
     // 7 formula
     <div key="formula">
-      <H kicker={tri(lang)("Minh bạch", "Transparency", "Transparence")}>{T.formulaTitle}</H>
+      <H kicker={tri(lang)("Minh bạch", "Transparency")}>{T.formulaTitle}</H>
       <p className="text-gray-700 text-sm">{T.formulaLead(d.formula?.method)}</p>
       <ol className="my-3 space-y-1">
         {T.chain.map((c, i) => (
@@ -247,7 +247,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
 
     // 8 compare
     <div key="compare">
-      <H kicker={tri(lang)("Điểm xanh 0–5", "Green score 0–5", "Score vert 0–5")}>{T.compareTitle}</H>
+      <H kicker={tri(lang)("Điểm xanh 0–5", "Green score 0–5")}>{T.compareTitle}</H>
       <p className="text-gray-700">{T.compareBody(d.stats)}</p>
       <Distribution stats={d.stats} kg={x.kg} T={T} lang={lang} />
       {alt && (
@@ -297,7 +297,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
       <div className="mt-auto pt-6 text-center">
         <p className="text-2xl">🌏</p>
         <p className="font-black text-[#1f3b4d]">CarbonSense AI</p>
-        <Link to="/method" className="text-sm text-sky-700 underline">{tri(lang)("Phương pháp tính CO₂ đầy đủ", "Full CO₂ method", "Méthode CO₂ complète")}</Link>
+        <Link to="/method" className="text-sm text-sky-700 underline">{tri(lang)("Phương pháp tính CO₂ đầy đủ", "Full CO₂ method")}</Link>
       </div>
     </div>,
   ];

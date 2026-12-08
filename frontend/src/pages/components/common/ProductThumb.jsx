@@ -51,17 +51,16 @@ export default function ProductThumb({ product, size = null, className = "h-40",
     );
   }
   if (alt?.url) {
-    const label = L3("Ảnh minh họa", "Illustrative photo", "Photo d'illustration");
+    const label = L3("Ảnh minh họa", "Illustrative photo");
     return (
       <div className={frame} style={box}
            title={L3(`Ảnh của ${alt.name}, một sản phẩm tương đương. Sản phẩm này chưa có ảnh.`,
-                     `Photo of ${alt.name}, a comparable product. This one has no photo yet.`,
-                     `Photo de ${alt.name}, un produit comparable. Celui-ci n'a pas encore de photo.`)}>
+                     `Photo of ${alt.name}, a comparable product. This one has no photo yet.`)}>
         <img src={alt.url} alt={label} loading="lazy" referrerPolicy="no-referrer" onError={() => setAlt(null)}
              className={`w-full h-full object-contain ${soft ? "p-3 mix-blend-multiply opacity-95" : "bg-white opacity-90"}`} />
         {soft && !(size && size < 96)
           ? <span className="absolute left-2.5 bottom-2.5 max-w-[85%] truncate rounded-md bg-[#FBE7B5] px-1.5 py-0.5 text-[11.5px] font-medium text-[#6B4E00]">
-              {L3("Ảnh", "Photo", "Photo")}: {shortModel(alt.name)}
+              {L3("Ảnh", "Photo")}: {shortModel(alt.name)}
             </span>
           : size && size < 96
           ? <span className="absolute right-0.5 bottom-0.5 grid place-items-center w-4 h-4 rounded-full bg-[#1E2B22]/75 text-[10px] font-bold text-white"
@@ -72,7 +71,7 @@ export default function ProductThumb({ product, size = null, className = "h-40",
   }
   return (
     <div className={`${frame} grid place-items-center ${tone === "find" ? "bg-[#F3EFE4] text-[#7FA88C]" : soft ? "bg-[#F1F3EE] text-[#2B3A30]" : "bg-gradient-to-br from-[#eef4ec] to-[#f6f3ea] text-[#4E9A5C]"}`} style={box}
-         role="img" aria-label={L3("Chưa có ảnh sản phẩm", "No product photo yet", "Pas encore de photo")}>
+         role="img" aria-label={L3("Chưa có ảnh sản phẩm", "No product photo yet")}>
       <DeviceIcon name={iconKeyFor(product?.category)} size={size ? Math.round(size * 0.55) : soft ? 64 : 46} />
     </div>
   );

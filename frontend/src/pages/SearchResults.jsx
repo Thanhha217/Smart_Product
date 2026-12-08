@@ -69,20 +69,20 @@ function Pagination({ page, pages, onPage, st }) {
 
 // Price bands of the price menu, in VND
 const PRICE_BANDS = [
-  { key: "lt10", max: 10_000_000, label: ["Dưới 10 triệu", "Under 10 million ₫", "Moins de 10 millions ₫"] },
-  { key: "10-20", min: 10_000_000, max: 20_000_000, label: ["10–20 triệu", "10–20 million ₫", "10–20 millions ₫"] },
-  { key: "20-30", min: 20_000_000, max: 30_000_000, label: ["20–30 triệu", "20–30 million ₫", "20–30 millions ₫"] },
-  { key: "30-50", min: 30_000_000, max: 50_000_000, label: ["30–50 triệu", "30–50 million ₫", "30–50 millions ₫"] },
-  { key: "gt50", min: 50_000_000, label: ["Trên 50 triệu", "Over 50 million ₫", "Plus de 50 millions ₫"] },
+  { key: "lt10", max: 10_000_000, label: ["Dưới 10 triệu", "Under 10 million ₫"] },
+  { key: "10-20", min: 10_000_000, max: 20_000_000, label: ["10–20 triệu", "10–20 million ₫"] },
+  { key: "20-30", min: 20_000_000, max: 30_000_000, label: ["20–30 triệu", "20–30 million ₫"] },
+  { key: "30-50", min: 30_000_000, max: 50_000_000, label: ["30–50 triệu", "30–50 million ₫"] },
+  { key: "gt50", min: 50_000_000, label: ["Trên 50 triệu", "Over 50 million ₫"] },
 ];
-const LANG_IDX = { vi: 0, en: 1, fr: 2 };
+const LANG_IDX = { vi: 0, en: 1 };
 // Chip order: the categories with the biggest CO₂ first (as in the design), then the rest
 const CHIP_ORDER = ["laptops", "monitors", "tablets", "smartphones", "smartwatches", "headphones"];
 // Short chip labels; the full category name stays in the breadcrumb and the title
 const CHIP_LABEL = {
-  smartwatches: ["Đồng hồ", "Watches", "Montres"],
-  headphones: ["Tai nghe", "Headphones/Earphones", "Casques"],
-  laptops: ["Laptop", "Laptops", "Portables"],
+  smartwatches: ["Đồng hồ", "Watches"],
+  headphones: ["Tai nghe", "Headphones/Earphones"],
+  laptops: ["Laptop", "Laptops"],
 };
 
 export default function SearchResults() {
@@ -167,11 +167,11 @@ export default function SearchResults() {
   // even offered. Name it for what it does, and put the honest CO₂ sort in the menu beside it.
   const sortValue = !state.q && state.sort === "relevance" ? "complete" : state.sort;
   const sortOptions = [
-    ...(state.q ? [{ v: "relevance", label: L3("Phù hợp nhất", "Best match", "Pertinence") }] : []),
-    { v: "complete", label: L3("Đề xuất", "Suggested", "Suggestions") },
-    { v: "co2_asc", label: L3("CO₂ thấp nhất", "Lowest CO₂", "CO₂ le plus bas") },
-    { v: "price_asc", label: L3("Giá thấp → cao", "Price: low to high", "Prix croissant") },
-    { v: "price_desc", label: L3("Giá cao → thấp", "Price: high to low", "Prix décroissant") },
+    ...(state.q ? [{ v: "relevance", label: L3("Phù hợp nhất", "Best match") }] : []),
+    { v: "complete", label: L3("Đề xuất", "Suggested") },
+    { v: "co2_asc", label: L3("CO₂ thấp nhất", "Lowest CO₂") },
+    { v: "price_asc", label: L3("Giá thấp → cao", "Price: low to high") },
+    { v: "price_desc", label: L3("Giá cao → thấp", "Price: high to low") },
   ];
   if (!sortOptions.some((o) => o.v === sortValue)) sortOptions.push({ v: sortValue, label: st(`search.sort.${sortValue}`) });
 
@@ -187,7 +187,7 @@ export default function SearchResults() {
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">{st("shell.searchLabel")}</span>
           <input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} enterKeyHint="search"
-                 placeholder={L3("Laptop dưới 20 triệu, CO₂ thấp…", "Laptop under 20 million, low CO₂…", "Portable à moins de 20 millions, peu de CO₂…")}
+                 placeholder={L3("Laptop dưới 20 triệu, CO₂ thấp…", "Laptop under 20 million, low CO₂…")}
                  className="w-full bg-transparent pr-9 text-[16.5px] text-[#1E2B22] placeholder:text-[#8A9186] focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
           {draft && (
             <button type="button" onClick={() => { setDraft(""); go(updateState(state, { q: "" })); }} aria-label={st("search.clear")}
@@ -196,16 +196,16 @@ export default function SearchResults() {
             </button>
           )}
         </label>
-        <button type="submit" aria-label={st("search.button")} title={L3("Tìm thông minh: hiểu giá, loại, CO₂ thấp", "Smart search: understands price, category, low CO₂", "Recherche intelligente : prix, catégorie, CO₂ bas")}
+        <button type="submit" aria-label={st("search.button")} title={L3("Tìm thông minh: hiểu giá, loại, CO₂ thấp", "Smart search: understands price, category, low CO₂")}
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-[#1B4332] text-white hover:bg-[#143D26] transition">
           <Icon name="sparkles" size={20} />
         </button>
       </form>
 
       <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]" role="group" aria-label={L3("Danh mục", "Category", "Catégorie")}>
+        <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]" role="group" aria-label={L3("Danh mục", "Category")}>
           <button type="button" className={chip(!state.category)} aria-pressed={!state.category} onClick={() => change({ category: "" })}>
-            {L3("Tất cả", "All", "Tout")}
+            {L3("Tất cả", "All")}
           </button>
           {chipCats.map((c) => (
             <button key={c.category} type="button" className={chip(state.category === c.category)} aria-pressed={state.category === c.category}
@@ -216,9 +216,9 @@ export default function SearchResults() {
         </div>
         <div className="flex shrink-0 gap-2">
           <label>
-            <span className="sr-only">{L3("Mức giá", "Price", "Prix")}</span>
+            <span className="sr-only">{L3("Mức giá", "Price")}</span>
             <select value={priceValue} onChange={(e) => setPrice(e.target.value)} className={`${select} w-[160px]`}>
-              <option value="">{L3("Mọi mức giá", "Any price", "Tous les prix")}</option>
+              <option value="">{L3("Mọi mức giá", "Any price")}</option>
               {PRICE_BANDS.map((b) => <option key={b.key} value={b.key}>{b.label[li]}</option>)}
               {priceValue === "custom" && (
                 <option value="custom" disabled>{[minP && formatPrice(minP, lang), maxP && formatPrice(maxP, lang)].filter(Boolean).join(" – ")}</option>
@@ -228,7 +228,7 @@ export default function SearchResults() {
           <label>
             <span className="sr-only">{st("search.sort")}</span>
             <select value={sortValue} onChange={(e) => change({ sort: e.target.value })} className={`${select} w-[184px]`}
-                    title={sortValue === "complete" ? L3("Sản phẩm đủ giá, số CO₂ và ảnh lên trước, rồi CO₂ thấp nhất trong từng loại", "Products with a price, a CO₂ figure and a photo first, then each category's lowest CO₂", "Produits complets d'abord, puis le CO₂ le plus bas de chaque catégorie") : undefined}>
+                    title={sortValue === "complete" ? L3("Sản phẩm đủ giá, số CO₂ và ảnh lên trước, rồi CO₂ thấp nhất trong từng loại", "Products with a price, a CO₂ figure and a photo first, then each category's lowest CO₂") : undefined}>
               {sortOptions.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
             </select>
           </label>
@@ -248,7 +248,7 @@ export default function SearchResults() {
           {state.q && (
             <button type="button" onClick={() => openAskAi(state.q)}
                     className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#1B4332] bg-white px-3.5 py-1.5 text-[14px] font-semibold text-[#1B4332] hover:bg-[#F3F8F1]">
-              <Icon name="sparkles" size={15} />{L3("Hỏi AI về câu này", "Ask the AI about this", "Demander à l'IA")}
+              <Icon name="sparkles" size={15} />{L3("Hỏi AI về câu này", "Ask the AI about this")}
             </button>
           )}
         </div>
@@ -257,7 +257,7 @@ export default function SearchResults() {
       {status === "updating" && <div className="mt-3"><InlineSpinner label={st("search.updating")} /></div>}
 
       <section className={`mt-5 ${status === "updating" ? "opacity-60 transition-opacity" : ""}`} aria-live="polite" aria-busy={busy}
-               aria-label={L3("Sản phẩm", "Products", "Produits")}>
+               aria-label={L3("Sản phẩm", "Products")}>
         {status === "loading" && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[372px] animate-pulse rounded-[22px] border border-[#E8E4D8] bg-white" />)}
@@ -268,7 +268,7 @@ export default function SearchResults() {
         )}
         {(status === "success" || status === "updating") && data?.unsupported && (
           <EmptyState icon="info" title={st("search.unsupportedTitle", { what: st(`unsup.${data.unsupported}`) })} body={st("search.unsupportedBody")}>
-            <button type="button" className="btn-secondary" onClick={() => openAskAi(state.q)}>{L3("Hỏi AI", "Ask AI", "Demander à l'IA")}</button>
+            <button type="button" className="btn-secondary" onClick={() => openAskAi(state.q)}>{L3("Hỏi AI", "Ask AI")}</button>
           </EmptyState>
         )}
         {(status === "success" || status === "updating") && !data?.unsupported && items.length === 0 && (
@@ -284,7 +284,7 @@ export default function SearchResults() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((p) => (
                 <FindCard key={p.product_id} product={p}
-                          onCompareFull={() => setCompareNote(L3("Đã đủ 4 món để so sánh", "The comparison already has 4 products", "La comparaison a déjà 4 produits"))} />
+                          onCompareFull={() => setCompareNote(L3("Đã đủ 4 món để so sánh", "The comparison already has 4 products"))} />
               ))}
             </div>
             <Pagination page={state.page} pages={pages} onPage={onPage} st={st} />

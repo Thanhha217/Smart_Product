@@ -277,31 +277,31 @@ function WorldView({ productId }) {
     aria: T.aria, stages: T.stages, originLand: T.originLand, originPort: T.originPort, vnPort: T.vnPort,
     // just the place, not the country: the origin is an assumption the visitor sets in the
     // What-if panel, and spelling it out here crowded the Manufacture badge next to it
-    factory: L3("Nhà máy", "Factory", "Usine"),
-    coal: L3("Nhiệt điện than", "Coal power", "Centrale à charbon"),
-    vietnam: L3("Việt Nam", "Vietnam", "Vietnam"),
+    factory: L3("Nhà máy", "Factory"),
+    coal: L3("Nhiệt điện than", "Coal power"),
+    vietnam: L3("Việt Nam", "Vietnam"),
     doors: {
-      materials: L3("Mỏ khoáng", "Mine", "Mine"),
-      factory: L3("Nhà máy", "Factory", "Usine"),
-      transport: L3("Con tàu", "Ship", "Navire"),
-      use: L3("Ngôi nhà", "Home", "Maison"),
-      grid: L3("Nhà máy điện", "Power plant", "Centrale"),
-      end_of_life: L3("Trạm tái chế", "Recycling", "Recyclage"),
+      materials: L3("Mỏ khoáng", "Mine"),
+      factory: L3("Nhà máy", "Factory"),
+      transport: L3("Con tàu", "Ship"),
+      use: L3("Ngôi nhà", "Home"),
+      grid: L3("Nhà máy điện", "Power plant"),
+      end_of_life: L3("Trạm tái chế", "Recycling"),
     },
     // the green tip that rides beside each stage badge on the map (design page 1)
     tips: {
-      make: L3("Làm ra thiết bị ít CO₂", "Produce low-CO₂ devices", "Produire des appareils sobres"),
-      use: L3("Tiết kiệm điện, dùng lâu hơn", "Save power, use it longer", "Économiser, garder plus longtemps"),
-      back: L3("Tái chế vật liệu để dùng lại", "Recycle materials for reuse", "Recycler les matériaux"),
+      make: L3("Làm ra thiết bị ít CO₂", "Produce low-CO₂ devices"),
+      use: L3("Tiết kiệm điện, dùng lâu hơn", "Save power, use it longer"),
+      back: L3("Tái chế vật liệu để dùng lại", "Recycle materials for reuse"),
     },
     loop: {
-      make: L3("Sản xuất", "Manufacture", "Fabrication"),
-      move: L3("Vận chuyển", "Transport", "Transport"),
-      use: L3("Sử dụng", "Use", "Usage"),
-      back: L3("Thu hồi & tái chế", "Return & Recycle", "Retour & recyclage"),
-      recovered: L3("Vật liệu thu hồi cho sản phẩm mới", "Recovered materials for new products", "Matériaux récupérés pour de nouveaux produits"),
-      circular: L3("Vòng đời tuần hoàn", "Circular lifecycle", "Cycle de vie circulaire"),
-      circularSub: L3("Ít CO₂ hơn, ít rác điện tử hơn", "Lower CO₂, less e-waste", "Moins de CO₂, moins de déchets électroniques"),
+      make: L3("Sản xuất", "Manufacture"),
+      move: L3("Vận chuyển", "Transport"),
+      use: L3("Sử dụng", "Use"),
+      back: L3("Thu hồi & tái chế", "Return & Recycle"),
+      recovered: L3("Vật liệu thu hồi cho sản phẩm mới", "Recovered materials for new products"),
+      circular: L3("Vòng đời tuần hoàn", "Circular lifecycle"),
+      circularSub: L3("Ít CO₂ hơn, ít rác điện tử hơn", "Lower CO₂, less e-waste"),
     },
   };
   const side = (topic || tour) && wide;   // a side panel is open: keep controls out from under it
@@ -317,7 +317,7 @@ function WorldView({ productId }) {
   const stageValue = (key) => (simStages[key] === null || simStages[key] === undefined
     ? (share[key] === undefined ? null : `${formatNum(share[key], lang, 0)}%`)
     : `${formatKg(simStages[key], lang)} kg`);
-  const stageNote = lc.measured ? null : L3("ước tính", "estimate", "estimation");
+  const stageNote = lc.measured ? null : L3("ước tính", "estimate");
   const TOPIC_SCENE = { materials: "mine", factory: "factory", transport: sceneFor("transport", sc), use: "home", grid: sceneFor("grid", sc), end_of_life: "recycle", wefe: "city_wefe" };
   const imageFor = (t) => (TOPIC_SCENE[t] ? art[TOPIC_SCENE[t]] || null : null);
 
@@ -330,7 +330,7 @@ function WorldView({ productId }) {
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#2E7D4F]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#3FA0B8]" aria-hidden="true" />
-              {L3("Tổng quan · Thế giới CO₂ của sản phẩm", "Overview · The product's CO₂ world", "Vue d'ensemble · Le monde CO₂ du produit")}
+              {L3("Tổng quan · Thế giới CO₂ của sản phẩm", "Overview · The product's CO₂ world")}
             </p>
             <h1 className="mt-1 font-display text-[28px] sm:text-[34px] font-semibold leading-tight text-[#1E2B22]">{p.name}</h1>
           </div>
@@ -348,14 +348,14 @@ function WorldView({ productId }) {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#EFEBDF]">
           {/* one line in every language, so the map below does not jump when the language changes */}
           <p className="min-w-0 flex-1 truncate text-[14.5px] font-semibold text-[#B45309]"
-             title={L3("Bấm vào nhà máy, con tàu, ngôi nhà… để bước vào bên trong", "Tap the factory, the ship, the house… to step inside", "Touchez l'usine, le navire, la maison… pour entrer à l'intérieur")}>
-            👆 {L3("Bấm vào nhà máy, con tàu, ngôi nhà… để bước vào bên trong", "Tap the factory, the ship, the house… to step inside", "Touchez l'usine, le navire, la maison… pour entrer à l'intérieur")}
+             title={L3("Bấm vào nhà máy, con tàu, ngôi nhà… để bước vào bên trong", "Tap the factory, the ship, the house… to step inside")}>
+            👆 {L3("Bấm vào nhà máy, con tàu, ngôi nhà… để bước vào bên trong", "Tap the factory, the ship, the house… to step inside")}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => { setGreenOpen(!greenOpen); setSimOpen(false); }} aria-expanded={greenOpen}
                     className="inline-flex items-center gap-2 rounded-full bg-[#1F6B43] px-4 py-2 text-[14.5px] font-bold text-white hover:bg-[#17522f]">
               <span aria-hidden="true">🍃</span>
-              {L3("Mẹo sống xanh", "Green tips", "Astuces sobres")}
+              {L3("Mẹo sống xanh", "Green tips")}
             </button>
             <button type="button" onClick={() => { setSimOpen(!simOpen); setGreenOpen(false); }} aria-expanded={simOpen}
                     className="inline-flex items-center gap-2 rounded-full bg-[#1B2F45] px-4 py-2 text-[14.5px] font-bold text-white hover:bg-[#243e5a]">
@@ -366,7 +366,7 @@ function WorldView({ productId }) {
             </button>
             <button type="button" onClick={() => { setTopic(null); setTour(true); }}
                     className="inline-flex items-center gap-2 rounded-full bg-[#E0700E] px-4 py-2 text-[14.5px] font-bold text-white hover:bg-[#c96209]">
-              ▶ {L3("Giải thích từng bước", "Guided explanation", "Explication pas à pas")}
+              ▶ {L3("Giải thích từng bước", "Guided explanation")}
             </button>
             <span className="mx-1 h-6 w-px bg-[#E3DFD3]" aria-hidden="true" />
             <button type="button" onClick={() => setAskMode(!askMode)} aria-pressed={askMode} title={askMode ? T.askModeOn : T.askMode}
@@ -400,7 +400,7 @@ function WorldView({ productId }) {
             <div className="absolute z-20 right-3 top-3 w-[min(360px,calc(100%-24px))] max-h-[calc(100%-24px)] overflow-y-auto rounded-[24px] shadow-2xl">
               <button type="button" onClick={() => setGreenOpen(false)}
                       className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[#1E2B22] hover:bg-white"
-                      aria-label={L3("Đóng", "Close", "Fermer")}>×</button>
+                      aria-label={L3("Đóng", "Close")}>×</button>
               <GreenPanel d={d} base={base} sc={sc} setSc={setSc} lang={lang} lifestyleOnly
                           onRecycle={(e) => { setGreenOpen(false); choose("end_of_life", e?.currentTarget?.getBoundingClientRect?.() || null); }} />
             </div>
@@ -425,8 +425,7 @@ function WorldView({ productId }) {
           </p>
           <nav aria-label="stages" className="flex max-w-full overflow-x-auto rounded-full border border-[#E3DFD3] bg-white"
                title={lc.measured ? undefined : L3("Số từng chặng = tổng × tỷ lệ điển hình của loại (ước tính)",
-                                                   "Stage figures = total × the category's typical shares (estimate)",
-                                                   "Chiffres par étape = total × parts typiques de la catégorie (estimation)")}>
+                                                   "Stage figures = total × the category's typical shares (estimate)")}>
             {RAIL.map((st, i) => {
               const kg = st === "materials" ? null : tw[st];
               return (
@@ -434,7 +433,7 @@ function WorldView({ productId }) {
                         onClick={(e) => { e.stopPropagation(); choose(st, e.currentTarget.getBoundingClientRect()); }}
                         className={`whitespace-nowrap px-4 py-2 text-[15px] font-semibold transition ${i > 0 ? "border-l border-[#E3DFD3]" : ""} ${focus === st ? "bg-[#1B2F45] text-white" : "text-[#33403A] hover:bg-[#F3F8F1]"}`}>
                   {T.stages[st]}{kg !== null && kg !== undefined ? <span className={`ml-1.5 font-bold ${focus === st ? "text-emerald-200" : "text-[#1F6B43]"}`}>{formatKg(kg, lang)}</span> : null}
-                  {st === "materials" && <span className={`ml-1.5 text-[12.5px] font-normal ${focus === st ? "text-white/75" : "text-[#8A9186]"}`}>{L3("gộp trong SX →", "in production →", "inclus →")}</span>}
+                  {st === "materials" && <span className={`ml-1.5 text-[12.5px] font-normal ${focus === st ? "text-white/75" : "text-[#8A9186]"}`}>{L3("gộp trong SX →", "in production →")}</span>}
                 </button>
               );
             })}
@@ -484,7 +483,7 @@ function WorldHome() {
     <div role="status" aria-live="polite" className="grid place-items-center min-h-[70vh] bg-[#eef6fb] text-[#4b5563]">
       <span className="inline-flex items-center gap-3 text-[16px]">
         <span className="w-5 h-5 rounded-full border-2 border-[#2E7D4F] border-t-transparent animate-spin" aria-hidden="true" />
-        {L3("Đang mở thế giới CO₂…", "Opening the CO₂ world…", "Ouverture du monde CO₂…")}
+        {L3("Đang mở thế giới CO₂…", "Opening the CO₂ world…")}
       </span>
     </div>
   );

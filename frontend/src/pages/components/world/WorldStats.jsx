@@ -54,14 +54,14 @@ export default function WorldStats({ d, lc, lang, t, stages, onFormula, onCatego
 
   return (
     <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
-      <Tile dark label={L3("CO₂ cả vòng đời", "Whole-life CO₂", "CO₂ cycle de vie")}>
+      <Tile dark label={L3("CO₂ cả vòng đời", "Whole-life CO₂")}>
         {isNum(kg) ? (
           <p className="mt-1 font-display leading-none">
             <span className="text-[34px] font-bold">{formatKg(kg, lang)}</span>
             <span className="ml-1.5 text-[14px] font-semibold text-[#C7E0CE]">kg CO₂e</span>
           </p>
         ) : (
-          <p className="mt-1.5 text-[16px] font-semibold text-[#C7E0CE]">{L3("Chưa có số", "No figure", "Pas de chiffre")}</p>
+          <p className="mt-1.5 text-[16px] font-semibold text-[#C7E0CE]">{L3("Chưa có số", "No figure")}</p>
         )}
         <span className={`mt-2.5 inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${
           published ? "bg-[#DCEFE0] text-[#17422C]" : "bg-white/15 text-white"}`}>
@@ -69,37 +69,37 @@ export default function WorldStats({ d, lc, lang, t, stages, onFormula, onCatego
         </span>
       </Tile>
 
-      <Tile accent={lowest} onClick={onCategory} label={L3("So với cùng loại", "Vs. its category", "Vs. sa catégorie")}
+      <Tile accent={lowest} onClick={onCategory} label={L3("So với cùng loại", "Vs. its category")}
             badge={lowest && isNum(stats?.n) ? (
               <span className="shrink-0 rounded-full bg-[#FBEFD3] px-2 py-0.5 text-[11.5px] font-bold text-[#8A5A00]">
-                {L3(`Thấp nhất trong ${formatNum(stats.n, lang, 0)}`, `Lowest of ${formatNum(stats.n, lang, 0)}`, `Le plus bas sur ${formatNum(stats.n, lang, 0)}`)}
+                {L3(`Thấp nhất trong ${formatNum(stats.n, lang, 0)}`, `Lowest of ${formatNum(stats.n, lang, 0)}`)}
               </span>
             ) : null}>
         {delta === null ? (
-          <p className="mt-1.5 text-[15px] text-[#6B7468]">{L3("Chưa so sánh được", "Nothing to compare with", "Rien à comparer")}</p>
+          <p className="mt-1.5 text-[15px] text-[#6B7468]">{L3("Chưa so sánh được", "Nothing to compare with")}</p>
         ) : (
           <>
             <p className={`mt-1 font-display text-[34px] font-bold leading-none ${delta <= 0 ? "text-[#1F6B43]" : "text-[#B4532F]"}`}>
               {delta <= 0 ? "−" : "+"}{formatNum(Math.abs(delta), lang, 0)}%
             </p>
             <p className="mt-1 text-[12.5px] leading-snug text-[#55604F]">
-              {delta <= 0 ? L3("dưới mức giữa của loại", "below the category median", "sous la médiane de la catégorie")
-                          : L3("trên mức giữa của loại", "above the category median", "au-dessus de la médiane")}
-              {" "}{L3("là", "of", "de")} {formatKg(median, lang)} kg
+              {delta <= 0 ? L3("dưới mức giữa của loại", "below the category median")
+                          : L3("trên mức giữa của loại", "above the category median")}
+              {" "}{L3("là", "of")} {formatKg(median, lang)} kg
             </p>
             {place !== null && <Meter pct={place} color={delta <= 0 ? "#2E7D4F" : "#D08A2C"} />}
           </>
         )}
       </Tile>
 
-      <Tile label={L3("Điểm xanh", "Green score", "Score vert")}>
+      <Tile label={L3("Điểm xanh", "Green score")}>
         {isNum(p?.green_score) ? (
           <>
             <p className="mt-1 font-display leading-none" style={{ color: greenColor(p.green_score) }}>
               <span className="text-[34px] font-bold">{formatNum(p.green_score, lang, 1)}</span>
               <span className="ml-1 text-[16px] font-semibold text-[#8A9186]">/ 5</span>
             </p>
-            <p className="mt-1 text-[12.5px] text-[#55604F]">{L3("trong cùng loại", "in its category", "dans sa catégorie")}</p>
+            <p className="mt-1 text-[12.5px] text-[#55604F]">{L3("trong cùng loại", "in its category")}</p>
             <span className="mt-2.5 flex gap-1" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <span key={i} className="h-1.5 flex-1 rounded-full bg-[#EFEBDF] overflow-hidden">
@@ -112,30 +112,30 @@ export default function WorldStats({ d, lc, lang, t, stages, onFormula, onCatego
         ) : <p className="mt-1.5 text-[15px] text-[#6B7468]">—</p>}
       </Tile>
 
-      <Tile label={L3("Chặng nặng nhất", "Biggest source", "Étape dominante")}>
+      <Tile label={L3("Chặng nặng nhất", "Biggest source")}>
         {top ? (
           <>
             <p className="mt-1 font-display text-[22px] font-semibold leading-tight text-[#1E2B22]">{stages[top.key] || top.key}</p>
             <p className="mt-0.5 text-[12.5px] text-[#55604F]">
               {isNum(top.kg) && <b className="text-[#1F6B43]">{formatKg(top.kg, lang)} kg</b>}
               {isNum(top.kg) && " · "}
-              {L3(`${formatNum(top.pct, lang, 0)}% của tổng`, `${formatNum(top.pct, lang, 0)}% of the total`, `${formatNum(top.pct, lang, 0)}% du total`)}
+              {L3(`${formatNum(top.pct, lang, 0)}% của tổng`, `${formatNum(top.pct, lang, 0)}% of the total`)}
             </p>
             <Meter pct={top.pct ?? 0} color="#1F6B43" />
           </>
         ) : <p className="mt-1.5 text-[15px] text-[#6B7468]">—</p>}
       </Tile>
 
-      <Tile label={L3("Độ tin cậy", "Confidence", "Fiabilité")}>
+      <Tile label={L3("Độ tin cậy", "Confidence")}>
         {isNum(confidence) ? (
           <>
             <p className="mt-1 font-display text-[34px] font-bold leading-none text-[#1E2B22]">{formatNum(confidence * 100, lang, 0)}%</p>
             {onFormula
               ? <button type="button" onClick={onFormula} className="mt-1 inline-block text-[12.5px] font-semibold text-[#1F5D3A] hover:underline">
-                  {L3("Cách tính ra số này", "How it's calculated", "Comment c'est calculé")} →
+                  {L3("Cách tính ra số này", "How it's calculated")} →
                 </button>
               : <Link to={`/method?product=${p.product_id}`} className="mt-1 inline-block text-[12.5px] font-semibold text-[#1F5D3A] hover:underline">
-                  {L3("Cách tính ra số này", "How it's calculated", "Comment c'est calculé")} →
+                  {L3("Cách tính ra số này", "How it's calculated")} →
                 </Link>}
             <Meter pct={confidence * 100} color={confidence >= 0.7 ? "#2E7D4F" : confidence >= 0.45 ? "#D08A2C" : "#C2613C"} />
           </>
@@ -149,20 +149,20 @@ export default function WorldStats({ d, lc, lang, t, stages, onFormula, onCatego
 export function GoFurther({ productId, lang, listed }) {
   const L3 = tri(lang);
   const cards = [
-    { to: `/story/${productId}`, icon: "📖", title: L3("Sách CO₂", "CO₂ book", "Livre CO₂"),
-      sub: L3("Câu chuyện của sản phẩm này, từng trang một", "This product's story, page by page", "L'histoire de ce produit, page par page") },
-    { to: `/method?product=${productId}`, icon: "🧮", title: L3("Phương pháp CO₂", "CO₂ method", "Méthode CO₂"),
-      sub: L3("Công thức đằng sau con số", "The formula behind the figure", "La formule derrière le chiffre") },
-    { to: "/search", icon: "🔍", title: L3("Tìm sản phẩm", "Find products", "Trouver des produits"),
+    { to: `/story/${productId}`, icon: "📖", title: L3("Sách CO₂", "CO₂ book"),
+      sub: L3("Câu chuyện của sản phẩm này, từng trang một", "This product's story, page by page") },
+    { to: `/method?product=${productId}`, icon: "🧮", title: L3("Phương pháp CO₂", "CO₂ method"),
+      sub: L3("Công thức đằng sau con số", "The formula behind the figure") },
+    { to: "/search", icon: "🔍", title: L3("Tìm sản phẩm", "Find products"),
       sub: isNum(listed)
-        ? L3(`${formatNum(listed, lang, 0)} sản phẩm từ các cửa hàng Việt Nam`, `${formatNum(listed, lang, 0)} products from Vietnamese stores`, `${formatNum(listed, lang, 0)} produits de magasins vietnamiens`)
-        : L3("Sản phẩm từ các cửa hàng Việt Nam", "Products from Vietnamese stores", "Produits de magasins vietnamiens") },
-    { to: "/assistant", icon: "✨", title: L3("Hỏi AI", "Ask AI", "Demander à l'IA"),
-      sub: L3("Nói bạn cần gì, nhận gợi ý ít CO₂", "Say what you need, get a low-CO₂ pick", "Dites ce qu'il vous faut, obtenez un choix sobre") },
+        ? L3(`${formatNum(listed, lang, 0)} sản phẩm từ các cửa hàng Việt Nam`, `${formatNum(listed, lang, 0)} products from Vietnamese stores`)
+        : L3("Sản phẩm từ các cửa hàng Việt Nam", "Products from Vietnamese stores") },
+    { to: "/assistant", icon: "✨", title: L3("Hỏi AI", "Ask AI"),
+      sub: L3("Nói bạn cần gì, nhận gợi ý ít CO₂", "Say what you need, get a low-CO₂ pick") },
   ];
   return (
-    <section aria-label={L3("Đi tiếp", "Go further", "Aller plus loin")}>
-      <h2 className="font-display text-[22px] font-semibold text-[#1E2B22]">{L3("Đi tiếp", "Go further", "Aller plus loin")}</h2>
+    <section aria-label={L3("Đi tiếp", "Go further")}>
+      <h2 className="font-display text-[22px] font-semibold text-[#1E2B22]">{L3("Đi tiếp", "Go further")}</h2>
       <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
           <Link key={c.to} to={c.to}

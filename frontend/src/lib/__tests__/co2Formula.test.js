@@ -48,7 +48,7 @@ describe("co2Explanation", () => {
     expect(flat.inputs.map((i) => i.key)).toEqual(["m"]);
 
     const sized = co2Explanation({ ...base, formula: { method: "category_model",
-      detail: { category: "laptop", n_refs: 467, category_median_kg: 255.5, screen_inch: 15.6, ref_inch: 14, slope: 0.53 } } }, "fr");
+      detail: { category: "laptop", n_refs: 467, category_median_kg: 255.5, screen_inch: 15.6, ref_inch: 14, slope: 0.53 } } }, "vi");
     expect(text(sized.symbolic)).toBe("CO₂ = M × ( s ÷ s₀ )b");
     expect(text(sized.filled)).toBe("= 255,5 × ( 15,6 ÷ 14 )0,53");
     expect(sized.inputs.map((i) => i.key)).toEqual(["m", "s", "s0", "b"]);

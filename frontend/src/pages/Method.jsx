@@ -28,7 +28,7 @@ function ProductPicker({ options, current, onPick, lang }) {
   const L3 = tri(lang);
   if (!options.length) return null;
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={L3("Chọn sản phẩm làm ví dụ", "Choose the example product", "Choisir le produit exemple")}>
+    <div className="flex flex-wrap gap-2" role="group" aria-label={L3("Chọn sản phẩm làm ví dụ", "Choose the example product")}>
       {options.map((p) => {
         const on = p.product_id === current;
         return (
@@ -37,7 +37,7 @@ function ProductPicker({ options, current, onPick, lang }) {
             <ProductThumb product={p} size={36} standIn={false} />
             <span className="min-w-0">
               <span className="line-clamp-1 block text-[14px] font-semibold text-[#1E2B22]">{p.name}</span>
-              <span className="block text-[13px] text-[#6B7468]">{p.co2e_kg !== null ? `${formatKg(p.co2e_kg, lang)} kg CO₂e` : L3("chưa có số", "no figure", "pas de chiffre")}</span>
+              <span className="block text-[13px] text-[#6B7468]">{p.co2e_kg !== null ? `${formatKg(p.co2e_kg, lang)} kg CO₂e` : L3("chưa có số", "no figure")}</span>
             </span>
           </button>
         );
@@ -129,27 +129,26 @@ export default function Method() {
   const chip = (on) => `inline-flex h-[42px] items-center gap-2 rounded-full border px-4 text-[15.5px] font-medium transition disabled:opacity-50 ${on ? "border-[#1B4332] bg-[#1B4332] text-white" : "border-[#DCD7C9] bg-white text-[#1E2B22] hover:border-[#2E7D4F]"}`;
   const input = "h-11 w-full rounded-[12px] border border-[#DCD7C9] bg-white px-3 text-[15px] focus:border-[#2E7D4F] focus:outline-none";
 
-  const viewLabel = scenario === "formula" ? L3("Công thức chung", "The general formula", "La formule générale")
-    : scenario === "none" ? L3("Minh họa: không có dữ liệu", "Illustration: no data", "Illustration : aucune donnée")
-    : scenario === "custom" ? L3("Số liệu của bạn", "Your own numbers", "Vos propres chiffres")
+  const viewLabel = scenario === "formula" ? L3("Công thức chung", "The general formula")
+    : scenario === "none" ? L3("Minh họa: không có dữ liệu", "Illustration: no data")
+    : scenario === "custom" ? L3("Số liệu của bạn", "Your own numbers")
     : product?.name || "…";
 
   return (
     <main className="page-wrap flex max-w-[1180px] flex-col gap-7 py-7 pb-28">
       <header className="flex flex-wrap items-end justify-between gap-5 lg:flex-nowrap">
         <div className="min-w-0 max-w-[660px] lg:flex-1">
-          <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#2E7D4F]">{L3("CO₂ method", "CO₂ method", "Méthode CO₂")}</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#2E7D4F]">{L3("CO₂ method", "CO₂ method")}</p>
           <h1 className="mt-2 max-w-[580px] font-display text-[38px] font-semibold leading-[1.1] text-[#1E2B22] sm:text-[48px]">
-            {L3("Một con số CO₂ được tính như thế nào", "How a CO₂ number is worked out", "Comment un chiffre CO₂ est calculé")}
+            {L3("Một con số CO₂ được tính như thế nào", "How a CO₂ number is worked out")}
           </h1>
           <p className="mt-3 text-[17.5px] leading-relaxed text-[#55604F]">
             {L3("Bốn nguồn, thử lần lượt từ trên xuống. Dừng ở nguồn đầu tiên dùng được. Bậc càng cao, con số càng đáng tin. Không bao giờ đoán.",
-                "Four sources, tried from the top. We stop at the first one that works. The higher the rung, the more we trust the number. Nothing is ever guessed.",
-                "Quatre sources, essayées du haut vers le bas. On s'arrête à la première qui fonctionne. Plus l'échelon est haut, plus le chiffre est fiable. Rien n'est deviné.")}
+                "Four sources, tried from the top. We stop at the first one that works. The higher the rung, the more we trust the number. Nothing is ever guessed.")}
           </p>
           <button type="button" onClick={() => { choose("formula"); toLadder(); }}
                   className="mt-4 inline-flex h-[42px] items-center gap-2 rounded-full border border-[#2E7D4F] bg-[#EEF5EF] px-4 text-[15.5px] font-medium text-[#1B4332] hover:bg-[#E3F0E5]">
-            <FBadge />{L3("Xem công thức chung", "See the general formula", "Voir la formule générale")}
+            <FBadge />{L3("Xem công thức chung", "See the general formula")}
           </button>
         </div>
         <div className="relative min-w-0 max-w-full lg:shrink-0">
@@ -159,19 +158,19 @@ export default function Method() {
                 : <DeviceIcon name={product?.category || data.example?.product?.category || "other"} size={22} tint={false} />}
             </span>
             <div className="min-w-0 max-w-[230px] flex-1">
-              <p className="text-[13px] text-[#6B7468]">{L3("Ví dụ đang xem", "Now showing", "Exemple affiché")}</p>
+              <p className="text-[13px] text-[#6B7468]">{L3("Ví dụ đang xem", "Now showing")}</p>
               <p className="truncate text-[15.5px] font-semibold text-[#1E2B22]" title={product?.name}>{viewLabel}</p>
             </div>
             <button type="button" onClick={() => setPicking(!picking)} aria-expanded={picking}
                     className="shrink-0 rounded-full border border-[#1B4332] px-4 py-2 text-[15px] font-semibold text-[#1B4332] hover:bg-[#F3F8F1]">
-              {L3("Đổi", "Change", "Changer")}
+              {L3("Đổi", "Change")}
             </button>
           </div>
           {picking && (
             <div className="absolute right-0 z-30 mt-2 w-[min(92vw,560px)] rounded-2xl border border-[#E8E4D8] bg-white p-3 shadow-xl">
-              <p className="px-1 pb-2 text-[14px] text-[#6B7468]">{L3("Sản phẩm thật trong dữ liệu.", "Real products from the catalogue.", "Des produits réels du catalogue.")}</p>
+              <p className="px-1 pb-2 text-[14px] text-[#6B7468]">{L3("Sản phẩm thật trong dữ liệu.", "Real products from the catalogue.")}</p>
               {options.length === 0
-                ? <InlineSpinner label={L3("Đang tải sản phẩm", "Loading products", "Chargement des produits")} />
+                ? <InlineSpinner label={L3("Đang tải sản phẩm", "Loading products")} />
                 : <ProductPicker options={options} current={chosen} onPick={(id) => { pick(id); setPicking(false); }} lang={lang} />}
             </div>
           )}
@@ -180,55 +179,54 @@ export default function Method() {
 
       <section className="rounded-[22px] border border-[#E6E2D6] bg-white p-5" aria-labelledby="try">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 id="try" className="mr-1 text-[18px] font-semibold text-[#1E2B22]">{L3("Thử với sản phẩm của bạn", "Try it with your product", "Essayez avec votre produit")}</h2>
+          <h2 id="try" className="mr-1 text-[18px] font-semibold text-[#1E2B22]">{L3("Thử với sản phẩm của bạn", "Try it with your product")}</h2>
           <button type="button" onClick={() => choose("formula")} aria-pressed={scenario === "formula"}
                   className={`inline-flex h-[42px] items-center gap-2 rounded-full border px-3.5 text-[15.5px] font-medium transition ${scenario === "formula" ? "border-[#1B4332] bg-[#1B4332] text-white" : "border-[#2E7D4F] bg-[#EEF5EF] text-[#1B4332] hover:bg-[#E3F0E5]"}`}>
-            <FBadge dark={scenario === "formula"} />{L3("Công thức", "Formula", "Formule")}
+            <FBadge dark={scenario === "formula"} />{L3("Công thức", "Formula")}
           </button>
           <button type="button" onClick={() => choose("example")} aria-pressed={scenario === "example"} className={chip(scenario === "example")} disabled={!data.example}>
-            {exampleName ? `${shortName(exampleName, 3)} ${L3("(ví dụ thật)", "(real example)", "(exemple réel)")}` : "…"}
+            {exampleName ? `${shortName(exampleName, 3)} ${L3("(ví dụ thật)", "(real example)")}` : "…"}
           </button>
           <button type="button" onClick={() => choose("published")} aria-pressed={scenario === "published"} className={chip(scenario === "published")} disabled={!data.published}
-                  title={data.published?.product?.name}>{L3("Có số công bố", "Published figure", "Chiffre publié")}</button>
+                  title={data.published?.product?.name}>{L3("Có số công bố", "Published figure")}</button>
           <button type="button" onClick={() => choose("similar")} aria-pressed={scenario === "similar"} className={chip(scenario === "similar")} disabled={!data.similar}
-                  title={data.similar?.product?.name}>{L3("Có sản phẩm tương tự", "Similar products", "Produits similaires")}</button>
+                  title={data.similar?.product?.name}>{L3("Có sản phẩm tương tự", "Similar products")}</button>
           <button type="button" onClick={() => choose("none")} aria-pressed={scenario === "none"} className={chip(scenario === "none")}>
-            {L3("Không có dữ liệu", "No data", "Aucune donnée")}
+            {L3("Không có dữ liệu", "No data")}
           </button>
           {custom && (
             <button type="button" onClick={() => choose("custom")} aria-pressed={scenario === "custom"} className={chip(scenario === "custom")}>
-              {L3("Số của bạn", "Your numbers", "Vos chiffres")}
+              {L3("Số của bạn", "Your numbers")}
             </button>
           )}
           <button type="button" onClick={() => { setRunning(false); setTimeout(() => setRunning(true), 0); toLadder(); }} disabled={running || !ladderReady || scenario === "formula"}
                   className="ml-auto inline-flex h-[44px] items-center gap-2 rounded-[12px] bg-[#1B4332] px-5 text-[15.5px] font-semibold text-white hover:bg-[#143D26] disabled:cursor-not-allowed disabled:opacity-50">
             <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2v12L14 8z" fill="currentColor" /></svg>
-            {running ? L3("Đang chạy…", "Running…", "En cours…") : L3("Chạy minh họa", "Run the demo", "Lancer la démo")}
+            {running ? L3("Đang chạy…", "Running…") : L3("Chạy minh họa", "Run the demo")}
           </button>
         </div>
         <button type="button" onClick={() => setOwnOpen(!ownOpen)} aria-expanded={ownOpen}
                 className="mt-4 text-[15px] font-semibold text-[#1B4332] hover:underline">
-          {L3("Nhập số liệu của riêng bạn", "Enter your own numbers", "Saisir vos propres chiffres")} {ownOpen ? "▴" : ""}
+          {L3("Nhập số liệu của riêng bạn", "Enter your own numbers")} {ownOpen ? "▴" : ""}
         </button>
         {ownOpen && (
           <form className="mt-3 grid gap-3 md:grid-cols-[1fr_1.4fr_1fr_auto] md:items-end"
                 onSubmit={(e) => { e.preventDefault(); setCustom({ ...own }); setRunning(false); setScenario("custom"); syncUrl({ case: null }); }}>
-            <label className="text-[13.5px] text-[#55604F]">{L3("1 · Số hãng công bố (kg)", "1 · Published figure (kg)", "1 · Chiffre publié (kg)")}
-              <input className={`${input} mt-1`} inputMode="decimal" value={own.pub} onChange={(e) => setOwn({ ...own, pub: e.target.value })} placeholder={L3("để trống nếu không có", "leave empty if none", "vide si aucun")} />
+            <label className="text-[13.5px] text-[#55604F]">{L3("1 · Số hãng công bố (kg)", "1 · Published figure (kg)")}
+              <input className={`${input} mt-1`} inputMode="decimal" value={own.pub} onChange={(e) => setOwn({ ...own, pub: e.target.value })} placeholder={L3("để trống nếu không có", "leave empty if none")} />
             </label>
-            <label className="text-[13.5px] text-[#55604F]">{L3("2 · CO₂ sản phẩm giống (kg, tối đa 5)", "2 · CO₂ of similar products (kg, up to 5)", "2 · CO₂ de produits proches (kg, 5 max)")}
-              <input className={`${input} mt-1`} value={own.refs} onChange={(e) => setOwn({ ...own, refs: e.target.value })} placeholder={L3("VD: 11; 13,5; 9", "e.g. 11; 13.5; 9", "ex. 11 ; 13,5 ; 9")} />
+            <label className="text-[13.5px] text-[#55604F]">{L3("2 · CO₂ sản phẩm giống (kg, tối đa 5)", "2 · CO₂ of similar products (kg, up to 5)")}
+              <input className={`${input} mt-1`} value={own.refs} onChange={(e) => setOwn({ ...own, refs: e.target.value })} placeholder={L3("VD: 11; 13,5; 9", "e.g. 11; 13.5; 9")} />
             </label>
-            <label className="text-[13.5px] text-[#55604F]">{L3("3 · Trung vị danh mục (kg)", "3 · Category median (kg)", "3 · Médiane de catégorie (kg)")}
+            <label className="text-[13.5px] text-[#55604F]">{L3("3 · Trung vị danh mục (kg)", "3 · Category median (kg)")}
               <input className={`${input} mt-1`} inputMode="decimal" value={own.med} onChange={(e) => setOwn({ ...own, med: e.target.value })} placeholder="6,8" />
             </label>
             <button type="submit" className="h-11 rounded-[12px] bg-[#1B4332] px-5 text-[15px] font-semibold text-white hover:bg-[#143D26]">
-              {L3("Đi qua thang", "Run the ladder", "Parcourir l'échelle")}
+              {L3("Đi qua thang", "Run the ladder")}
             </button>
             <p className="text-[13px] text-[#6B7468] md:col-span-4">
               {L3("Cùng quy tắc với hệ thống: ô đầu tiên có số sẽ quyết định. Đây là minh họa, không phải số của sản phẩm nào; độ giống ≥ 0,66 do bạn tự bảo đảm.",
-                  "The same rules as the system: the first box with a number decides. This is an illustration, not any product's figure; you vouch for the ≥ 0.66 similarity.",
-                  "Mêmes règles que le système : la première case remplie décide. C'est une illustration ; la similarité ≥ 0,66 est à votre charge.")}
+                  "The same rules as the system: the first box with a number decides. This is an illustration, not any product's figure; you vouch for the ≥ 0.66 similarity.")}
             </p>
           </form>
         )}
@@ -236,7 +234,7 @@ export default function Method() {
 
       {failed && <ErrorState body={X.errorBody} onRetry={() => setChosen((c) => c)} />}
 
-      <section id="ladder" className="scroll-mt-24" aria-label={L3("Thang phương pháp", "The method ladder", "L'échelle de la méthode")}>
+      <section id="ladder" className="scroll-mt-24" aria-label={L3("Thang phương pháp", "The method ladder")}>
         {ladderReady
           ? <MethodLadder co2={viewed} scenario={scenario} custom={custom} onSeeCalc={seeCalc} running={running} onRunEnd={() => setRunning(false)} />
           : !failed && <div className="h-[520px] animate-pulse rounded-3xl bg-[#F1EEE4]" />}
@@ -245,13 +243,13 @@ export default function Method() {
       {viewed && typeof product?.co2e_kg === "number" && (
         <section id="calc" className="grid scroll-mt-24 items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div>
-            <h2 className="font-display text-[24px] font-semibold text-[#1E2B22]">{L3("Phép tính đầy đủ", "The full calculation", "Le calcul complet")}</h2>
-            <p className="mb-3 text-[15px] text-[#55604F]">{L3("Nguồn dữ liệu, các giá trị đầu vào, phép thay số và giới hạn.", "The data source, the input values, the substitution and the limits.", "La source, les valeurs utilisées, la substitution et les limites.")}</p>
+            <h2 className="font-display text-[24px] font-semibold text-[#1E2B22]">{L3("Phép tính đầy đủ", "The full calculation")}</h2>
+            <p className="mb-3 text-[15px] text-[#55604F]">{L3("Nguồn dữ liệu, các giá trị đầu vào, phép thay số và giới hạn.", "The data source, the input values, the substitution and the limits.")}</p>
             <Co2Explainer co2={viewed} open compact />
           </div>
           <div>
-            <h2 className="font-display text-[24px] font-semibold text-[#1E2B22]">{L3("Con số trải qua vòng đời", "Across the lifecycle", "Sur le cycle de vie")}</h2>
-            <p className="mb-3 text-[15px] text-[#55604F]">{L3("Mỗi giai đoạn là gì, vì sao phát thải và bạn làm được gì.", "What each stage is, why it emits and what you can do.", "Ce qu'est chaque étape, pourquoi elle émet et ce que vous pouvez faire.")}</p>
+            <h2 className="font-display text-[24px] font-semibold text-[#1E2B22]">{L3("Con số trải qua vòng đời", "Across the lifecycle")}</h2>
+            <p className="mb-3 text-[15px] text-[#55604F]">{L3("Mỗi giai đoạn là gì, vì sao phát thải và bạn làm được gì.", "What each stage is, why it emits and what you can do.")}</p>
             <LifecycleJourney lifecycle={viewed.lifecycle} compact />
           </div>
         </section>

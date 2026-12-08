@@ -55,7 +55,7 @@ export function GlobalAskAi() {
   const names = compare.map((p) => shortName(p.name));
   const fromPage = location.pathname === "/search" ? new URLSearchParams(location.search).get("q") || ""
     : location.pathname === "/compare" && names.length >= 2
-      ? L3(`So sánh ${names.join(" và ")}: nên chọn món nào?`, `Compare ${names.join(" and ")}: which one should I choose?`, `Comparer ${names.join(" et ")} : lequel choisir ?`)
+      ? L3(`So sánh ${names.join(" và ")}: nên chọn món nào?`, `Compare ${names.join(" and ")}: which one should I choose?`)
       : "";
   return <AskAiDock open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}
                     initial={preset.text || fromPage} prefillKey={preset.n} />;
@@ -109,19 +109,18 @@ export default function AskAiDock({ open, onOpen, onClose, initial = "", prefill
           <div className="flex items-start justify-between gap-3">
             <div>
               <p id="ask-ai-title" className="flex items-center gap-1.5 font-display text-[21px] font-semibold text-[#1E2B22]">
-                <Icon name="sparkles" size={18} className="text-[#2E7D4F]" />{L3("Hỏi AI", "Ask AI", "Demander à l'IA")}
+                <Icon name="sparkles" size={18} className="text-[#2E7D4F]" />{L3("Hỏi AI", "Ask AI")}
               </p>
               <p className="mt-0.5 text-[13.5px] leading-snug text-[#55604F]">
                 {L3("Nói nhu cầu, ngân sách và điều bạn quan tâm. AI tìm trong dữ liệu thật và giải thích vì sao nên chọn.",
-                    "Say what you need, your budget and what matters. The AI searches the real catalogue and explains its choice.",
-                    "Dites votre besoin, votre budget et ce qui compte. L'IA cherche dans le vrai catalogue et explique son choix.")}
+                    "Say what you need, your budget and what matters. The AI searches the real catalogue and explains its choice.")}
               </p>
             </div>
             <button type="button" onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#55604F] hover:bg-[#F3F1EA]"
-                    aria-label={L3("Đóng", "Close", "Fermer")}><Icon name="close" size={17} /></button>
+                    aria-label={L3("Đóng", "Close")}><Icon name="close" size={17} /></button>
           </div>
           <form className="mt-3" onSubmit={(e) => { e.preventDefault(); ask(); }} aria-busy={loading}>
-            <label htmlFor="ask-ai-text" className="sr-only">{L3("Câu hỏi", "Your question", "Votre question")}</label>
+            <label htmlFor="ask-ai-text" className="sr-only">{L3("Câu hỏi", "Your question")}</label>
             <textarea id="ask-ai-text" ref={box} rows={3} value={text} disabled={loading}
                       onChange={(e) => { setText(e.target.value); if (error) setError(null); }}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } }}
@@ -138,17 +137,17 @@ export default function AskAiDock({ open, onOpen, onClose, initial = "", prefill
               <VoiceInput disabled={loading} onTranscript={(t) => setText((m) => (m ? `${m} ${t}` : t))} />
               <button type="submit" disabled={loading || !text.trim()}
                       className="ml-auto inline-flex h-11 items-center gap-2 rounded-[12px] bg-[#1B4332] px-4 text-[15px] font-semibold text-white hover:bg-[#143D26] disabled:cursor-not-allowed disabled:opacity-50">
-                {loading ? <InlineSpinner label={L3("Đang tìm…", "Searching…", "Recherche…")} /> : <><Icon name="sparkles" size={16} />{L3("Tìm cho tôi", "Find it for me", "Trouver pour moi")}</>}
+                {loading ? <InlineSpinner label={L3("Đang tìm…", "Searching…")} /> : <><Icon name="sparkles" size={16} />{L3("Tìm cho tôi", "Find it for me")}</>}
               </button>
             </div>
           </form>
           <Link to="/assistant" className="mt-3 block text-[13.5px] font-medium text-[#1F5D3A] underline">
-            {L3("Hoặc chọn nhanh bằng vài lần chạm →", "Or build the request in a few taps →", "Ou composez la demande en quelques clics →")}
+            {L3("Hoặc chọn nhanh bằng vài lần chạm →", "Or build the request in a few taps →")}
           </Link>
         </div>
       )}
       <button type="button" onClick={open ? onClose : onOpen} aria-expanded={open}
-              aria-label={L3("Hỏi AI", "Ask AI", "Demander à l'IA")} title={L3("Hỏi AI", "Ask AI", "Demander à l'IA")}
+              aria-label={L3("Hỏi AI", "Ask AI")} title={L3("Hỏi AI", "Ask AI")}
               className="fixed z-50 right-4 bottom-[80px] min-[900px]:bottom-5 grid h-[68px] w-[68px] place-items-center rounded-full bg-[#1B4332] shadow-[0_16px_36px_-12px_rgba(20,40,28,.8)] hover:bg-[#143D26] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2E7D4F]/40">
         <Robot size={44} />
       </button>

@@ -8,10 +8,9 @@ import ProductCard from "./ProductCard";
 import { ErrorState, LoadingGrid } from "./States";
 
 const TEXT = {
-  title: { en: "Lowest CO₂ in each category", fr: "Le CO₂ le plus bas de chaque catégorie", vi: "Món ít CO₂ nhất mỗi loại" },
+  title: { en: "Lowest CO₂ in each category", vi: "Món ít CO₂ nhất mỗi loại" },
   lead: {
     en: "A real starting point from the catalogue: the priced product with the lowest stored CO₂ figure in each category.",
-    fr: "Un vrai point de départ tiré du catalogue : le produit avec prix au chiffre CO₂ le plus bas de chaque catégorie.",
     vi: "Điểm bắt đầu lấy từ dữ liệu thật: sản phẩm có giá với số CO₂ thấp nhất của mỗi loại.",
   },
 };

@@ -3,7 +3,7 @@
 // a price of 0 from the shops means "no price", a CO2 of 0 would be a real value.
 import { formatKg, formatNum, intlNumber } from "./format";
 
-const LOCALES = { en: "en-US", fr: "fr-FR", vi: "vi-VN" };
+const LOCALES = { en: "en-US", vi: "vi-VN" };
 
 /** true for null, undefined, NaN, "", "null", "undefined" (strings the API should never send). */
 export function isMissing(v) {

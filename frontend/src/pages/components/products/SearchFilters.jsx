@@ -47,7 +47,7 @@ export default function SearchFilters({ state, facets, onChange }) {
   const [priceError, setPriceError] = useState(false);
   useEffect(() => { setMinP(state.min_price ?? ""); setMaxP(state.max_price ?? ""); }, [state.min_price, state.max_price]);
   const f = facets || {};
-  const any = { en: "Any", fr: "Tous", vi: "Tất cả" }[lang] || "Any";
+  const any = { en: "Any", vi: "Tất cả" }[lang] || "Any";
 
   const applyPrice = (e) => {
     e.preventDefault();

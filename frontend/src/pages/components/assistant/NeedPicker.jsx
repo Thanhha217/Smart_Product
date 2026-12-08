@@ -12,7 +12,7 @@ export function NeedChips({ selection, onRemove, lang, title }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-[15px] font-semibold text-[#1E2B22]">
-        {title ?? L3("Tôi hiểu bạn đang cần:", "What I understood:", "Ce que j'ai compris :")}
+        {title ?? L3("Tôi hiểu bạn đang cần:", "What I understood:")}
       </span>
       {chips.map((c) => (
         <span key={c.key} className="inline-flex items-center gap-1.5 rounded-full bg-[#E4F1E6] border border-[#CFE6D5] pl-3 pr-1.5 py-1 text-[14.5px] text-[#1F5D3A]">
@@ -20,7 +20,7 @@ export function NeedChips({ selection, onRemove, lang, title }) {
           {onRemove && (
             <button type="button" onClick={() => onRemove(c.key)}
                     className="grid place-items-center w-5 h-5 rounded-full hover:bg-[#CFE6D5]"
-                    aria-label={L3(`Bỏ ${c.label}`, `Remove ${c.label}`, `Retirer ${c.label}`)}>×</button>
+                    aria-label={L3(`Bỏ ${c.label}`, `Remove ${c.label}`)}>×</button>
           )}
         </span>
       ))}

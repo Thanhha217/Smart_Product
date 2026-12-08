@@ -40,7 +40,7 @@ export default function Co2BookModal({ product, lang, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-1.5 sm:p-3">
-      <button type="button" aria-label={L3("Đóng", "Close", "Fermer")} onClick={onClose}
+      <button type="button" aria-label={L3("Đóng", "Close")} onClick={onClose}
               className="absolute inset-0 cursor-default bg-[#1E2B22]/55 backdrop-blur-[2px]" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name || "CO₂ book"}
            className="relative flex max-h-full w-full max-w-[1600px] flex-col overflow-hidden rounded-[22px] p-2 shadow-2xl outline-none sm:p-3"
@@ -52,7 +52,7 @@ export default function Co2BookModal({ product, lang, onClose }) {
             <span className="shrink-0 text-[12px] font-bold uppercase tracking-[0.16em] text-[#2E7D4F]">CO₂ book</span>
             {name && <span className="truncate font-display text-[17px] font-semibold text-[#1E2B22]">{name}</span>}
           </h2>
-          <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close", "Fermer")}
+          <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close")}
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#DCD6C6] bg-white text-[#1E2B22] transition hover:border-[#2E7D4F]">
             <Icon name="close" size={17} />
           </button>

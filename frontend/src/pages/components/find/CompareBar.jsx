@@ -12,7 +12,7 @@ export default function CompareBar({ note }) {
   if (!list.length) return null;
   return (
     <div className="fixed z-40 bottom-[84px] left-4 right-[96px] min-[900px]:bottom-5 min-[900px]:left-[276px] min-[900px]:right-[112px]"
-         role="region" aria-label={L3("So sánh", "Compare", "Comparer")}>
+         role="region" aria-label={L3("So sánh", "Compare")}>
       <div className="flex h-16 items-center gap-3 rounded-[20px] bg-[#1B4332] pl-4 pr-3 text-white shadow-[0_18px_40px_-16px_rgba(20,40,28,.7)]">
         <span className="flex shrink-0 items-center gap-2 text-[15px]">
           <Icon name="scale" size={18} />
@@ -24,13 +24,13 @@ export default function CompareBar({ note }) {
               <span className="max-w-[180px] truncate" title={p.name}>{shortName(p.name)}</span>
               <button type="button" onClick={() => removeFromCompare(p.product_id)}
                       className="grid h-6 w-6 place-items-center rounded-full text-white/80 hover:bg-white/15 hover:text-white"
-                      aria-label={L3(`Bỏ ${p.name}`, `Remove ${p.name}`, `Retirer ${p.name}`)}>×</button>
+                      aria-label={L3(`Bỏ ${p.name}`, `Remove ${p.name}`)}>×</button>
             </li>
           ))}
         </ul>
         {note && <span role="status" className="hidden md:block shrink-0 text-[13.5px] text-amber-200">{note}</span>}
         <Link to="/compare" className="grid h-11 w-14 shrink-0 place-items-center rounded-[12px] bg-white text-[#1B4332] hover:bg-[#F1F5EF]"
-              aria-label={L3("Mở trang so sánh", "Open the comparison", "Ouvrir la comparaison")}>
+              aria-label={L3("Mở trang so sánh", "Open the comparison")}>
           <Icon name="arrowRight" size={19} />
         </Link>
       </div>

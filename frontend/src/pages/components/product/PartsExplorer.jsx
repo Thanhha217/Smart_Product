@@ -17,16 +17,16 @@ import ProductThumb from "../common/ProductThumb";
 /** Title of a part (spec_normalize.PARTS in db-search), in the visitor's language. */
 export function partTitle(part, L3) {
   return {
-    screen: L3("Màn hình", "Screen", "Écran"),
-    chip: L3("Vi xử lý & đồ hoạ", "Processor & graphics", "Processeur & graphismes"),
-    memory: L3("Bộ nhớ & lưu trữ", "Memory & storage", "Mémoire & stockage"),
-    camera: L3("Camera", "Cameras", "Caméras"),
-    sound: L3("Âm thanh", "Sound", "Son"),
-    connectivity: L3("Cổng & kết nối", "Ports & connections", "Ports & connexions"),
-    battery_body: L3("Pin & thân máy", "Battery & body", "Batterie & châssis"),
-    made: L3("Ra mắt & nơi sản xuất", "Launch & where it is made", "Sortie & fabrication"),
-    other: L3("Tính năng khác", "Other features", "Autres fonctions"),
-    info: L3("Thông tin chung", "About this model", "À propos du modèle"),
+    screen: L3("Màn hình", "Screen"),
+    chip: L3("Vi xử lý & đồ hoạ", "Processor & graphics"),
+    memory: L3("Bộ nhớ & lưu trữ", "Memory & storage"),
+    camera: L3("Camera", "Cameras"),
+    sound: L3("Âm thanh", "Sound"),
+    connectivity: L3("Cổng & kết nối", "Ports & connections"),
+    battery_body: L3("Pin & thân máy", "Battery & body"),
+    made: L3("Ra mắt & nơi sản xuất", "Launch & where it is made"),
+    other: L3("Tính năng khác", "Other features"),
+    info: L3("Thông tin chung", "About this model"),
   }[part] || part;
 }
 
@@ -84,7 +84,7 @@ export default function PartsExplorer({ product, parts = [], normalized = {}, la
              style={{ height: Math.round(height * 0.58) }}>
           <ProductThumb product={product} className="h-full" rounded="rounded-[18px]" standIn={false} tone="find" />
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label={L3("Bộ phận", "Parts", "Pièces")}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={L3("Bộ phận", "Parts")}>
           {parts.map((p) => {
             const on = current && p.part === current.part;
             const note = partNote(p.part, p.rows, normalized, lang);

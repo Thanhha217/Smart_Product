@@ -45,14 +45,14 @@ export function Co2Badge({ product, size = "sm" }) {
 
 /** Short "where the CO2 number comes from" label for a card; the full wording lives on the product page. */
 const SRC_SHORT = {
-  manufacturer: ["báo cáo của hãng", "manufacturer report", "rapport du fabricant"],
-  neighbor_average: ["sản phẩm tương tự", "similar products", "produits similaires"],
-  category_model: ["mô hình theo loại", "category model", "modèle de catégorie"],
-  lifecycle_formula: ["công thức điện năng", "energy formula", "formule énergie"],
-  eeio_price: ["ước tính thô theo giá", "rough, from price", "approx. par le prix"],
-  llm_estimate: ["AI chỉnh (thí nghiệm)", "AI-adjusted (test)", "ajusté par IA (test)"],
+  manufacturer: ["báo cáo của hãng", "manufacturer report"],
+  neighbor_average: ["sản phẩm tương tự", "similar products"],
+  category_model: ["mô hình theo loại", "category model"],
+  lifecycle_formula: ["công thức điện năng", "energy formula"],
+  eeio_price: ["ước tính thô theo giá", "rough, from price"],
+  llm_estimate: ["AI chỉnh (thí nghiệm)", "AI-adjusted (test)"],
 };
-const LANG_IDX = { vi: 0, en: 1, fr: 2 };
+const LANG_IDX = { vi: 0, en: 1 };
 
 /** True when the card has everything the design calls "full info": a price, a CO2 figure and its own photo. */
 export function hasFullInfo(product) {
@@ -87,7 +87,7 @@ export default function ProductCard({ product: raw, reason, onAdded, showActions
           {full && (
             <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[12px] font-medium text-[#1E2B22] shadow-sm">
               <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.7 9 10 3.3" fill="none" stroke="#1B4D31" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              {["Đủ thông tin", "Full info", "Infos complètes"][li]}
+              {["Đủ thông tin", "Full info"][li]}
             </span>
           )}
           <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1">

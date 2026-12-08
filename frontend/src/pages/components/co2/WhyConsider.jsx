@@ -38,16 +38,16 @@ export default function WhyConsider({ productId, need = null, compact = false, c
     <section aria-live="polite" ref={box} style={holdH ? { minHeight: holdH } : undefined}
              className={`rounded-2xl border border-[#CFE6D5] bg-gradient-to-br from-[#F3F8F1] to-[#E9F3EC] ${compact ? "p-3" : "p-4"} ${className}`}>
       <p className="text-[12.5px] font-bold uppercase tracking-wider text-[#2E7D4F]">
-        ✨ {title || L3("Vì sao đáng cân nhắc?", "Why it is worth considering", "Pourquoi le considérer")}
+        ✨ {title || L3("Vì sao đáng cân nhắc?", "Why it is worth considering")}
         {r?.model && (
           <span className="ml-1.5 font-medium normal-case tracking-normal text-[#6B7468]">
-            · {byRules ? L3("soạn từ dữ liệu, chưa bật AI", "written from the data, no AI key set", "rédigé d'après les données, sans clé IA") : r.model}
+            · {byRules ? L3("soạn từ dữ liệu, chưa bật AI", "written from the data, no AI key set") : r.model}
           </span>
         )}
       </p>
 
       {state.status === "loading" && (
-        <div className="mt-2 space-y-1.5" aria-label={L3("Đang xem dữ liệu", "Reading the data", "Lecture des données")}>
+        <div className="mt-2 space-y-1.5" aria-label={L3("Đang xem dữ liệu", "Reading the data")}>
           <div className="h-3 rounded bg-white/80 animate-pulse" />
           <div className="h-3 w-4/5 rounded bg-white/80 animate-pulse" />
         </div>
@@ -55,9 +55,9 @@ export default function WhyConsider({ productId, need = null, compact = false, c
 
       {state.status === "error" && (
         <p className="mt-1 text-[14.5px] text-[#55604F]">
-          {L3("Chưa lấy được nhận định.", "The reason could not be loaded.", "Impossible de charger l'explication.")}{" "}
+          {L3("Chưa lấy được nhận định.", "The reason could not be loaded.")}{" "}
           <button type="button" className="underline text-[#1E5A96]" onClick={() => setNonce((n) => n + 1)}>
-            {L3("Thử lại", "Try again", "Réessayer")}
+            {L3("Thử lại", "Try again")}
           </button>
         </p>
       )}
