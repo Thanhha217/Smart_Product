@@ -39,18 +39,19 @@ export default function Co2BookModal({ product, lang, onClose }) {
   const name = productId === product.product_id ? (product.display_name || product.name) : null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-1.5 sm:p-3">
       <button type="button" aria-label={L3("Đóng", "Close", "Fermer")} onClick={onClose}
               className="absolute inset-0 cursor-default bg-[#1E2B22]/55 backdrop-blur-[2px]" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name || "CO₂ book"}
-           className="relative flex max-h-full w-full max-w-[1180px] flex-col overflow-hidden rounded-[24px] p-3 shadow-2xl outline-none sm:p-4"
+           className="relative flex max-h-full w-full max-w-[1600px] flex-col overflow-hidden rounded-[22px] p-2 shadow-2xl outline-none sm:p-3"
            style={{ background: "radial-gradient(circle at 20% 0%, #e6f6ee, #f3efe4 60%)" }}>
         <StoryStyles />
-        <div className="mb-2 flex items-start justify-between gap-3 px-1">
-          <div className="min-w-0">
-            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#2E7D4F]">CO₂ book</p>
-            {name && <h2 className="truncate font-display text-[19px] font-semibold text-[#1E2B22]">{name}</h2>}
-          </div>
+        {/* one short line, so the book gets the height */}
+        <div className="mb-2 flex items-center justify-between gap-3 px-1">
+          <h2 className="flex min-w-0 items-baseline gap-2">
+            <span className="shrink-0 text-[12px] font-bold uppercase tracking-[0.16em] text-[#2E7D4F]">CO₂ book</span>
+            {name && <span className="truncate font-display text-[17px] font-semibold text-[#1E2B22]">{name}</span>}
+          </h2>
           <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close", "Fermer")}
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#DCD6C6] bg-white text-[#1E2B22] transition hover:border-[#2E7D4F]">
             <Icon name="close" size={17} />

@@ -101,9 +101,19 @@ describe("Co2BookModal", () => {
   it("fits the book to the window, controls included", async () => {
     window.innerWidth = 1440; window.innerHeight = 900;
     await mount(<Co2BookModal product={card} lang="en" onClose={() => {}} />);
-    // two-page spread: the book is 900 − 230 = 670 px, plus its 20 px cover
-    const cover = [...container.querySelectorAll("div")].find((d) => d.style.height === "690px");
+    // two-page spread: the book is 900 − 160 = 740 px, plus its 20 px cover
+    const cover = [...container.querySelectorAll("div")].find((d) => d.style.height === "760px");
     expect(cover).toBeTruthy();
+  });
+
+  it("gives no page a scroll bar: a long page is shrunk to fit instead", async () => {
+    await mount(<Co2BookModal product={card} lang="en" onClose={() => {}} />);
+    const pages = [...container.querySelectorAll("[data-book-page]")];
+    expect(pages.length).toBeGreaterThan(0);
+    for (const p of pages) {
+      expect(p.querySelector(".overflow-y-auto")).toBeNull();
+      expect(p.querySelector("[data-fit]")).not.toBeNull();
+    }
   });
 
   it("swaps to another product's book in place", async () => {

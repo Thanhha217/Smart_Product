@@ -305,12 +305,12 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
 
 /** In the pop-up the whole book and its controls stay on screen: the book gets the window's height
  * minus the pop-up's header, the controls and the margins (measured on the staging web at
- * 1440×1000 and 390×844), never less than 280 px. */
+ * 1366×768 and 390×844), never less than 280 px. */
 function useEmbeddedBookHeight(on) {
   const calc = () => {
     if (!on || typeof window === "undefined") return undefined;
-    const room = window.innerHeight - (window.innerWidth >= 900 ? 230 : 205);
-    return Math.max(280, Math.min(760, room));
+    const room = window.innerHeight - (window.innerWidth >= 900 ? 160 : 150);
+    return Math.max(280, Math.min(1000, room));
   };
   const [h, setH] = useState(calc);
   useEffect(() => {
@@ -377,7 +377,7 @@ export function StoryBook({ productId, embedded = false, onOpenBook }) {
   return (
     <div>
       <Flipbook pages={pages} index={index} onIndex={setIndex} height={fitHeight} fit={embedded} />
-      <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 mt-4 text-sm">
+      <div className={`flex flex-wrap items-center justify-center gap-2 md:gap-3 ${embedded ? "mt-2" : "mt-4"} text-sm`}>
         <button type="button" className="rounded-full border px-4 py-1.5 disabled:opacity-40" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - (window.innerWidth >= 900 ? 2 : 1)))}>← {T.prev}</button>
         <div className="hidden sm:flex gap-1" role="tablist" aria-label="pages">
           {pages.map((_, i) => (
