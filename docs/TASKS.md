@@ -120,6 +120,10 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Kiểm tra tỷ lệ các cột seller_rating, free_delivery, days_for_return, warranty có dữ liệu thật.
   - Đủ: định nghĩa công thức minh bạch, hiển thị kèm thành phần, viết test. Không đủ: sửa bộ cào để lấy, hoặc báo chưa làm được. KHÔNG điền giá trị mặc định giả.
 
+- [ ] **T33. Chatbot tư vấn dạng bong bóng + kiểm chứng với dữ liệu mới**
+  - [x] **Phần giao diện** (nhánh `feature/ai-chat-bubble`, xong 09/12/2026): Hỏi AI không còn là trang riêng mà là bong bóng ở mọi trang; câu trả lời hiện ngay trong cửa sổ chat (dựng từ cùng page spec, số chỉ lấy từ placeholder đã điền và `co2e_kg`), hỏi tiếp nối bên dưới (gửi `parent_id`), giữ cuộc trò chuyện khi đổi trang (`sessionStorage`), nút "Cuộc trò chuyện mới", giọng nói, Esc / giữ focus trong cửa sổ, điện thoại là sheet toàn màn hình. Mọi lối vào (trang sản phẩm, sách CO₂ — đóng sách trước rồi mới mở chat —, trang chủ, Overview, WebMCP) mở bong bóng thay vì `/assistant`; `/assistant?q=` chuyển sang `/search` + mở bong bóng; `/assistant/:id` giữ cho link chia sẻ. Test quét mã nguồn cấm link `/assistant` ngoài các file được phép; test thành phần dùng câu trả lời thật của staging. Chi tiết: `docs/PROJECT_NOTES.md` mục "Bong bóng Hỏi AI".
+  - [ ] **Phần kiểm chứng** (nhánh `fix/assistant-new-data`, người khác làm): chạy lại assistant trên database mới (sau T4/T5); kiểm tra câu trả lời đúng danh mục, đúng ngân sách, `number_check_failures` = 0, mọi số khớp database. Đã thấy khi chụp fixture (staging, chế độ rule-based, 09/12/2026): câu hỏi tiếp "cheaper, under 15 million" (kèm `parent_id`) vẫn giữ `budget_max_vnd` = 20 triệu của câu đầu, câu tìm thành "A laptop VND for studying, with low CO2 — cheaper" và gợi ý máy giá 17.990.000 ₫ — cần sửa cách backend ghép câu hỏi tiếp.
+
 ## GIAI ĐOẠN 5 — Đánh giá đầy đủ (số để trình bày khi thi)
 
 - [ ] **T21. Chạy E1–E6** (advisor-requirements §3.3)
