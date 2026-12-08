@@ -8,6 +8,10 @@ OPEN_CLIP_PROVIDER = os.environ.get("OPEN_CLIP_PROVIDER_URL", "http://smartprodu
 _session = requests.Session()
 
 
+class UnreadableImage(ValueError):
+    """clip-provider could not open the uploaded picture (HTTP 400 there, 400 from /query here)."""
+
+
 def create_text_embedding(text_to_encode):
 
     query = {"text": text_to_encode}
@@ -18,8 +22,11 @@ def create_text_embedding(text_to_encode):
 def create_image_embedding(image_base64):
     query = {"image_base64": image_base64}
     uri = f"{OPEN_CLIP_PROVIDER}/encode-image-from-base64"
-    encoded_image = _session.post(uri, json=query).json()
-    return normalize_embedding(encoded_image)
+    response = _session.post(uri, json=query, timeout=60)
+    if response.status_code == 400:
+        raise UnreadableImage(response.json().get("detail", "not a readable image"))
+    response.raise_for_status()
+    return normalize_embedding(response.json())
     
 
 def normalize_embedding(embedding):
