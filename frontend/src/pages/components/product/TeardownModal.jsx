@@ -52,18 +52,18 @@ export default function TeardownModal({ product, lang, onClose, load = api.getPr
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6">
-      <button type="button" aria-label={L3("Đóng", "Close", "Fermer")} onClick={onClose}
+      <button type="button" aria-label={L3("Đóng", "Close")} onClick={onClose}
               className="absolute inset-0 cursor-default bg-[#1E2B22]/55 backdrop-blur-[2px]" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name}
            className="relative flex max-h-full w-full max-w-[920px] flex-col overflow-hidden rounded-[24px] bg-[#FBF7EC] p-4 shadow-2xl outline-none sm:p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#2E7D4F]">
-              {L3("Bên trong máy", "Inside the machine", "Dans la machine")}
+              {L3("Bên trong máy", "Inside the machine")}
             </p>
             <h2 className="truncate font-display text-[21px] font-semibold text-[#1E2B22]">{name}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close", "Fermer")}
+          <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close")}
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#DCD6C6] bg-white text-[#1E2B22] transition hover:border-[#2E7D4F]">
             <Icon name="close" size={17} />
           </button>
@@ -71,34 +71,30 @@ export default function TeardownModal({ product, lang, onClose, load = api.getPr
 
         {status === "loading" && (
           <p className="py-16 text-center text-[15px] text-[#6b6354]" role="status">
-            {L3("Đang tải thông số…", "Loading the specs…", "Chargement des caractéristiques…")}
+            {L3("Đang tải thông số…", "Loading the specs…")}
           </p>
         )}
         {status === "error" && (
           <p className="py-16 text-center text-[15px] text-[#9A3B2E]" role="alert">
-            {L3("Không tải được thông số. Thử lại sau.", "Could not load the specs. Try again later.",
-                "Impossible de charger les caractéristiques. Réessayez plus tard.")}
+            {L3("Không tải được thông số. Thử lại sau.", "Could not load the specs. Try again later.")}
           </p>
         )}
         {status === "empty" && (
           <p className="py-16 text-center text-[15px] text-[#6b6354]">
-            {L3("Trang của sàn chưa có bảng thông số cho sản phẩm này.", "The shop's page has no spec table for this product yet.",
-                "La page du magasin n'a pas encore de fiche technique pour ce produit.")}
+            {L3("Trang của sàn chưa có bảng thông số cho sản phẩm này.", "The shop's page has no spec table for this product yet.")}
           </p>
         )}
         {status === "ready" && (
           <>
             <PartsExplorer product={product} parts={data.parts} normalized={data.normalized} lang={lang} height={420} />
             <p className="mt-3 text-[13px] leading-snug text-[#6b6354]">
-              {L3("Thông số lấy từ trang của sàn", "Specs from the shop's page",
-                  "Caractéristiques tirées de la page du magasin")}
+              {L3("Thông số lấy từ trang của sàn", "Specs from the shop's page")}
               {data.source_url && <>{" "}(<a href={data.source_url} target="_blank" rel="noreferrer"
                                             className="font-semibold text-[#1F5D3A] underline">{host(data.source_url)}</a>)</>}
-              {data.scraped_at && <>, {L3("lấy ngày", "read on", "lues le")} {formatDate(data.scraped_at, lang)}</>}
+              {data.scraped_at && <>, {L3("lấy ngày", "read on")} {formatDate(data.scraped_at, lang)}</>}
               {". "}
               {L3("Không chia CO₂ theo từng bộ phận: không hãng nào công bố con số đó.",
-                  "The CO₂ is not split across parts: no manufacturer publishes such a number.",
-                  "Le CO₂ n'est pas réparti par pièce : aucun fabricant ne publie ce chiffre.")}
+                  "The CO₂ is not split across parts: no manufacturer publishes such a number.")}
             </p>
           </>
         )}

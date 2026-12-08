@@ -15,7 +15,7 @@ import { shortName } from "../lib/shortName";
 import DevicePicker from "./components/common/DevicePicker";
 import { CAT_OF_SLUG, defaultSecondLife, LIFETIME, PRODUCTION_SHARE, REUSE_EMBODIED, tradeIn } from "../lib/tradeIn";
 
-const LANG_IDX = { vi: 0, en: 1, fr: 2 };
+const LANG_IDX = { vi: 0, en: 1 };
 /** "277,2" / "277.2" / "1.234,5" / "1,234.5" -> number: the last separator is the decimal mark. */
 export const toNum = (s) => {
   let t = String(s ?? "").trim().replace(/\s/g, "");
@@ -32,8 +32,8 @@ export const toNum = (s) => {
 };
 const CUSTOM_CATS = ["laptop", "smartphone", "tablet", "computer_monitor", "smartwatch", "headphone"];
 const CAT_NAME = {
-  laptop: ["Laptop", "Laptop", "Portable"], smartphone: ["Điện thoại", "Phone", "Téléphone"], tablet: ["Máy tính bảng", "Tablet", "Tablette"],
-  computer_monitor: ["Màn hình", "Monitor", "Écran"], smartwatch: ["Đồng hồ thông minh", "Smartwatch", "Montre"], headphone: ["Tai nghe", "Headphones", "Casque"],
+  laptop: ["Laptop", "Laptop"], smartphone: ["Điện thoại", "Phone"], tablet: ["Máy tính bảng", "Tablet"],
+  computer_monitor: ["Màn hình", "Monitor"], smartwatch: ["Đồng hồ thông minh", "Smartwatch"], headphone: ["Tai nghe", "Headphones"],
 };
 
 function Illustration() {
@@ -116,7 +116,7 @@ export default function TradeIn() {
 
   const newProduct = pick === "custom" ? null : newCo2?.product || candidates.find((c) => c.product_id === pick) || null;
   const newKg = pick === "custom" ? toNum(custom.kg) : newProduct?.co2e_kg ?? null;
-  const newName = pick === "custom" ? (custom.name.trim() || L3("máy mới", "the new device", "le nouvel appareil")) : shortName(newProduct?.name || "");
+  const newName = pick === "custom" ? (custom.name.trim() || L3("máy mới", "the new device")) : shortName(newProduct?.name || "");
   const stages = newCo2?.lifecycle?.stages || [];
   const prodStage = pick === "custom" ? null : stages.find((s) => s.key === "materials_production")?.kg ?? null;
   const newCat = pick === "custom" ? custom.cat : newProduct?.co2_category || newProduct?.category;
@@ -130,7 +130,7 @@ export default function TradeIn() {
   // the working shows up to 2 decimals, so every line can be checked with a calculator
   const k2 = (v) => formatNum(Math.round(v * 100) / 100, lang, Number.isInteger(Math.round(v * 100) / 100) ? 0 : (Math.round(v * 10) / 10 === Math.round(v * 100) / 100 ? 1 : 2));
   const s2 = (v) => (v < 0 ? `−${k2(-v)}` : k2(v));
-  const bestName = { buyNew: "", tradeIn: L3("đổi máy cũ", "trading the old device in", "la reprise"), refurb: L3("mua refurbished", "buying refurbished", "le reconditionné"), both: L3("refurbished và đổi máy cũ", "refurbished plus trade-in", "reconditionné et reprise") };
+  const bestName = { buyNew: "", tradeIn: L3("đổi máy cũ", "trading the old device in"), refurb: L3("mua refurbished", "buying refurbished"), both: L3("refurbished và đổi máy cũ", "refurbished plus trade-in") };
   const card = "rounded-[22px] border border-[#E8E4D8] bg-white p-5";
   const fieldLabel = "mt-4 block text-[15px] font-semibold text-[#1E2B22]";
   const input = "mt-1.5 h-12 w-full rounded-[12px] border border-[#DCD7C9] bg-white px-4 text-[16px] text-[#1E2B22] focus:border-[#2E7D4F] focus:outline-none";
@@ -143,18 +143,18 @@ export default function TradeIn() {
   const shareText = (cat) => `${formatNum((PRODUCTION_SHARE[cat] ?? 0.75) * 100, lang, 0)} %`;
 
   const results = r && [
-    { key: "buyNew", title: L3("Mua mới", "Buy new", "Acheter neuf"), note: L3("Mốc so sánh", "The baseline", "La référence") },
-    { key: "tradeIn", title: L3("Đổi máy cũ lấy máy mới", "Trade the old one in", "Reprise de l'ancien"),
+    { key: "buyNew", title: L3("Mua mới", "Buy new"), note: L3("Mốc so sánh", "The baseline") },
+    { key: "tradeIn", title: L3("Đổi máy cũ lấy máy mới", "Trade the old one in"),
       note: action === "resell"
-        ? L3(`Giảm ${k(r.tradeIn.saved)} kg (${pct(r.tradeIn.pct)}) nhờ máy cũ được bán lại`, `${k(r.tradeIn.saved)} kg less (${pct(r.tradeIn.pct)}) because the old one is resold`, `${k(r.tradeIn.saved)} kg de moins (${pct(r.tradeIn.pct)}) grâce à la revente`)
-          + (r.tradeIn.kg < 0 ? L3(": tránh được nhiều hơn phát sinh", ": more avoided than emitted", " : plus évité qu'émis") : "")
-        : L3("Tái chế không trừ thêm CO₂ (xem giả định bên dưới)", "Recycling takes no CO₂ off (see the assumptions)", "Le recyclage ne retire pas de CO₂ (voir hypothèses)") },
-    { key: "refurb", title: L3("Mua refurbished", "Buy refurbished", "Acheter reconditionné"),
-      note: L3(`Giảm ${k(r.refurb.saved)} kg (${pct(r.refurb.pct)}) vì không phải sản xuất máy mới`, `${k(r.refurb.saved)} kg less (${pct(r.refurb.pct)}): no new device is made`, `${k(r.refurb.saved)} kg de moins (${pct(r.refurb.pct)}) : pas de fabrication neuve`) },
-    { key: "both", title: L3("Refurbished và đổi máy cũ", "Refurbished plus trade-in", "Reconditionné et reprise"),
+        ? L3(`Giảm ${k(r.tradeIn.saved)} kg (${pct(r.tradeIn.pct)}) nhờ máy cũ được bán lại`, `${k(r.tradeIn.saved)} kg less (${pct(r.tradeIn.pct)}) because the old one is resold`)
+          + (r.tradeIn.kg < 0 ? L3(": tránh được nhiều hơn phát sinh", ": more avoided than emitted") : "")
+        : L3("Tái chế không trừ thêm CO₂ (xem giả định bên dưới)", "Recycling takes no CO₂ off (see the assumptions)") },
+    { key: "refurb", title: L3("Mua refurbished", "Buy refurbished"),
+      note: L3(`Giảm ${k(r.refurb.saved)} kg (${pct(r.refurb.pct)}) vì không phải sản xuất máy mới`, `${k(r.refurb.saved)} kg less (${pct(r.refurb.pct)}): no new device is made`) },
+    { key: "both", title: L3("Refurbished và đổi máy cũ", "Refurbished plus trade-in"),
       note: r.both.kg < 0
-        ? L3(`Giảm ${k(r.both.saved)} kg (${pct(r.both.pct)}): tránh được nhiều hơn phát sinh`, `${k(r.both.saved)} kg less (${pct(r.both.pct)}): more avoided than emitted`, `${k(r.both.saved)} kg de moins (${pct(r.both.pct)}) : plus évité qu'émis`)
-        : L3(`Giảm ${k(r.both.saved)} kg (${pct(r.both.pct)}), kết hợp cả hai cách`, `${k(r.both.saved)} kg less (${pct(r.both.pct)}), both together`, `${k(r.both.saved)} kg de moins (${pct(r.both.pct)}), les deux ensemble`) },
+        ? L3(`Giảm ${k(r.both.saved)} kg (${pct(r.both.pct)}): tránh được nhiều hơn phát sinh`, `${k(r.both.saved)} kg less (${pct(r.both.pct)}): more avoided than emitted`)
+        : L3(`Giảm ${k(r.both.saved)} kg (${pct(r.both.pct)}), kết hợp cả hai cách`, `${k(r.both.saved)} kg less (${pct(r.both.pct)}), both together`) },
   ];
   const bestSaved = r ? r[r.best].saved : 0;
 
@@ -163,82 +163,79 @@ export default function TradeIn() {
       <section className="rounded-[26px] bg-[#1B4332] p-7 text-white">
         <div className="flex items-center justify-between gap-6">
         <div className="min-w-0">
-          <h1 className="font-display text-[38px] font-semibold leading-tight sm:text-[42px]">{L3("Thu cũ đổi mới", "Trade-in", "Reprise")}</h1>
+          <h1 className="font-display text-[38px] font-semibold leading-tight sm:text-[42px]">{L3("Thu cũ đổi mới", "Trade-in")}</h1>
           <p className="mt-2 max-w-[640px] text-[17px] leading-relaxed text-white/85">
             {L3("Đổi máy cũ lấy máy mới, hoặc chọn máy refurbished. Cách nào cũng bớt CO₂ hơn mua mới hoàn toàn.",
-                "Trade your old device in, or choose a refurbished one. Either way emits less CO₂ than buying brand new.",
-                "Faites reprendre l'ancien appareil ou choisissez un reconditionné : moins de CO₂ qu'un achat neuf.")}
+                "Trade your old device in, or choose a refurbished one. Either way emits less CO₂ than buying brand new.")}
           </p>
         </div>
         <div className="hidden w-[300px] shrink-0 justify-center md:flex"><Illustration /></div>
         </div>
         <div className="mt-6 rounded-[18px] bg-white/[0.09] px-6 py-5">
-          <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-white/70">{L3("Có thể giảm tới", "You could save up to", "Économie possible")}</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-white/70">{L3("Có thể giảm tới", "You could save up to")}</p>
           {r && bestSaved > 0 ? (
             <>
               <p className="mt-1 flex items-baseline gap-2"><span className="font-display text-[52px] font-semibold leading-none">−{k(bestSaved)}</span><span className="text-[16px] font-semibold">kg CO₂e</span></p>
               <p className="mt-2 text-[15.5px] leading-snug text-white/85">
                 {L3(`so với mua ${newName} mới, tức ${pct(r[r.best].pct)}. Cách giảm nhiều nhất: ${bestName[r.best]}.`,
-                    `against buying ${newName} new, that is ${pct(r[r.best].pct)}. The biggest cut: ${bestName[r.best]}.`,
-                    `par rapport à ${newName} neuf, soit ${pct(r[r.best].pct)}. Le plus efficace : ${bestName[r.best]}.`)}
-                {r[r.best].pct > 100 && L3(" Vượt 100 % vì máy cũ bán lại giúp người khác khỏi mua máy mới.", " Over 100 % because your resold device spares someone else a new one.", " Plus de 100 % : votre appareil revendu évite un achat neuf à quelqu'un.")}
+                    `against buying ${newName} new, that is ${pct(r[r.best].pct)}. The biggest cut: ${bestName[r.best]}.`)}
+                {r[r.best].pct > 100 && L3(" Vượt 100 % vì máy cũ bán lại giúp người khác khỏi mua máy mới.", " Over 100 % because your resold device spares someone else a new one.")}
               </p>
             </>
-          ) : <p className="mt-2 text-[15.5px] text-white/80">{L3("Chọn máy mới và nhập máy cũ để xem.", "Choose the new device and enter the old one to see.", "Choisissez le nouvel appareil et saisissez l'ancien.")}</p>}
+          ) : <p className="mt-2 text-[15.5px] text-white/80">{L3("Chọn máy mới và nhập máy cũ để xem.", "Choose the new device and enter the old one to see.")}</p>}
         </div>
       </section>
 
       <section aria-labelledby="have" className="flex flex-col gap-4">
-        {step(1, L3("Bạn đang có máy gì?", "What do you have now?", "Qu'avez-vous aujourd'hui ?"), "have")}
+        {step(1, L3("Bạn đang có máy gì?", "What do you have now?"), "have")}
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <div className={card}>
-            <p className={kicker}>{L3("Máy cũ của bạn", "Your old device", "Votre ancien appareil")}</p>
-            <p className={fieldLabel}>{L3("Tìm máy hoặc loại máy của bạn", "Find your device or its type", "Cherchez votre appareil ou son type")}</p>
+            <p className={kicker}>{L3("Máy cũ của bạn", "Your old device")}</p>
+            <p className={fieldLabel}>{L3("Tìm máy hoặc loại máy của bạn", "Find your device or its type")}</p>
             <div className="mt-1.5">
               <DevicePicker value={oldDevice} onChange={pickOld}
-                            placeholder={L3("Gõ vài chữ: laptop, iphone, dell…", "Type a few letters: laptop, iphone, dell…", "Tapez : portable, iphone, dell…")} />
+                            placeholder={L3("Gõ vài chữ: laptop, iphone, dell…", "Type a few letters: laptop, iphone, dell…")} />
             </div>
             {oldDevice?.kind === "typed" && (
-              <label className={fieldLabel}>{L3("Loại máy", "Device type", "Type d'appareil")}
+              <label className={fieldLabel}>{L3("Loại máy", "Device type")}
                 <select value={oldCat} onChange={(e) => { setOldCat(e.target.value); setYears(String(defaultSecondLife(e.target.value))); }} className={`${input} pr-3`}>
                   {CUSTOM_CATS.map((c) => <option key={c} value={c}>{CAT_NAME[c][li]}</option>)}
                 </select>
               </label>
             )}
-            <label className={fieldLabel}>{L3("CO₂ cả vòng đời (kg CO₂e)", "Lifecycle CO₂ (kg CO₂e)", "CO₂ du cycle de vie (kg CO₂e)")}
+            <label className={fieldLabel}>{L3("CO₂ cả vòng đời (kg CO₂e)", "Lifecycle CO₂ (kg CO₂e)")}
               <input value={oldKg} onChange={(e) => setOldKg(e.target.value)} inputMode="decimal" className={input} />
             </label>
             <p className="mt-1.5 text-[14px] text-[#6B7468]">
-              {oldDevice?.kind === "product" ? L3("Số CO₂ của sản phẩm này. Bạn có thể nhập số khác.", "This product's CO₂ figure. You can type another.", "Le chiffre CO₂ de ce produit ; modifiable.")
-                : oldDevice?.kind === "typed" ? L3("Nhập số CO₂ của máy (nếu biết), hoặc chọn một loại máy ở ô trên để dùng trung vị.", "Enter the device's CO₂ figure if you know it, or pick a type above to use its median.", "Saisissez le chiffre CO₂, ou choisissez un type.")
-                : L3("Mặc định là trung vị của danh mục. Bạn có thể nhập số khác.", "The default is the category median. You can type another figure.", "Par défaut la médiane de la catégorie ; vous pouvez la changer.")}
+              {oldDevice?.kind === "product" ? L3("Số CO₂ của sản phẩm này. Bạn có thể nhập số khác.", "This product's CO₂ figure. You can type another.")
+                : oldDevice?.kind === "typed" ? L3("Nhập số CO₂ của máy (nếu biết), hoặc chọn một loại máy ở ô trên để dùng trung vị.", "Enter the device's CO₂ figure if you know it, or pick a type above to use its median.")
+                : L3("Mặc định là trung vị của danh mục. Bạn có thể nhập số khác.", "The default is the category median. You can type another figure.")}
             </p>
-            <p className={`${kicker} mt-5`}>{L3("Bạn định làm gì với nó?", "What will you do with it?", "Qu'allez-vous en faire ?")}</p>
+            <p className={`${kicker} mt-5`}>{L3("Bạn định làm gì với nó?", "What will you do with it?")}</p>
             <div className="mt-2 flex flex-wrap gap-2" role="group">
-              {[["resell", L3("Bán lại", "Resell", "Revendre")], ["recycle", L3("Tái chế", "Recycle", "Recycler")]].map(([v, label]) => (
+              {[["resell", L3("Bán lại", "Resell")], ["recycle", L3("Tái chế", "Recycle")]].map(([v, label]) => (
                 <button key={v} type="button" aria-pressed={action === v} onClick={() => setAction(v)}
                         className={`h-[44px] rounded-full border px-5 text-[15.5px] font-semibold transition ${action === v ? "border-[#1B4332] bg-[#1B4332] text-white" : "border-[#DCD7C9] bg-white text-[#1E2B22] hover:border-[#2E7D4F]"}`}>{label}</button>
               ))}
             </div>
             {action === "resell" && (
-              <label className={fieldLabel}>{L3("Người mua sau còn dùng thêm (năm)", "The next owner keeps using it for (years)", "Le prochain propriétaire l'utilise encore (ans)")}
+              <label className={fieldLabel}>{L3("Người mua sau còn dùng thêm (năm)", "The next owner keeps using it for (years)")}
                 <input value={years} onChange={(e) => setYears(e.target.value)} inputMode="numeric" className={input} />
                 {toNum(years) !== null && toNum(years) > (LIFETIME[oldCat] ?? 4) && (
                   <span role="status" className="mt-1.5 block text-[14px] font-medium text-[#92400e]">
-                    {L3(`Chỉ tính tối đa ${LIFETIME[oldCat] ?? 4} năm (tuổi thọ của loại).`, `Counted as ${LIFETIME[oldCat] ?? 4} years at most (the type's service life).`, `Compté ${LIFETIME[oldCat] ?? 4} ans au plus.`)}
+                    {L3(`Chỉ tính tối đa ${LIFETIME[oldCat] ?? 4} năm (tuổi thọ của loại).`, `Counted as ${LIFETIME[oldCat] ?? 4} years at most (the type's service life).`)}
                   </span>
                 )}
                 <span className="mt-1.5 block text-[14px] font-normal text-[#6B7468]">
                   {L3(`Mặc định: nửa tuổi thọ của loại (L = ${LIFETIME[oldCat] ?? 4} năm). Tối đa ${LIFETIME[oldCat] ?? 4} năm.`,
-                      `Default: half the type's service life (L = ${LIFETIME[oldCat] ?? 4} years). At most ${LIFETIME[oldCat] ?? 4}.`,
-                      `Par défaut : la moitié de la durée de vie (L = ${LIFETIME[oldCat] ?? 4} ans).`)}
+                      `Default: half the type's service life (L = ${LIFETIME[oldCat] ?? 4} years). At most ${LIFETIME[oldCat] ?? 4}.`)}
                 </span>
               </label>
             )}
           </div>
 
           <div className={card}>
-            <p className={kicker}>{L3("Bạn muốn lên đời máy nào?", "Which device do you want?", "Quel appareil voulez-vous ?")}</p>
+            <p className={kicker}>{L3("Bạn muốn lên đời máy nào?", "Which device do you want?")}</p>
             <ul className="mt-3 flex flex-col gap-2.5">
               {candidates.map((p) => {
                 const on = pick === p.product_id;
@@ -255,36 +252,36 @@ export default function TradeIn() {
               <li>
                 <button type="button" aria-pressed={pick === "custom"} onClick={() => setPick("custom")}
                         className={`flex h-[54px] w-full items-center rounded-[12px] border px-4 text-left text-[16.5px] font-semibold transition ${pick === "custom" ? "border-[#1B4332] bg-[#1B4332] text-white" : "border-[#DCD7C9] bg-white text-[#1E2B22] hover:border-[#2E7D4F]"}`}>
-                  {L3("Máy khác (tự nhập)", "Another device (type it in)", "Autre appareil (saisir)")}
+                  {L3("Máy khác (tự nhập)", "Another device (type it in)")}
                 </button>
               </li>
             </ul>
             {pick === "custom" && (
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                <label className="text-[14px] text-[#55604F]">{L3("Tên", "Name", "Nom")}<input value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} className={input} /></label>
-                <label className="text-[14px] text-[#55604F]">{L3("CO₂ (kg)", "CO₂ (kg)", "CO₂ (kg)")}<input value={custom.kg} inputMode="decimal" onChange={(e) => setCustom({ ...custom, kg: e.target.value })} className={input} /></label>
-                <label className="text-[14px] text-[#55604F]">{L3("Loại", "Type", "Type")}
+                <label className="text-[14px] text-[#55604F]">{L3("Tên", "Name")}<input value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} className={input} /></label>
+                <label className="text-[14px] text-[#55604F]">{L3("CO₂ (kg)", "CO₂ (kg)")}<input value={custom.kg} inputMode="decimal" onChange={(e) => setCustom({ ...custom, kg: e.target.value })} className={input} /></label>
+                <label className="text-[14px] text-[#55604F]">{L3("Loại", "Type")}
                   <select value={custom.cat} onChange={(e) => setCustom({ ...custom, cat: e.target.value })} className={`${input} pr-3`}>
                     {CUSTOM_CATS.map((c) => <option key={c} value={c}>{CAT_NAME[c][li]}</option>)}
                   </select>
                 </label>
               </div>
             )}
-            {candidates.length === 0 && pick !== "custom" && <p className="mt-3 text-[14.5px] text-[#6B7468]">{L3("Đang tải sản phẩm…", "Loading products…", "Chargement…")}</p>}
+            {candidates.length === 0 && pick !== "custom" && <p className="mt-3 text-[14.5px] text-[#6B7468]">{L3("Đang tải sản phẩm…", "Loading products…")}</p>}
           </div>
         </div>
       </section>
 
       <section aria-labelledby="save" className="flex flex-col gap-4">
-        {step(2, L3("Giảm được bao nhiêu CO₂?", "How much CO₂ does it save?", "Combien de CO₂ économisé ?"), "save")}
-        {!r ? <p className="text-[15.5px] text-[#6B7468]">{L3("Chọn máy mới (có số CO₂) để xem kết quả.", "Choose a new device with a CO₂ figure to see the result.", "Choisissez un appareil avec un chiffre CO₂.")}</p> : (
+        {step(2, L3("Giảm được bao nhiêu CO₂?", "How much CO₂ does it save?"), "save")}
+        {!r ? <p className="text-[15.5px] text-[#6B7468]">{L3("Chọn máy mới (có số CO₂) để xem kết quả.", "Choose a new device with a CO₂ figure to see the result.")}</p> : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {results.map((c) => {
               const best = r.best === c.key && c.key !== "buyNew";
               const v = r[c.key].kg;
               return (
                 <article key={c.key} className={`flex flex-col rounded-[22px] border bg-white p-5 ${best ? "border-2 border-[#2E7D4F]" : "border-[#E8E4D8]"}`}>
-                  {best && <span className="mb-2 self-start rounded-md bg-[#1B4332] px-2 py-0.5 text-[12.5px] font-semibold text-white">{L3("Giảm nhiều nhất", "Biggest cut", "Le plus efficace")}</span>}
+                  {best && <span className="mb-2 self-start rounded-md bg-[#1B4332] px-2 py-0.5 text-[12.5px] font-semibold text-white">{L3("Giảm nhiều nhất", "Biggest cut")}</span>}
                   <h3 className="text-[17px] font-semibold text-[#1E2B22]">{c.title}</h3>
                   <p className="mt-2 flex items-baseline gap-1.5">
                     <span className={`font-display text-[36px] font-bold leading-none ${c.key === "buyNew" ? "text-[#55604F]" : "text-[#1B4D31]"}`}>≈{signedKg(v)}</span>
@@ -300,34 +297,34 @@ export default function TradeIn() {
 
       {r && (
         <section aria-labelledby="how" className="flex flex-col gap-4">
-          {step(3, L3("Tính như thế nào", "How it is worked out", "Comment c'est calculé"), "how")}
+          {step(3, L3("Tính như thế nào", "How it is worked out"), "how")}
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <ol className={`${card} flex flex-col gap-3 font-mono text-[14.5px] text-[#1E2B22]`}>
-              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3(`Phần sản xuất của ${newName}`, `Manufacturing share of ${newName}`, `Part fabrication de ${newName}`)}</p>
-                P<sub>mới</sub> = {k2(r.prodNew)} kg {prodStage === null ? `(${k2(newKg)} × ${shareText(newCat)})` : L3("(từ phân tách vòng đời của sản phẩm)", "(from the product's lifecycle split)", "(répartition du cycle de vie)")}</li>
-              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3("Mua refurbished: tránh 80 % phần sản xuất", "Refurbished: 80 % of manufacturing avoided", "Reconditionné : 80 % de la fabrication évitée")}</p>
+              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3(`Phần sản xuất của ${newName}`, `Manufacturing share of ${newName}`)}</p>
+                P<sub>mới</sub> = {k2(r.prodNew)} kg {prodStage === null ? `(${k2(newKg)} × ${shareText(newCat)})` : L3("(từ phân tách vòng đời của sản phẩm)", "(from the product's lifecycle split)")}</li>
+              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3("Mua refurbished: tránh 80 % phần sản xuất", "Refurbished: 80 % of manufacturing avoided")}</p>
                 {k2(r.prodNew)} × (1 − {formatNum(REUSE_EMBODIED, lang, 1)}) = {k2(r.refurbSaving)} kg → {k2(newKg)} − {k2(r.refurbSaving)} = {s2(r.refurb.kg)} kg</li>
-              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3("Phần sản xuất của máy cũ", "Manufacturing share of the old device", "Part fabrication de l'ancien")}</p>
+              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3("Phần sản xuất của máy cũ", "Manufacturing share of the old device")}</p>
                 P<sub>cũ</sub> = {k2(r.oldKg)} × {shareText(oldCat)} = {k2(r.embOld)} kg</li>
-              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{action === "resell" ? L3("Bán lại: người mua sau khỏi mua máy mới trong R năm", "Resold: the next owner skips a new device for R years", "Revendu : le prochain propriétaire évite un neuf pendant R ans") : L3("Tái chế: không trừ thêm", "Recycled: nothing taken off", "Recyclé : rien de retiré")}</p>
+              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{action === "resell" ? L3("Bán lại: người mua sau khỏi mua máy mới trong R năm", "Resold: the next owner skips a new device for R years") : L3("Tái chế: không trừ thêm", "Recycled: nothing taken off")}</p>
                 {action === "resell"
                   ? <>{k2(r.embOld)} × (1 − {formatNum(REUSE_EMBODIED, lang, 1)}) × {formatNum(r.years, lang, 0)} ÷ {r.L} = {k2(r.resaleCredit)} kg → {k2(newKg)} − {k2(r.resaleCredit)} = {s2(r.tradeIn.kg)} kg</>
                   : <>0 kg → {k2(newKg)} kg</>}</li>
-              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3("Cả hai cách", "Both together", "Les deux")}</p>
+              <li><p className="font-sans text-[14px] font-semibold text-[#55604F]">{L3("Cả hai cách", "Both together")}</p>
                 {k2(newKg)} − {k2(r.refurbSaving)} − {k2(r.resaleCredit)} = {s2(r.both.kg)} kg</li>
             </ol>
             <div className={`${card} text-[14.5px] leading-relaxed text-[#374151]`}>
-              <p className={kicker}>{L3("Giả định", "Assumptions", "Hypothèses")}</p>
+              <p className={kicker}>{L3("Giả định", "Assumptions")}</p>
               <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5">
-                <li>{L3("Máy tân trang hoặc máy cũ mang 20 % phát thải sản xuất (giả định chung của dự án, cũng dùng ở CO₂ world).", "A refurbished or second-hand device carries 20 % of the manufacturing emissions (the project's assumption, also used in the CO₂ world).", "Un appareil reconditionné porte 20 % des émissions de fabrication (hypothèse du projet).")}</li>
-                <li>{L3("Phát thải sản xuất chia đều theo tuổi thọ L của loại; người mua máy cũ của bạn lẽ ra sẽ mua một máy mới cùng loại.", "Manufacturing emissions are spread over the type's service life L; whoever buys your old device would otherwise have bought a new one of the same type.", "Les émissions de fabrication sont réparties sur la durée de vie L ; l'acheteur aurait sinon acheté un neuf.")}</li>
-                <li>{L3("Tái chế giữ vật liệu khỏi bãi rác, nhưng chưa có số đáng tin cho phần CO₂ thu hồi nên trang không trừ.", "Recycling keeps materials out of landfill, but there is no reliable figure for the CO₂ it recovers, so none is taken off.", "Le recyclage évite la décharge, mais sans chiffre fiable aucun CO₂ n'est retiré.")}</li>
-                <li>{L3("Tỷ lệ phần sản xuất là mức điển hình của loại (laptop 75 %, điện thoại 80 %, màn hình 40 %…). Đây là ước tính để so sánh, không phải số được chứng nhận.", "Manufacturing shares are typical for the type (laptop 75 %, phone 80 %, monitor 40 %…). These are estimates for comparison, not certified figures.", "Parts de fabrication typiques du type ; estimations pour comparer.")}</li>
+                <li>{L3("Máy tân trang hoặc máy cũ mang 20 % phát thải sản xuất (giả định chung của dự án, cũng dùng ở CO₂ world).", "A refurbished or second-hand device carries 20 % of the manufacturing emissions (the project's assumption, also used in the CO₂ world).")}</li>
+                <li>{L3("Phát thải sản xuất chia đều theo tuổi thọ L của loại; người mua máy cũ của bạn lẽ ra sẽ mua một máy mới cùng loại.", "Manufacturing emissions are spread over the type's service life L; whoever buys your old device would otherwise have bought a new one of the same type.")}</li>
+                <li>{L3("Tái chế giữ vật liệu khỏi bãi rác, nhưng chưa có số đáng tin cho phần CO₂ thu hồi nên trang không trừ.", "Recycling keeps materials out of landfill, but there is no reliable figure for the CO₂ it recovers, so none is taken off.")}</li>
+                <li>{L3("Tỷ lệ phần sản xuất là mức điển hình của loại (laptop 75 %, điện thoại 80 %, màn hình 40 %…). Đây là ước tính để so sánh, không phải số được chứng nhận.", "Manufacturing shares are typical for the type (laptop 75 %, phone 80 %, monitor 40 %…). These are estimates for comparison, not certified figures.")}</li>
               </ul>
               {newProduct && (
                 <p className="mt-3 flex flex-wrap gap-3 font-sans">
-                  <Link to={`/story/${newProduct.product_id}`} className="btn-secondary">{L3("Sách CO₂ của máy mới", "The new device's CO₂ book", "Le livre CO₂")}</Link>
-                  <Link to="/method" className="btn-secondary">{L3("Phương pháp CO₂", "CO₂ method", "Méthode CO₂")}</Link>
+                  <Link to={`/story/${newProduct.product_id}`} className="btn-secondary">{L3("Sách CO₂ của máy mới", "The new device's CO₂ book")}</Link>
+                  <Link to="/method" className="btn-secondary">{L3("Phương pháp CO₂", "CO₂ method")}</Link>
                 </p>
               )}
             </div>

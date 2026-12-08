@@ -78,47 +78,46 @@ export default function ProductPicker({ lang, currentId }) {
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog"
               className="inline-flex items-center gap-2 rounded-full border border-[#DCD6C6] bg-white px-4 py-2 text-[14.5px] font-semibold text-[#1E2B22] transition hover:border-[#2E7D4F] hover:text-[#1F5D3A]">
         <span aria-hidden="true">🔍</span>
-        {L3("Đổi sản phẩm", "Change product", "Changer de produit")}
+        {L3("Đổi sản phẩm", "Change product")}
       </button>
 
       {open && (
-        <div role="dialog" aria-label={L3("Chọn sản phẩm", "Choose a product", "Choisir un produit")}
+        <div role="dialog" aria-label={L3("Chọn sản phẩm", "Choose a product")}
              className="absolute right-0 z-30 mt-2 w-[min(420px,calc(100vw-32px))] rounded-[20px] border border-[#E8E4D8] bg-white p-3 shadow-2xl">
           <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)}
-                 placeholder={L3("Gõ tên sản phẩm, ví dụ Dell", "Type a product name, e.g. Dell", "Tapez un nom, p. ex. Dell")}
+                 placeholder={L3("Gõ tên sản phẩm, ví dụ Dell", "Type a product name, e.g. Dell")}
                  className="w-full rounded-xl border border-[#E7E2D4] px-3.5 py-2.5 text-[15px] text-[#1E2B22] outline-none focus:border-[#2E7D4F] focus:ring-2 focus:ring-[#2E7D4F]/20" />
 
           <div className="mt-2 max-h-[46vh] overflow-y-auto">
             {!typing && suggestions.length > 0 && (
               <>
                 <p className="px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.12em] text-[#8A9186]">
-                  {L3("Vừa xem", "Recently viewed", "Vus récemment")}
+                  {L3("Vừa xem", "Recently viewed")}
                 </p>
                 {suggestions.map((p) => <Row key={p.product_id} product={p} onPick={pick} lang={lang} />)}
               </>
             )}
             {!typing && suggestions.length === 0 && (
               <p className="px-2.5 py-3 text-[14px] text-[#6B7468]">
-                {L3("Gõ ít nhất 2 chữ để tìm.", "Type at least 2 letters to search.", "Tapez au moins 2 lettres.")}
+                {L3("Gõ ít nhất 2 chữ để tìm.", "Type at least 2 letters to search.")}
               </p>
             )}
 
             {typing && state.status === "loading" && (
               <p className="flex items-center gap-2 px-2.5 py-3 text-[14px] text-[#6B7468]">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2E7D4F] border-t-transparent" aria-hidden="true" />
-                {L3("Đang tìm…", "Searching…", "Recherche…")}
+                {L3("Đang tìm…", "Searching…")}
               </p>
             )}
             {typing && state.status === "error" && (
               <p className="px-2.5 py-3 text-[14px] text-[#B4532F]">
-                {L3("Không tìm được. Thử lại sau.", "The search did not answer. Try again.", "La recherche n'a pas répondu.")}
+                {L3("Không tìm được. Thử lại sau.", "The search did not answer. Try again.")}
               </p>
             )}
             {typing && state.status === "ok" && state.items.length === 0 && (
               <p className="px-2.5 py-3 text-[14px] text-[#6B7468]">
                 {L3(`Không có sản phẩm nào khớp "${q.trim()}" mà đã có số CO₂.`,
-                    `No product with a CO₂ figure matches "${q.trim()}".`,
-                    `Aucun produit avec un chiffre CO₂ ne correspond à « ${q.trim()} ».`)}
+                    `No product with a CO₂ figure matches "${q.trim()}".`)}
               </p>
             )}
             {typing && state.status === "ok" && state.items.map((p) => (
@@ -128,7 +127,7 @@ export default function ProductPicker({ lang, currentId }) {
 
           <Link to="/world?explore=1" onClick={() => setOpen(false)}
                 className="mt-1 block border-t border-[#EFEBDF] px-2.5 pt-2.5 text-[14px] font-semibold text-[#1F5D3A] hover:underline">
-            {L3("Xem tất cả sản phẩm", "Browse all products", "Voir tous les produits")} →
+            {L3("Xem tất cả sản phẩm", "Browse all products")} →
           </Link>
         </div>
       )}

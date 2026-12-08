@@ -168,7 +168,8 @@ class OrderRequest(BaseModel):
 def create_page(req: PageRequest):
     if not req.message.strip():
         return _error(400, "empty_message", "Empty message")
-    lang = req.lang if req.lang in ("en", "fr", "vi") else "en"
+    # the website offers English and Vietnamese only (French removed 08/12/2026): anything else -> English
+    lang = req.lang if req.lang in ("en", "vi") else "en"
     try:
         page = pages.build_page(req.message.strip(), lang, store, req.parent_id)
     except requests.RequestException:
@@ -204,7 +205,7 @@ def compare(ids: str = Query(..., description="2-4 comma-separated product ids")
     if not 1 <= len(id_list) <= 4 or not all(i.isdigit() for i in id_list):
         return _error(400, "invalid_ids", "Give 1 to 4 numeric product ids")
     try:
-        return pages.compare(id_list, lang if lang in ("en", "fr", "vi") else "en")
+        return pages.compare(id_list, lang if lang in ("en", "vi") else "en")
     except requests.RequestException:
         return _error(502, "db_search_unavailable", "db-search unavailable")
 

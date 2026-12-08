@@ -67,7 +67,7 @@ const TOOLS = [
       "Ask the site's eco shopping assistant. It builds a full result page (recommendations, CO2 formula, lifecycle, charts, savings, sources) and opens it.",
     inputSchema: {
       type: "object",
-      properties: { message: { type: "string" }, lang: { type: "string", enum: ["en", "fr", "vi"], default: "en" } },
+      properties: { message: { type: "string" }, lang: { type: "string", enum: ["en", "vi"], default: "en" } },
       required: ["message"],
     },
     execute: async ({ message, lang = "en" }) => {

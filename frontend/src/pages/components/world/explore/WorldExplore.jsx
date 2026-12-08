@@ -93,7 +93,7 @@ function ResultCard({ product, X, lang }) {
       <ProductCard product={product} to={hasWorld ? `/world/${product.product_id}` : null} />
       <Link to={`/product/${product.product_id}`}
             className="mt-2 inline-flex items-center gap-1.5 self-start text-[15px] font-semibold text-[#1F5D3A] hover:underline">
-        <Icon name="info" size={17} />{L3("Trang sản phẩm", "Product page", "Fiche produit")}
+        <Icon name="info" size={17} />{L3("Trang sản phẩm", "Product page")}
       </Link>
     </div>
   );

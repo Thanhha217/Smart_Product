@@ -162,12 +162,10 @@ export default function Compare() {
   const withCo2 = products.filter((p) => p.co2e_kg !== null).length;
   const rec = !mixed && sameScope ? recommend(products, medianOf(products.find((p) => p.co2e_kg !== null))) : null;
   const noPick = mixed ? L3("Các món thuộc loại khác nhau. CO₂ chỉ nên so trong cùng loại, nên trang không chọn hộ.",
-                             "These products are of different types. CO₂ only compares within a type, so no product is picked.",
-                             "Ces produits sont de types différents : le CO₂ ne se compare qu'au sein d'un type.")
+                             "These products are of different types. CO₂ only compares within a type, so no product is picked.")
     : !sameScope ? L3("Các số CO₂ không cùng phạm vi (cả vòng đời và chỉ sản xuất), nên không so trực tiếp.",
-                      "The CO₂ figures cover different scopes (whole lifecycle and production only), so they are not compared directly.",
-                      "Les chiffres CO₂ n'ont pas la même portée : pas de comparaison directe.")
-    : withCo2 < 2 ? L3("Cần ít nhất hai món có số CO₂ để chọn.", "At least two products need a CO₂ figure to pick one.", "Il faut au moins deux produits avec un chiffre CO₂.")
+                      "The CO₂ figures cover different scopes (whole lifecycle and production only), so they are not compared directly.")
+    : withCo2 < 2 ? L3("Cần ít nhất hai món có số CO₂ để chọn.", "At least two products need a CO₂ figure to pick one.")
     : null;
   const catName = (() => { const c = rec?.best; if (!c) return ""; const l = catLabel(c); return l ? l.toLowerCase() : ""; })();
   // suggestions: not already compared, and not the same model sold by another store (same full name)
@@ -185,7 +183,7 @@ export default function Compare() {
   return (
     <main className="page-wrap flex max-w-[1180px] flex-col gap-6 py-7 pb-28">
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="min-w-[190px] font-display text-[40px] font-semibold leading-none text-[#1E2B22] sm:min-w-[216px] sm:text-[44px]">{L3("So sánh", "Compare", "Comparer")}</h1>
+        <h1 className="min-w-[190px] font-display text-[40px] font-semibold leading-none text-[#1E2B22] sm:min-w-[216px] sm:text-[44px]">{L3("So sánh", "Compare")}</h1>
         <span className="text-[16px] font-semibold text-[#55604F]" aria-label={st("cmp.slotsLeft", { n: COMPARE_MAX - list.length })}>{list.length}/{COMPARE_MAX}</span>
         {list.length < COMPARE_MAX && suggestions.slice(0, 3).map((p) => (
           <button key={p.product_id} type="button" onClick={() => add(p)} title={`${st("cmp.addThis")}: ${p.name}`}
@@ -196,13 +194,13 @@ export default function Compare() {
         {list.length < COMPARE_MAX && (
           <button type="button" onClick={() => setAdding(!adding)} aria-expanded={adding}
                   className="inline-flex h-[44px] min-w-[124px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-[#B9B29E] px-4 text-[15px] text-[#55604F] hover:border-[#2E7D4F]">
-            <Icon name="search" size={16} />{L3("Tìm thêm", "Find more", "Chercher")}
+            <Icon name="search" size={16} />{L3("Tìm thêm", "Find more")}
           </button>
         )}
         {list.length > 0 && (
           <button type="button" onClick={() => { clearCompare(); setNote(null); }}
                   className="ml-auto h-[44px] min-w-[136px] whitespace-nowrap rounded-[12px] border border-[#1B4332] bg-white px-5 text-[15.5px] font-semibold text-[#1B4332] hover:bg-[#F3F8F1]">
-            {L3("Xóa tất cả", "Remove all", "Tout retirer")}
+            {L3("Xóa tất cả", "Remove all")}
           </button>
         )}
       </header>
@@ -233,7 +231,7 @@ export default function Compare() {
               <section aria-labelledby="table" className="flex flex-col gap-3">
                 <h2 id="table" className="flex items-center gap-3 font-display text-[26px] font-semibold text-[#1E2B22]">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1B4332] font-sans text-[15px] font-bold text-white">2</span>
-                  {L3("Bảng so sánh chi tiết", "The detailed table", "Le tableau détaillé")}
+                  {L3("Bảng so sánh chi tiết", "The detailed table")}
                 </h2>
                 {!sameScope && <p role="note" className="text-[15px] text-[#4b5563]">{st("cmp.scopeNote")}</p>}
                 {table.status === "error" && <ErrorState compact title={st("cmp.tableError")} onRetry={() => setRetry((n) => n + 1)} />}

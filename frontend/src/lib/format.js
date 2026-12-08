@@ -1,9 +1,9 @@
 // Shared number / CO2 formatting and the 0-5 green-score colour scale.
 
-const LOCALES = { en: "en-US", fr: "fr-FR", vi: "vi-VN" };
+const LOCALES = { en: "en-US", vi: "vi-VN" };
 
-// fr-FR groups thousands with U+202F (narrow no-break space), which the UI font draws with zero width
-// ("41745" instead of "41 745"); use a normal no-break space instead.
+// Some locales group thousands with U+202F (narrow no-break space), which the UI font draws with zero
+// width ("41745" instead of "41 745"); use a normal no-break space instead.
 export function intlNumber(locale, options, value) {
   return new Intl.NumberFormat(locale, options).format(value).replace(/\u202f/g, "\u00a0");
 }

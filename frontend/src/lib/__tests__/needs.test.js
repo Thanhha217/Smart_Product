@@ -6,7 +6,8 @@ describe("composeQuery", () => {
     const sel = { device: "laptop", purpose: "study", budget: "20", priority: "co2" };
     expect(composeQuery(sel, "vi")).toBe("Tìm laptop học tập văn phòng dưới 20 triệu ít CO₂");
     expect(composeQuery(sel, "en")).toBe("Find a laptop for study and office work under 20 million with low CO₂");
-    expect(composeQuery(sel, "fr")).toContain("moins de 20 millions");
+    // French was removed from the site: any other language gets the English question
+    expect(composeQuery(sel, "fr")).toBe(composeQuery(sel, "en"));
   });
 
   it("keeps what the visitor typed, and works with nothing picked", () => {

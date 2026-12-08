@@ -5,7 +5,6 @@ import { LanguageProvider } from "../../../../i18n/LanguageContext";
 import { MockBanner } from "../States";
 import vi from "../../../../i18n/vi.json";
 import en from "../../../../i18n/en.json";
-import fr from "../../../../i18n/fr.json";
 import { assertNoMockBuild } from "../../../../../mockGuard.js";
 
 const render = (props) => renderToStaticMarkup(<LanguageProvider><MockBanner {...props} /></LanguageProvider>);
@@ -28,7 +27,6 @@ describe("MockBanner", () => {
   it("says sample data in every language", () => {
     expect(vi["common.mockBanner"]).toMatch(/^DỮ LIỆU MẪU/);
     expect(en["common.mockBanner"]).toMatch(/^SAMPLE DATA/);
-    expect(fr["common.mockBanner"]).toMatch(/^DONNÉES D’EXEMPLE/);
   });
 });
 

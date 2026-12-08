@@ -49,12 +49,12 @@ export default function FindCard({ product: raw, onCompareFull }) {
         <p className="h-[19px] truncate text-[13px] leading-[19px] text-[#8A9186]" title={variant || undefined}>{variant || " "}</p>
         {hasCo2 ? (
           <p className="mt-2 flex items-baseline gap-1.5"
-             title={estimated ? L3("Số ước tính", "Estimated figure", "Chiffre estimé") : L3("Số hãng công bố", "Published figure", "Chiffre publié")}>
+             title={estimated ? L3("Số ước tính", "Estimated figure") : L3("Số hãng công bố", "Published figure")}>
             <span className="font-display text-[34px] font-bold leading-none text-[#1B4D31]">{estimated ? "≈" : ""}{formatKg(p.co2e_kg, lang)}</span>
             <span className="text-[13px] text-[#6B7468]">kg CO₂e</span>
           </p>
         ) : (
-          <p className="mt-2 text-[15px] text-[#6B7468]">{L3("Chưa có số CO₂", "No CO₂ figure yet", "Pas encore de chiffre CO₂")}</p>
+          <p className="mt-2 text-[15px] text-[#6B7468]">{L3("Chưa có số CO₂", "No CO₂ figure yet")}</p>
         )}
         <p className="mt-2 text-[15.5px] font-bold text-[#1E2B22]">{price || "—"}</p>
         <div className="mt-auto flex gap-2 pt-3">
@@ -65,21 +65,21 @@ export default function FindCard({ product: raw, onCompareFull }) {
             </button>
           ) : (
             <span className="flex h-11 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[12px] bg-[#E9E6DC] text-[15.5px] font-semibold text-[#8A9186]"
-                  title={L3("Chưa có số CO₂ nên chưa có sách", "No CO₂ figure, so no book yet", "Pas de chiffre CO₂, donc pas de livre")}>
+                  title={L3("Chưa có số CO₂ nên chưa có sách", "No CO₂ figure, so no book yet")}>
               <Icon name="book" size={17} />CO₂ book
             </span>
           )}
           {teardown && (
             <button type="button" onClick={() => setBookOpen(true)}
-                    aria-label={L3("Bên trong máy", "Inside the machine", "Dans la machine")}
-                    title={L3("Bên trong máy", "Inside the machine", "Dans la machine")}
+                    aria-label={L3("Bên trong máy", "Inside the machine")}
+                    title={L3("Bên trong máy", "Inside the machine")}
                     className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-[#1B4332] bg-white text-[#1B4332] transition hover:bg-[#F3F8F1]">
               <Icon name="cpu" size={17} />
             </button>
           )}
           <button type="button" onClick={toggle} aria-pressed={inCompare}
-                  aria-label={inCompare ? L3("Bỏ khỏi so sánh", "Remove from compare", "Retirer de la comparaison") : L3("Thêm vào so sánh", "Add to compare", "Ajouter à la comparaison")}
-                  title={inCompare ? L3("Bỏ khỏi so sánh", "Remove from compare", "Retirer de la comparaison") : L3("Thêm vào so sánh", "Add to compare", "Ajouter à la comparaison")}
+                  aria-label={inCompare ? L3("Bỏ khỏi so sánh", "Remove from compare") : L3("Thêm vào so sánh", "Add to compare")}
+                  title={inCompare ? L3("Bỏ khỏi so sánh", "Remove from compare") : L3("Thêm vào so sánh", "Add to compare")}
                   className={`grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border transition ${inCompare ? "border-[#2E7D4F] bg-[#E4F0E6] text-[#1B4D31]" : "border-[#1B4332] bg-white text-[#1B4332] hover:bg-[#F3F8F1]"}`}>
             <Icon name="scale" size={17} />
           </button>

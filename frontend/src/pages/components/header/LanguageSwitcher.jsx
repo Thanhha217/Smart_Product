@@ -1,9 +1,9 @@
 import { useI18n, SUPPORTED_LANGS } from "../../../i18n/LanguageContext";
 
-const LABELS = { en: "EN", fr: "FR", vi: "VI" };
-const NAMES = { en: "English", fr: "Français", vi: "Tiếng Việt" };
+const LABELS = { en: "EN", vi: "VI" };
+const NAMES = { en: "English", vi: "Tiếng Việt" };
 
-// Segmented control EN · FR · VI. Arrow keys move between the options.
+// Segmented control EN · VI. Arrow keys move between the options.
 export default function LanguageSwitcher({ className = "", dark = false }) {
   const { lang, setLang, t } = useI18n();
 

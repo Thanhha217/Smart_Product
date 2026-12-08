@@ -48,15 +48,14 @@ export default function CategoryStrip({ rows, status, onRetry, lang: langProp, t
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 id="browse-title" className="text-[24px] font-bold text-[#1E2B22]">
-            {title || L3("Bạn đang tìm loại nào?", "What are you shopping for?", "Que cherchez-vous ?")}
+            {title || L3("Bạn đang tìm loại nào?", "What are you shopping for?")}
           </h2>
           <p className="text-[16px] text-[#6B7468]">
-            {lead || L3("Chọn một loại để xem sản phẩm kèm số CO₂.", "Pick a category to see its products with their CO₂.",
-                        "Choisissez une catégorie pour voir ses produits et leur CO₂.")}
+            {lead || L3("Chọn một loại để xem sản phẩm kèm số CO₂.", "Pick a category to see its products with their CO₂.")}
           </p>
         </div>
         <Link to={allHref} className="text-[15.5px] font-semibold text-[#1F5D3A] hover:underline">
-          {allLabel || L3("Xem tất cả sản phẩm", "See all products", "Voir tous les produits")} →
+          {allLabel || L3("Xem tất cả sản phẩm", "See all products")} →
         </Link>
       </div>
 
@@ -86,8 +85,7 @@ export default function CategoryStrip({ rows, status, onRetry, lang: langProp, t
                       </span>
                       <MedianBar row={row} lang={lang}
                                  label={L3("thấp nhất – trung vị – cao nhất, chỉ trong loại này",
-                                           "lowest – median – highest, within this category only",
-                                           "min – médiane – max, dans cette catégorie seulement")} />
+                                           "lowest – median – highest, within this category only")} />
                     </span>
                   </Link>
                 </li>
@@ -98,8 +96,7 @@ export default function CategoryStrip({ rows, status, onRetry, lang: langProp, t
       </div>
       <p className="mt-2 text-[13.5px] text-[#7d8579]">
         {L3("Mỗi loại có thang đo riêng, không so CO₂ giữa các loại khác nhau: laptop và tai nghe phục vụ nhu cầu khác nhau.",
-            "Each category has its own scale; CO₂ is never compared across categories, because a laptop and a headset answer different needs.",
-            "Chaque catégorie a son échelle ; le CO₂ n'est pas comparé entre catégories : un portable et un casque ne servent pas au même usage.")}
+            "Each category has its own scale; CO₂ is never compared across categories, because a laptop and a headset answer different needs.")}
       </p>
     </section>
   );

@@ -84,7 +84,7 @@ function PlanPanel({ plan, onAsk, busy }) {
   return (
     <section aria-labelledby="plan-title" className="rounded-2xl border border-[#DCEBD9] bg-[#F7FBF6] p-4">
       <h2 id="plan-title" className="text-[15.5px] font-semibold text-[#1E2B22]">
-        {L3("Tôi hiểu bạn đang cần:", "What I understood:", "Ce que j'ai compris :")}
+        {L3("Tôi hiểu bạn đang cần:", "What I understood:")}
       </h2>
       <dl className="mt-2 flex flex-wrap gap-2">
         {chips.map((c) => (
@@ -94,14 +94,14 @@ function PlanPanel({ plan, onAsk, busy }) {
             {c.removable && (
               <button type="button" disabled={busy} onClick={() => onAsk?.(plan.search_query)}
                       className="grid place-items-center w-5 h-5 rounded-full hover:bg-[#E4F1E6] disabled:opacity-40"
-                      aria-label={L3("Hỏi lại, bỏ ngân sách", "Ask again without the budget", "Redemander sans le budget")}>×</button>
+                      aria-label={L3("Hỏi lại, bỏ ngân sách", "Ask again without the budget")}>×</button>
             )}
           </div>
         ))}
       </dl>
       <p className="mt-2 flex flex-wrap items-center gap-3 text-[14px]">
         <Link className="font-semibold text-[#1F5D3A] underline" to={`/assistant?q=${encodeURIComponent(plan.search_query || "")}`}>
-          {L3("Sửa yêu cầu", "Change the request", "Modifier la demande")}
+          {L3("Sửa yêu cầu", "Change the request")}
         </Link>
         {plan.search_query && (
           <Link className="font-semibold text-[#1F5D3A] underline" to={`/search?q=${encodeURIComponent(plan.search_query)}`}>{X.linkSearch}</Link>

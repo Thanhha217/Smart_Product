@@ -22,11 +22,10 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
     return (
       <section className={`rounded-3xl bg-white border border-[#EFEBDF] p-5 ${className}`}>
         <h2 className="text-[19px] font-bold text-[#1E2B22]">
-          {L3("Hành trình của sản phẩm", "The product's journey", "Le parcours du produit")}
+          {L3("Hành trình của sản phẩm", "The product's journey")}
         </h2>
         <p className="mt-1 text-[15.5px] text-[#55604F]">
-          {L3("Chưa có số liệu từng giai đoạn cho sản phẩm này.", "No per-stage data for this product yet.",
-              "Pas encore de données par étape pour ce produit.")}
+          {L3("Chưa có số liệu từng giai đoạn cho sản phẩm này.", "No per-stage data for this product yet.")}
         </p>
       </section>
     );
@@ -39,19 +38,19 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 id="journey-title" className="text-[19px] font-bold text-[#1E2B22]">
-            {L3("Hành trình của sản phẩm", "The product's journey", "Le parcours du produit")}
+            {L3("Hành trình của sản phẩm", "The product's journey")}
           </h2>
           <p className="text-[14.5px] text-[#6B7468]">
             {measured
               ? L3("Số của từng giai đoạn được tính riêng cho sản phẩm này.",
-                   "Each stage was computed for this product.", "Chaque étape a été calculée pour ce produit.")
+                   "Each stage was computed for this product.")
               : L3("Bấm từng giai đoạn để xem đó là gì và bạn làm được gì.",
-                   "Tap a stage to see what it is and what you can do.", "Touchez une étape pour voir ce que c'est et ce que vous pouvez faire.")}
+                   "Tap a stage to see what it is and what you can do.")}
           </p>
         </div>
         {!measured && (
           <span className="rounded-full bg-[#FBEFD3] px-2.5 py-1 text-[12.5px] font-semibold text-[#8A5A00]">
-            {L3("Minh họa vòng đời", "Lifecycle illustration", "Illustration du cycle de vie")}
+            {L3("Minh họa vòng đời", "Lifecycle illustration")}
           </span>
         )}
       </div>
@@ -59,8 +58,7 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
       {!measured && (
         <p className="mt-2 rounded-xl bg-[#FBFAF5] border border-[#EFEBDF] px-3 py-2 text-[14px] leading-snug text-[#55604F]">
           {L3("Dữ liệu chỉ có một con số tổng cho sản phẩm này. Tỷ lệ dưới đây là mức điển hình của loại, dùng để hình dung đâu là khâu nặng nhất — không phải số đo của chính sản phẩm này.",
-              "The catalogue holds one total for this product. The shares below are typical for its category and are here to show which stage usually weighs most — they are not measurements of this product.",
-              "Le catalogue ne contient qu'un total pour ce produit. Les parts ci-dessous sont typiques de sa catégorie et montrent l'étape la plus lourde — ce ne sont pas des mesures de ce produit.")}
+              "The catalogue holds one total for this product. The shares below are typical for its category and are here to show which stage usually weighs most — they are not measurements of this product.")}
         </p>
       )}
 
@@ -93,13 +91,13 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
               {on && (
                 <div className="mt-1.5 rounded-2xl bg-[#F7FBF6] border border-[#DCEBD9] p-3 space-y-2">
                   <p className="text-[14.5px] leading-relaxed text-[#1f2937]">
-                    <b className="text-[#1F5D3A]">{L3("Là gì?", "What is it?", "Qu'est-ce que c'est ?")} </b>{txt.what}
+                    <b className="text-[#1F5D3A]">{L3("Là gì?", "What is it?")} </b>{txt.what}
                   </p>
                   <p className="text-[14.5px] leading-relaxed text-[#1f2937]">
-                    <b className="text-[#1F5D3A]">{L3("Vì sao phát thải?", "Why does it emit?", "Pourquoi des émissions ?")} </b>{txt.why}
+                    <b className="text-[#1F5D3A]">{L3("Vì sao phát thải?", "Why does it emit?")} </b>{txt.why}
                   </p>
                   <p className="text-[14.5px] leading-relaxed text-[#1f2937]">
-                    <b className="text-[#1F5D3A]">{L3("Bạn làm được gì?", "What can you do?", "Que pouvez-vous faire ?")} </b>{txt.todo}
+                    <b className="text-[#1F5D3A]">{L3("Bạn làm được gì?", "What can you do?")} </b>{txt.todo}
                   </p>
                 </div>
               )}
@@ -127,9 +125,9 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
         </p>
         {lc.route && (
           <p className="mt-1 text-[13px] text-[#7d8579]">
-            {L3("Chặng vận chuyển giả định: ", "Assumed shipping leg: ", "Trajet supposé : ")}
+            {L3("Chặng vận chuyển giả định: ", "Assumed shipping leg: ")}
             {formatNum(lc.route.distance_km, lang, 0)} km
-            {lc.route.assumed && ` · ${L3("giả định", "assumption", "hypothèse")}`}
+            {lc.route.assumed && ` · ${L3("giả định", "assumption")}`}
           </p>
         )}
       </div>

@@ -46,7 +46,7 @@ function InputBars({ rows, mark, lang, L3, caption }) {
         <ul className="space-y-2.5">
           {rows.map((r, i) => (
             <li key={i} className="grid grid-cols-[78px_1fr_44px] items-center gap-3 text-[14.5px]" title={r.name || undefined}>
-              <span className="text-[#55604F] truncate">{L3(`Mẫu ${i + 1}`, `Product ${i + 1}`, `Produit ${i + 1}`)}</span>
+              <span className="text-[#55604F] truncate">{L3(`Mẫu ${i + 1}`, `Product ${i + 1}`)}</span>
               <span className="relative h-3.5 rounded-full bg-[#EEF0EA]">
                 <span className="absolute inset-y-0 left-0 rounded-full bg-[#3F8A5A]" style={{ width: at(r.kg) }} />
               </span>
@@ -61,7 +61,7 @@ function InputBars({ rows, mark, lang, L3, caption }) {
               <span className="absolute -top-2 -bottom-2 w-[2px] bg-[#C26A1E]" style={{ left: at(mark) }} />
               <span className="absolute -bottom-9 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1B4332] px-2.5 py-0.5 text-[12.5px] font-bold text-white"
                     style={{ left: at(mark) }}>
-                {L3("TB", "Avg", "Moy.")} {formatKg(mark, lang)}
+                {L3("TB", "Avg")} {formatKg(mark, lang)}
               </span>
             </span>
             <span />
@@ -109,16 +109,16 @@ export function threeSteps(co2, lang) {
     const total = rows.reduce((a, r) => a + r.kg, 0);
     const n = rows.length;
     return {
-      kind: "estimated", methodName: L3("Trung bình sản phẩm giống", "Average of similar products", "Moyenne de produits proches"),
+      kind: "estimated", methodName: L3("Trung bình sản phẩm giống", "Average of similar products"),
       cols: [
-        { title: L3("Tìm sản phẩm giống", "Find similar products", "Trouver les produits proches"),
-          sub: L3(`${n} sản phẩm giống món này`, `${n} ${n === 1 ? "product" : "products"} like this one`, `${n} produit(s) comme celui-ci`),
-          body: (lng) => <InputBars rows={rows} mark={kg} lang={lng} L3={L3} caption={L3("kg CO₂e mỗi sản phẩm, cả vòng đời", "kg CO₂e per product, whole life", "kg CO₂e par produit, cycle de vie")} /> },
-        { title: L3("Cộng lại", "Add them up", "Les additionner"), sub: L3(`Tổng của cả ${n}`, `The total of all ${n}`, `Le total des ${n}`),
-          body: (lng) => <ColumnSum values={rows.map((r) => r.kg)} total={total} lang={lng} caption={L3("kg CO₂e tổng cộng", "kg CO₂e in total", "kg CO₂e au total")} /> },
+        { title: L3("Tìm sản phẩm giống", "Find similar products"),
+          sub: L3(`${n} sản phẩm giống món này`, `${n} ${n === 1 ? "product" : "products"} like this one`),
+          body: (lng) => <InputBars rows={rows} mark={kg} lang={lng} L3={L3} caption={L3("kg CO₂e mỗi sản phẩm, cả vòng đời", "kg CO₂e per product, whole life")} /> },
+        { title: L3("Cộng lại", "Add them up"), sub: L3(`Tổng của cả ${n}`, `The total of all ${n}`),
+          body: (lng) => <ColumnSum values={rows.map((r) => r.kg)} total={total} lang={lng} caption={L3("kg CO₂e tổng cộng", "kg CO₂e in total")} /> },
       ],
-      result: { title: L3("Chia cho số sản phẩm", "Divide by the count", "Diviser par le nombre"),
-                sub: L3("Tổng ÷ số sản phẩm", "Total ÷ number of products", "Total ÷ nombre de produits"),
+      result: { title: L3("Chia cho số sản phẩm", "Divide by the count"),
+                sub: L3("Tổng ÷ số sản phẩm", "Total ÷ number of products"),
                 lead: `${formatKg(total, lang)} ÷ ${n} =` },
       list: rows,
     };
@@ -126,17 +126,17 @@ export function threeSteps(co2, lang) {
   if (method === "manufacturer") {
     const ref = refs[0] || {};
     return {
-      kind: "published", methodName: L3("Số của hãng", "Manufacturer figure", "Chiffre du fabricant"),
+      kind: "published", methodName: L3("Số của hãng", "Manufacturer figure"),
       cols: [
-        { title: L3("Tìm báo cáo của hãng", "Find the maker's report", "Trouver le rapport du fabricant"),
-          sub: L3("Báo cáo môi trường cho đúng mẫu", "The environmental report for this model", "Le rapport environnemental de ce modèle"),
+        { title: L3("Tìm báo cáo của hãng", "Find the maker's report"),
+          sub: L3("Báo cáo môi trường cho đúng mẫu", "The environmental report for this model"),
           body: (lng) => <InputBars rows={[{ kg: isNum(ref.co2e_kg) ? ref.co2e_kg : kg, name: ref.name }]} lang={lng} L3={L3}
                                      caption={ref.name || ""} /> },
-        { title: L3("Đối chiếu đúng mẫu", "Check it is this model", "Vérifier le modèle"),
-          sub: L3("Tên sản phẩm khớp tên trong báo cáo", "The product name matches the report", "Le nom correspond au rapport"),
-          body: () => <p className="mt-6 text-[16px] text-[#1F5D3A] font-semibold">✓ {L3("Khớp đúng mẫu, không cần ước tính", "Exact match, nothing to estimate", "Correspondance exacte, rien à estimer")}</p> },
+        { title: L3("Đối chiếu đúng mẫu", "Check it is this model"),
+          sub: L3("Tên sản phẩm khớp tên trong báo cáo", "The product name matches the report"),
+          body: () => <p className="mt-6 text-[16px] text-[#1F5D3A] font-semibold">✓ {L3("Khớp đúng mẫu, không cần ước tính", "Exact match, nothing to estimate")}</p> },
       ],
-      result: { title: L3("Dùng nguyên số của hãng", "Use the published figure", "Reprendre le chiffre publié"), sub: L3("Không có phép tính", "No arithmetic", "Aucun calcul"), lead: null },
+      result: { title: L3("Dùng nguyên số của hãng", "Use the published figure"), sub: L3("Không có phép tính", "No arithmetic"), lead: null },
       list: ref.name ? [{ kg: ref.co2e_kg, name: ref.name }] : [],
     };
   }
@@ -147,19 +147,19 @@ export function threeSteps(co2, lang) {
     const factor = sized ? (d.screen_inch / d.ref_inch) ** d.slope : null;
     if (!isNum(M)) return null;
     return {
-      kind: "estimated", methodName: L3("Mức giữa của loại", "Category level", "Niveau de la catégorie"),
+      kind: "estimated", methodName: L3("Mức giữa của loại", "Category level"),
       cols: [
-        { title: L3("Lấy mức giữa của loại", "Take the category median", "Prendre la médiane"),
-          sub: byBrand ? L3(`Trung vị của ${d.brand}`, `Median of ${d.brand}`, `Médiane de ${d.brand}`)
-                       : L3(`Trung vị của nhóm ${cat}`, `Median of ${cat}`, `Médiane de ${cat}`),
+        { title: L3("Lấy mức giữa của loại", "Take the category median"),
+          sub: byBrand ? L3(`Trung vị của ${d.brand}`, `Median of ${d.brand}`)
+                       : L3(`Trung vị của nhóm ${cat}`, `Median of ${cat}`),
           body: (lng) => <InputBars rows={[{ kg: M }]} lang={lng} L3={L3}
-                                     caption={isNum(d.n_refs) ? L3(`Từ ${formatNum(d.n_refs, lng, 0)} mẫu có số của hãng`, `From ${formatNum(d.n_refs, lng, 0)} models with a published figure`, `À partir de ${formatNum(d.n_refs, lng, 0)} modèles`) : ""} /> },
-        { title: L3("Chỉnh theo cỡ màn hình", "Adjust for screen size", "Ajuster à la taille"),
+                                     caption={isNum(d.n_refs) ? L3(`Từ ${formatNum(d.n_refs, lng, 0)} mẫu có số của hãng`, `From ${formatNum(d.n_refs, lng, 0)} models with a published figure`) : ""} /> },
+        { title: L3("Chỉnh theo cỡ màn hình", "Adjust for screen size"),
           sub: sized ? `(${formatNum(d.screen_inch, lang, 1)} ÷ ${formatNum(d.ref_inch, lang, 1)})^${formatNum(d.slope, lang, 2)}`
-                     : L3("Loại này không dùng cỡ màn hình", "Not used for this category", "Non utilisé pour cette catégorie"),
+                     : L3("Loại này không dùng cỡ màn hình", "Not used for this category"),
           body: () => <p className="mt-6 font-display text-[34px] text-[#1E2B22]">× {sized ? formatNum(factor, lang, 3) : "1"}</p> },
       ],
-      result: { title: L3("Kết quả", "The result", "Le résultat"), sub: L3("M × hệ số", "M × factor", "M × facteur"),
+      result: { title: L3("Kết quả", "The result"), sub: L3("M × hệ số", "M × factor"),
                 lead: sized ? `${formatKg(M, lang)} × ${formatNum(factor, lang, 3)} =` : null },
       list: [],
     };
@@ -184,7 +184,7 @@ export default function ThreeSteps({ co2, example = false }) {
         <div className="min-w-0">
           <p className="text-[17px] font-bold text-[#1E2B22] leading-snug line-clamp-2">{p.name}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[14px] text-[#6B7468]">
-            {example && <span className="rounded-md bg-[#FBEFD3] px-2 py-0.5 text-[13px] font-semibold text-[#8A5A00]">{L3("Ví dụ minh họa", "Worked example", "Exemple")}</span>}
+            {example && <span className="rounded-md bg-[#FBEFD3] px-2 py-0.5 text-[13px] font-semibold text-[#8A5A00]">{L3("Ví dụ minh họa", "Worked example")}</span>}
             <span className={`rounded-md px-2 py-0.5 text-[13px] font-semibold first-letter:uppercase ${model.kind === "published" ? "bg-[#DCEFE0] text-[#1F5D3A]" : "bg-[#EFEDE6] text-[#55604F]"}`}>
               {t(model.kind === "published" ? "common.co2Published" : "common.co2Estimated")}
             </span>

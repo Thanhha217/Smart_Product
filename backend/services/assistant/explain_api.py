@@ -354,7 +354,7 @@ def check_numbers(text: str, allowed: list[float]) -> tuple[str, int]:
 def explain(co2: dict, stats: dict | None, related: dict | None, topic: str, question: str | None,
             lang: str, scenario: dict | None, call=llm_provider.structured_call) -> dict:
     topic = topic if topic in TOPICS else "free"
-    lang = lang if lang in ("en", "fr", "vi") else "en"
+    lang = lang if lang in ("en", "vi") else "en"     # no French on the website any more
     facts = build_facts(co2, stats, related, lang)
     pid = str((co2.get("product") or {}).get("product_id"))
     key = json.dumps([pid, topic, (question or "").strip().lower(), scenario, lang], sort_keys=True, ensure_ascii=False)

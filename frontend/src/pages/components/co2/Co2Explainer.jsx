@@ -69,11 +69,10 @@ export default function Co2Explainer({ co2, example = false, open = false, compa
   if (!ex) {
     return (
       <section className={`rounded-3xl bg-white border border-[#EFEBDF] p-5 ${className}`}>
-        <h2 className="text-[19px] font-bold text-[#1E2B22]">{L3("Chưa đủ dữ liệu CO₂", "Not enough CO₂ data", "Pas assez de données CO₂")}</h2>
+        <h2 className="text-[19px] font-bold text-[#1E2B22]">{L3("Chưa đủ dữ liệu CO₂", "Not enough CO₂ data")}</h2>
         <p className="mt-1 text-[15.5px] text-[#55604F]">
           {L3("Không có căn cứ đáng tin cho sản phẩm này, nên hệ thống để trống thay vì đoán. Số 0 cũng không được điền vào.",
-              "There is no reliable basis for this product, so the system leaves the figure empty instead of guessing. It is never filled with 0.",
-              "Aucune base fiable pour ce produit : le système laisse le chiffre vide au lieu de deviner. Jamais remplacé par 0.")}
+              "There is no reliable basis for this product, so the system leaves the figure empty instead of guessing. It is never filled with 0.")}
         </p>
       </section>
     );
@@ -90,7 +89,7 @@ export default function Co2Explainer({ co2, example = false, open = false, compa
           <div className="flex-1 min-w-[180px]">
             {example && (
               <span className="inline-block rounded-full bg-[#FBEFD3] px-2 py-0.5 text-[12.5px] font-semibold text-[#8A5A00]">
-                {L3("Ví dụ minh họa", "Worked example", "Exemple illustré")}
+                {L3("Ví dụ minh họa", "Worked example")}
               </span>
             )}
             <Link to={`/product/${product.product_id}`} className="block text-[17px] font-bold leading-snug text-[#1E2B22] hover:underline line-clamp-2">
@@ -119,13 +118,13 @@ export default function Co2Explainer({ co2, example = false, open = false, compa
 
         <button type="button" onClick={() => setShown(!shown)} aria-expanded={shown}
                 className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1F5D3A] hover:underline">
-          {shown ? L3("Thu gọn", "Hide the steps", "Masquer les étapes") : L3("Xem cách tính", "See how it is calculated", "Voir le calcul")}
+          {shown ? L3("Thu gọn", "Hide the steps") : L3("Xem cách tính", "See how it is calculated")}
           <span aria-hidden="true" className={`transition-transform ${shown ? "rotate-180" : ""}`}>▾</span>
         </button>
 
         {shown && (
           <ol className="mt-4">
-            <Step n={1} title={L3("Nguồn dữ liệu", "Where the data comes from", "D'où viennent les données")}>
+            <Step n={1} title={L3("Nguồn dữ liệu", "Where the data comes from")}>
               <p className="text-[15.5px] leading-relaxed text-[#374151]">{ex.why}</p>
               {ex.sources.length > 0 && (
                 <ul className="space-y-1">
@@ -134,16 +133,16 @@ export default function Co2Explainer({ co2, example = false, open = false, compa
                       <span className="font-medium">{s.name}</span>
                       {s.kg !== null && s.kg !== undefined && <span className="text-[#1F5D3A] font-semibold">{formatKg(s.kg, lang)} kg</span>}
                       {s.cosine !== null && s.cosine !== undefined && s.cosine < 1 && (
-                        <span className="text-[#6B7468]">{L3("giống", "similarity", "similarité")} {formatNum(s.cosine, lang, 2)}</span>
+                        <span className="text-[#6B7468]">{L3("giống", "similarity")} {formatNum(s.cosine, lang, 2)}</span>
                       )}
-                      {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="text-[#1E5A96] underline">{L3("báo cáo", "report", "rapport")}</a>}
+                      {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="text-[#1E5A96] underline">{L3("báo cáo", "report")}</a>}
                     </li>
                   ))}
                 </ul>
               )}
             </Step>
 
-            <Step n={2} title={L3("Các giá trị được dùng", "The values used", "Les valeurs utilisées")}>
+            <Step n={2} title={L3("Các giá trị được dùng", "The values used")}>
               <dl className="grid gap-2 sm:grid-cols-2">
                 {ex.inputs.map((input) => (
                   <div key={input.key} className="rounded-xl border border-[#EFEBDF] bg-[#FBFAF5] px-3 py-2">
@@ -157,47 +156,45 @@ export default function Co2Explainer({ co2, example = false, open = false, compa
               </dl>
             </Step>
 
-            <Step n={3} title={L3("Công thức và phép thay số", "The formula, with the numbers put in", "La formule et la substitution")}>
+            <Step n={3} title={L3("Công thức và phép thay số", "The formula, with the numbers put in")}>
               <div className="rounded-xl border border-[#EFEBDF] bg-[#FBFAF5] px-3 py-2">
                 <Formula tokens={ex.symbolic} tones={tones} className="text-[#55604F]" />
                 {ex.filled
                   ? <Formula tokens={ex.filled} tones={tones} />
                   : <p className="text-[14px] text-[#6B7468]">{L3("Không có phép tính: con số được dùng nguyên như hãng công bố.",
-                                                                 "No arithmetic: the published figure is used as it is.",
-                                                                 "Aucun calcul : le chiffre publié est repris tel quel.")}</p>}
+                                                                 "No arithmetic: the published figure is used as it is.")}</p>}
                 <p className="font-mono text-[15px] font-bold text-[#1F5D3A]">= {formatKg(ex.resultKg, lang)} kg CO₂e</p>
               </div>
             </Step>
 
-            <Step n={4} last title={L3("Kết quả và giới hạn", "The result and its limits", "Le résultat et ses limites")}>
+            <Step n={4} last title={L3("Kết quả và giới hạn", "The result and its limits")}>
               <p className="text-[15.5px] leading-relaxed text-[#374151]">
                 <b>{formatKg(ex.resultKg, lang)} kg CO₂e</b> · {t(`common.scope.${ex.scopeKey}`)} ·{" "}
                 {ex.kind === "published"
-                  ? L3("số do hãng công bố.", "published by the manufacturer.", "publié par le fabricant.")
-                  : L3("là số ước tính, không phải số đo.", "an estimate, not a measurement.", "une estimation, pas une mesure.")}
+                  ? L3("số do hãng công bố.", "published by the manufacturer.")
+                  : L3("là số ước tính, không phải số đo.", "an estimate, not a measurement.")}
               </p>
               <p className="text-[14.5px] leading-relaxed text-[#6B7468]">{ex.limits}</p>
               {green && (
                 <div className="rounded-xl border border-[#EFEBDF] bg-[#FBFAF5] px-3 py-2">
                   <p className="text-[13px] font-bold uppercase tracking-wide text-[#2E7D4F]">
-                    {L3("Điểm xanh trong cùng loại", "Green score within the category", "Score vert dans la catégorie")}
+                    {L3("Điểm xanh trong cùng loại", "Green score within the category")}
                   </p>
                   <Formula tokens={green.symbolic} tones={{ u: "slate", l: "slate" }} className="text-[#55604F]" />
                   <Formula tokens={green.filled} tones={{ u: "slate", l: "slate" }} />
                   <p className="font-mono text-[15px] font-bold text-[#1F5D3A]">= {formatNum(green.score, lang, 1)}/5</p>
                   <p className="mt-1 text-[13.5px] text-[#6B7468]">
                     {L3(`L và U (${formatNum(green.low, lang, 0)}–${formatNum(green.high, lang, 0)} kg) là khoảng hợp lý của loại này. Điểm chỉ so trong cùng loại, không so giữa các loại khác nhau.`,
-                        `L and U (${formatNum(green.low, lang, 0)}–${formatNum(green.high, lang, 0)} kg) are the plausible range of this category. The score compares within one category only, never across categories.`,
-                        `L et U (${formatNum(green.low, lang, 0)}–${formatNum(green.high, lang, 0)} kg) sont la plage plausible de cette catégorie. Le score compare au sein d'une seule catégorie.`)}
+                        `L and U (${formatNum(green.low, lang, 0)}–${formatNum(green.high, lang, 0)} kg) are the plausible range of this category. The score compares within one category only, never across categories.`)}
                   </p>
                 </div>
               )}
               <p className="flex flex-wrap gap-3 pt-1">
                 <Link to={`/world/${product.product_id}`} className="text-[15px] font-semibold text-[#1F5D3A] hover:underline">
-                  {L3("Xem hành trình sản phẩm", "See the product's journey", "Voir le parcours du produit")} →
+                  {L3("Xem hành trình sản phẩm", "See the product's journey")} →
                 </Link>
                 <Link to={`/method?product=${product.product_id}`} className="text-[15px] font-semibold text-[#1F5D3A] hover:underline">
-                  {L3("Các cách tính khác", "The other methods", "Les autres méthodes")} →
+                  {L3("Các cách tính khác", "The other methods")} →
                 </Link>
               </p>
             </Step>

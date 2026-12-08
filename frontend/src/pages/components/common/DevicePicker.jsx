@@ -101,7 +101,7 @@ export default function DevicePicker({ value, onChange, allowTyped = true, place
     else if (e.key === "Enter") { if (open && options[active]) { e.preventDefault(); choose(options[active]); } }
     else if (e.key === "Escape") { setOpen(false); setText(value?.name || ""); }
   };
-  const heading = { type: L3("Loại máy", "Device types", "Types d'appareil"), product: L3("Sản phẩm", "Products", "Produits"), recent: L3("Bạn vừa xem", "You looked at", "Consultés"), typed: L3("Máy khác", "Another device", "Autre appareil") };
+  const heading = { type: L3("Loại máy", "Device types"), product: L3("Sản phẩm", "Products"), recent: L3("Bạn vừa xem", "You looked at"), typed: L3("Máy khác", "Another device") };
   const showList = open && (options.length > 0 || hits.loading);
 
   return (
@@ -116,7 +116,7 @@ export default function DevicePicker({ value, onChange, allowTyped = true, place
         {text && (
           <button type="button" onMouseDown={(e) => { e.preventDefault(); setText(""); onChange(null); setOpen(true); box.current?.focus(); }}
                   className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#6B7468] hover:bg-[#F3F1EA]"
-                  aria-label={L3("Xóa", "Clear", "Effacer")}><Icon name="close" size={15} /></button>
+                  aria-label={L3("Xóa", "Clear")}><Icon name="close" size={15} /></button>
         )}
       </div>
       {showList && (
@@ -133,13 +133,13 @@ export default function DevicePicker({ value, onChange, allowTyped = true, place
                   {o.group === "typed" ? <Icon name="info" size={15} /> : <DeviceIcon name={iconKeyFor(o.slug || o.device.category)} size={17} tint={false} />}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[15px] text-[#1E2B22]">
-                  {o.group === "typed" ? L3(`Dùng “${o.label}”, tự nhập số CO₂`, `Use “${o.label}” and enter its CO₂`, `Utiliser « ${o.label} »`) : <Mark label={o.label} text={typed} />}
+                  {o.group === "typed" ? L3(`Dùng “${o.label}”, tự nhập số CO₂`, `Use “${o.label}” and enter its CO₂`) : <Mark label={o.label} text={typed} />}
                 </span>
-                {o.kg !== undefined && <span className="shrink-0 text-[14px] text-[#55604F]" title={o.group === "type" ? L3("Trung vị danh mục", "Category median", "Médiane") : undefined}>≈{formatKg(o.kg, lang)} kg</span>}
+                {o.kg !== undefined && <span className="shrink-0 text-[14px] text-[#55604F]" title={o.group === "type" ? L3("Trung vị danh mục", "Category median") : undefined}>≈{formatKg(o.kg, lang)} kg</span>}
               </div>
             </li>
           ))}
-          {hits.loading && typed.length >= 2 && <li className="px-4 py-2 text-[14px] text-[#8A9186]">{L3("Đang tìm sản phẩm…", "Looking for products…", "Recherche…")}</li>}
+          {hits.loading && typed.length >= 2 && <li className="px-4 py-2 text-[14px] text-[#8A9186]">{L3("Đang tìm sản phẩm…", "Looking for products…")}</li>}
         </ul>
       )}
     </div>

@@ -90,7 +90,7 @@ export default function Assistant() {
   const change = (key, value) => { setSelection((s) => ({ ...s, [key]: value })); if (error) setError(null); };
 
   const groups = Object.fromEntries(NEED_GROUPS.map((g) => [g.key, g]));
-  const title = (k) => (k === "priority" ? L3("Điều quan trọng nhất", "What matters most", "Ce qui compte le plus") : groups[k].title[lang] || groups[k].title.en);
+  const title = (k) => (k === "priority" ? L3("Điều quan trọng nhất", "What matters most") : groups[k].title[lang] || groups[k].title.en);
   const label = (o) => o.label[lang] || o.label.en;
   const chip = (on) => `rounded-full border px-3.5 py-1.5 text-[14px] font-medium transition ${on ? "bg-[#1B4D31] border-[#1B4D31] text-white" : "bg-white border-[#E1DCCD] text-[#1E2B22] hover:border-[#2E7D4F]"}`;
   const Step = ({ n, k }) => (
@@ -112,16 +112,15 @@ export default function Assistant() {
     <main className="page-wrap py-7 flex flex-col gap-7 max-w-[1040px]">
       <header>
         <p className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.14em] text-[#2E7D4F]">
-          <Icon name="sparkles" size={15} />{L3("Hỏi AI", "Ask AI", "Demander à l'IA")}
+          <Icon name="sparkles" size={15} />{L3("Hỏi AI", "Ask AI")}
           {MOCK_API && <span className="ml-2 normal-case tracking-normal font-normal"><SampleDataNote /></span>}
         </p>
         <h1 className="mt-1 font-display text-[38px] sm:text-[48px] font-semibold leading-[1.06] text-[#1E2B22]">
-          {L3("Tìm thiết bị phù hợp với bạn", "Find the device that fits you", "Trouvez l'appareil qui vous convient")}
+          {L3("Tìm thiết bị phù hợp với bạn", "Find the device that fits you")}
         </h1>
         <p className="mt-2 max-w-2xl text-[16.5px] leading-relaxed text-[#55604F]">
           {L3("Nói nhu cầu, ngân sách và điều bạn quan tâm. Hệ thống tìm trong dữ liệu thật rồi giải thích vì sao nên cân nhắc từng món.",
-              "Tell it what you need, what you can spend and what matters to you. It searches the real catalogue and explains why each product is worth considering.",
-              "Dites votre besoin, votre budget et ce qui compte pour vous. Le site cherche dans le vrai catalogue et explique pourquoi chaque produit mérite attention.")}
+              "Tell it what you need, what you can spend and what matters to you. It searches the real catalogue and explains why each product is worth considering.")}
         </p>
       </header>
 
@@ -130,7 +129,7 @@ export default function Assistant() {
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 p-4 sm:p-5">
           <span className="hidden sm:grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-[#EEF3EC] text-[#2E7D4F]"><Icon name="sparkles" size={19} /></span>
           <div className="min-w-0 flex-1">
-            <label htmlFor="ask" className="block text-[13.5px] font-medium text-[#55604F]">{L3("Nói bằng lời của bạn", "Say it in your own words", "Dites-le avec vos mots")}</label>
+            <label htmlFor="ask" className="block text-[13.5px] font-medium text-[#55604F]">{L3("Nói bằng lời của bạn", "Say it in your own words")}</label>
             <textarea id="ask" ref={box} rows={2}
                       className="mt-1 w-full resize-none bg-transparent font-display text-[20px] sm:text-[22px] leading-snug text-[#1E2B22] placeholder:text-[#9AA096] focus:outline-none"
                       placeholder={X.askPh} value={free}
@@ -141,7 +140,7 @@ export default function Assistant() {
         </div>
 
         <div className="flex items-center gap-3 px-5 text-[13px] text-[#6B7468]" aria-hidden="true">
-          <span className="h-px flex-1 bg-[#ECE8DC]" />{L3("hoặc chọn nhanh vài lần chạm", "or build it in a few taps", "ou composez-la en quelques clics")}<span className="h-px flex-1 bg-[#ECE8DC]" />
+          <span className="h-px flex-1 bg-[#ECE8DC]" />{L3("hoặc chọn nhanh vài lần chạm", "or build it in a few taps")}<span className="h-px flex-1 bg-[#ECE8DC]" />
         </div>
 
         <div className="grid gap-3 p-4 sm:p-5 md:grid-cols-2">
@@ -168,7 +167,7 @@ export default function Assistant() {
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-[#1B4332] px-5 py-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-white/65">{L3("Yêu cầu của bạn", "Your request", "Votre demande")}</p>
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-white/65">{L3("Yêu cầu của bạn", "Your request")}</p>
             <p className="mt-0.5 font-display text-[18px] sm:text-[20px] leading-snug text-white">
               {loading ? <span className="text-white/80">{X.askPending}</span>
                 : ready ? sentence
@@ -178,12 +177,12 @@ export default function Assistant() {
           <div className="flex flex-wrap items-center gap-2">
             {ready && (
               <Link to={`/search?${new URLSearchParams(toSearchParams(selection, free)).toString()}`} className="px-2 text-[14px] text-white/80 underline hover:text-white">
-                {L3("Chỉ xem danh sách", "Just list them", "Juste la liste")}
+                {L3("Chỉ xem danh sách", "Just list them")}
               </Link>
             )}
             <button type="submit" disabled={loading || !ready}
                     className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-[#1B4332] hover:bg-[#F1F5EF] disabled:opacity-50 disabled:cursor-not-allowed">
-              <Icon name="sparkles" size={16} />{L3("Tìm thiết bị cho tôi", "Find my device", "Trouver mon appareil")}
+              <Icon name="sparkles" size={16} />{L3("Tìm thiết bị cho tôi", "Find my device")}
             </button>
           </div>
         </div>
@@ -194,7 +193,7 @@ export default function Assistant() {
       {!loading && <WhatFits selection={selection} lang={lang} />}
 
       <section className="flex flex-col gap-2.5" aria-labelledby="examples">
-        <h2 id="examples" className="text-[16px] font-semibold text-[#1E2B22]">{L3("Thử một ví dụ", "Try an example", "Essayez un exemple")}</h2>
+        <h2 id="examples" className="text-[16px] font-semibold text-[#1E2B22]">{L3("Thử một ví dụ", "Try an example")}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {examples3.map((ex) => (
             <button key={ex} type="button" disabled={loading}
@@ -212,7 +211,7 @@ export default function Assistant() {
       {!loading && recent.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-[15.5px] font-semibold text-[#374151]">
-            {L3("Bạn vừa xem", "You looked at these", "Vous venez de voir")}
+            {L3("Bạn vừa xem", "You looked at these")}
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
             {recent.slice(0, 4).map((p) => (

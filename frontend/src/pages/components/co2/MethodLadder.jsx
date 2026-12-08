@@ -24,37 +24,33 @@ export function FBadge({ dark = false }) {
 function texts(L3) {
   return {
     q: [
-      L3("Nhà sản xuất có công bố CO₂ cho đúng model này không?", "Did the manufacturer publish CO₂ for this exact model?", "Le fabricant a-t-il publié le CO₂ de ce modèle exact ?"),
-      L3("Có đủ sản phẩm gần giống (độ tương đồng ≥ 0,66) có số công bố không?", "Are there close enough products (similarity ≥ 0.66) with a published figure?",
-         "Existe-t-il des produits assez proches (similarité ≥ 0,66) avec un chiffre publié ?"),
-      L3("Danh mục có trung vị đo từ các số công bố không?", "Does the category have a median measured from published figures?",
-         "La catégorie a-t-elle une médiane mesurée sur des chiffres publiés ?"),
-      L3("Không nguồn nào dùng được?", "Did no source work?", "Aucune source n'a fonctionné ?"),
+      L3("Nhà sản xuất có công bố CO₂ cho đúng model này không?", "Did the manufacturer publish CO₂ for this exact model?"),
+      L3("Có đủ sản phẩm gần giống (độ tương đồng ≥ 0,66) có số công bố không?", "Are there close enough products (similarity ≥ 0.66) with a published figure?"),
+      L3("Danh mục có trung vị đo từ các số công bố không?", "Does the category have a median measured from published figures?"),
+      L3("Không nguồn nào dùng được?", "Did no source work?"),
     ],
     label: [
-      L3("Số nhà sản xuất công bố", "Manufacturer's published figure", "Chiffre publié par le fabricant"),
-      L3("Trung bình sản phẩm tương tự", "Average of similar products", "Moyenne de produits similaires"),
-      L3("Mô hình danh mục", "Category model", "Modèle de catégorie"),
-      L3("Để trống", "Left empty", "Laissé vide"),
+      L3("Số nhà sản xuất công bố", "Manufacturer's published figure"),
+      L3("Trung bình sản phẩm tương tự", "Average of similar products"),
+      L3("Mô hình danh mục", "Category model"),
+      L3("Để trống", "Left empty"),
     ],
     general: [
-      L3("CO₂ = số nhà sản xuất công bố cho đúng model này, dùng nguyên trạng.", "CO₂ = the figure the manufacturer published for this exact model, used as is.", "CO₂ = le chiffre publié pour ce modèle exact, tel quel."),
+      L3("CO₂ = số nhà sản xuất công bố cho đúng model này, dùng nguyên trạng.", "CO₂ = the figure the manufacturer published for this exact model, used as is."),
       L3("CO₂ = (c₁ + … + cₙ) ÷ n — các sản phẩm có độ tương đồng ≥ 0,66 (OpenCLIP, ảnh và chữ) và có số công bố; tối đa 5.",
-         "CO₂ = (c₁ + … + cₙ) ÷ n — products with similarity ≥ 0.66 (OpenCLIP, image and text) and a published figure; up to 5.",
-         "CO₂ = (c₁ + … + cₙ) ÷ n — produits de similarité ≥ 0,66 (OpenCLIP, image et texte) avec un chiffre publié ; 5 au plus."),
+         "CO₂ = (c₁ + … + cₙ) ÷ n — products with similarity ≥ 0.66 (OpenCLIP, image and text) and a published figure; up to 5."),
       L3("CO₂ = M × (s ÷ s₀)^b — M trung vị của danh mục (hoặc của hãng khi đủ mẫu); hệ số cỡ chỉ dùng cho màn hình và laptop.",
-         "CO₂ = M × (s ÷ s₀)^b — M the category median (or the brand's when it has enough); the size factor is only used for screens and laptops.",
-         "CO₂ = M × (s ÷ s₀)^b — M la médiane de la catégorie (ou de la marque) ; le facteur de taille ne sert qu'aux écrans et portables."),
-      L3("Không đoán số, không bao giờ ghi 0.", "No number is guessed, and none is written as 0.", "Aucun chiffre deviné, jamais remplacé par 0."),
+         "CO₂ = M × (s ÷ s₀)^b — M the category median (or the brand's when it has enough); the size factor is only used for screens and laptops."),
+      L3("Không đoán số, không bao giờ ghi 0.", "No number is guessed, and none is written as 0."),
     ],
     none: [
-      L3("Chưa có số công bố cho đúng model.", "No published figure for this exact model.", "Pas de chiffre publié pour ce modèle exact."),
-      L3("Không có sản phẩm nào đủ giống (≥ 0,66) có số công bố.", "No product is close enough (≥ 0.66) with a published figure.", "Aucun produit assez proche (≥ 0,66) avec un chiffre publié."),
-      L3("Danh mục chưa đủ số công bố để lấy trung vị.", "The category has too few published figures for a median.", "La catégorie a trop peu de chiffres publiés pour une médiane."),
+      L3("Chưa có số công bố cho đúng model.", "No published figure for this exact model."),
+      L3("Không có sản phẩm nào đủ giống (≥ 0,66) có số công bố.", "No product is close enough (≥ 0.66) with a published figure."),
+      L3("Danh mục chưa đủ số công bố để lấy trung vị.", "The category has too few published figures for a median."),
     ],
-    yes: L3("Có", "Yes", "Oui"), no: L3("Không", "No", "Non"), skip: L3("Không cần", "Not needed", "Inutile"),
-    checking: L3("Đang kiểm tra…", "Checking…", "Vérification…"),
-    conf: L3("Độ tin cậy", "Confidence", "Fiabilité"),
+    yes: L3("Có", "Yes"), no: L3("Không", "No"), skip: L3("Không cần", "Not needed"),
+    checking: L3("Đang kiểm tra…", "Checking…"),
+    conf: L3("Độ tin cậy", "Confidence"),
   };
 }
 
@@ -69,13 +65,13 @@ function productCase(co2, L3, lang) {
   const found = [null, null, null, null];
   if (active === 0) {
     const ref = (f.detail?.reference) || lbl(steps[0] || {}).replace(/^[^:]*:\s*/, "");
-    found[0] = [`${ref} → ${formatKg(p.co2e_kg, lang)} kg CO₂e`, L3("Dùng số công bố nguyên trạng, không tính thêm.", "The published figure is used as is.", "Le chiffre publié est utilisé tel quel.")];
+    found[0] = [`${ref} → ${formatKg(p.co2e_kg, lang)} kg CO₂e`, L3("Dùng số công bố nguyên trạng, không tính thêm.", "The published figure is used as is.")];
   }
   if (active === 1) {
     const refs = steps.filter((s) => isNum(s.value_kg) && !/^(average|trung bình)/i.test(s.label_en || ""));
     const avg = steps.find((s) => /^average/i.test(s.label_en || ""));
     found[1] = [
-      ...refs.map((s) => `${lbl(s).replace(/\(cosine ([\d.]+)\)/, (_, c) => `· ${L3("độ giống", "similarity", "similarité")} ${formatNum(Number(c), lang, 2)}`)} → ${formatKg(s.value_kg, lang)} kg`),
+      ...refs.map((s) => `${lbl(s).replace(/\(cosine ([\d.]+)\)/, (_, c) => `· ${L3("độ giống", "similarity")} ${formatNum(Number(c), lang, 2)}`)} → ${formatKg(s.value_kg, lang)} kg`),
       avg?.expr ? `CO₂ = ${avg.expr}` : `CO₂ = ${formatKg(p.co2e_kg, lang)} kg`,
     ];
   }
@@ -172,7 +168,7 @@ export default function MethodLadder({ co2, scenario, custom, onSeeCalc, running
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <ol className="flex flex-col" aria-label={L3("Các bậc của phương pháp", "The rungs of the method", "Les échelons de la méthode")}>
+      <ol className="flex flex-col" aria-label={L3("Các bậc của phương pháp", "The rungs of the method")}>
         {T.q.map((q, i) => {
           const a = answer(i);
           const on = a === "yes";
@@ -207,54 +203,54 @@ export default function MethodLadder({ co2, scenario, custom, onSeeCalc, running
       </ol>
 
       <aside className="lg:sticky lg:top-[92px] rounded-[24px] bg-[#1B4332] p-6 text-white" aria-live="polite">
-        <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-white/70">{L3("Kết quả", "Result", "Résultat")}</p>
+        <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-white/70">{L3("Kết quả", "Result")}</p>
         {!resultReady ? (
           <p className="mt-3 font-display text-[54px] leading-none text-white/40">…</p>
         ) : c.kind === "formula" ? (
           <>
             <p className="mt-3 font-display text-[54px] font-semibold leading-none">CO₂</p>
-            <p className="mt-2 text-[15.5px] text-white/85">{L3("= số của bậc đầu tiên trả lời “Có”", "= the figure of the first rung that answers “Yes”", "= le chiffre du premier échelon qui répond « Oui »")}</p>
+            <p className="mt-2 text-[15.5px] text-white/85">{L3("= số của bậc đầu tiên trả lời “Có”", "= the figure of the first rung that answers “Yes”")}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-[13.5px]">
-              <span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Bậc 1 → 4", "Rungs 1 → 4", "Échelons 1 → 4")}</span>
-              <span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Tin cậy 0,9 → 0,35", "Confidence 0.9 → 0.35", "Fiabilité 0,9 → 0,35")}</span>
+              <span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Bậc 1 → 4", "Rungs 1 → 4")}</span>
+              <span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Tin cậy 0,9 → 0,35", "Confidence 0.9 → 0.35")}</span>
             </div>
           </>
         ) : c.kind === "uncomputed" ? (
           <>
             <p className="mt-3 font-display text-[54px] font-semibold leading-none">—</p>
-            <p className="mt-2 text-[15.5px] text-white/85">{L3("Sản phẩm này chưa được tính CO₂ (thiếu giá bán), nên chưa đi qua thang.", "This product has not been processed yet (no price), so it has not gone down the ladder.", "Ce produit n'a pas encore été traité (sans prix).")}</p>
+            <p className="mt-2 text-[15.5px] text-white/85">{L3("Sản phẩm này chưa được tính CO₂ (thiếu giá bán), nên chưa đi qua thang.", "This product has not been processed yet (no price), so it has not gone down the ladder.")}</p>
           </>
         ) : c.kg === null ? (
           <>
             <p className="mt-3 font-display text-[54px] font-semibold leading-none">∅</p>
-            <p className="mt-2 text-[15.5px] text-white/85">{L3("Không có số — để trống, không đoán", "No figure — left empty, never guessed", "Pas de chiffre — laissé vide")}</p>
-            <div className="mt-4 flex flex-wrap gap-2 text-[13.5px]"><span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Bậc 4 của 4", "Rung 4 of 4", "Échelon 4 sur 4")}</span></div>
+            <p className="mt-2 text-[15.5px] text-white/85">{L3("Không có số — để trống, không đoán", "No figure — left empty, never guessed")}</p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[13.5px]"><span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Bậc 4 của 4", "Rung 4 of 4")}</span></div>
           </>
         ) : (
           <>
             <p className="mt-3 font-display text-[60px] font-semibold leading-none">{k(c.kg)}</p>
-            <p className="mt-2 text-[15.5px]"><b>kg CO₂e</b> <span className="text-white/80">· {L3("cả vòng đời", "whole lifecycle", "cycle de vie complet")}</span></p>
+            <p className="mt-2 text-[15.5px]"><b>kg CO₂e</b> <span className="text-white/80">· {L3("cả vòng đời", "whole lifecycle")}</span></p>
             <div className="mt-4 flex flex-wrap gap-2 text-[13.5px]">
-              <span className="rounded-md bg-white/12 px-2.5 py-1">{c.published ? L3("Hãng công bố", "Published", "Publié") : L3("Ước tính", "Estimate", "Estimation")}</span>
-              <span className="rounded-md bg-white/12 px-2.5 py-1">{L3(`Bậc ${n} của 4`, `Rung ${n} of 4`, `Échelon ${n} sur 4`)}</span>
-              {isNum(c.conf) && <span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Tin cậy", "Confidence", "Fiabilité")} {formatNum(c.conf, lang, 2)}</span>}
+              <span className="rounded-md bg-white/12 px-2.5 py-1">{c.published ? L3("Hãng công bố", "Published") : L3("Ước tính", "Estimate")}</span>
+              <span className="rounded-md bg-white/12 px-2.5 py-1">{L3(`Bậc ${n} của 4`, `Rung ${n} of 4`)}</span>
+              {isNum(c.conf) && <span className="rounded-md bg-white/12 px-2.5 py-1">{L3("Tin cậy", "Confidence")} {formatNum(c.conf, lang, 2)}</span>}
             </div>
           </>
         )}
         {c.kind === "custom" && resultReady && (
-          <p className="mt-3 text-[13.5px] text-white/75">{L3("Minh họa với số bạn nhập — không phải số của sản phẩm nào.", "An illustration with your numbers — not any product's figure.", "Illustration avec vos chiffres — pas le chiffre d'un produit.")}</p>
+          <p className="mt-3 text-[13.5px] text-white/75">{L3("Minh họa với số bạn nhập — không phải số của sản phẩm nào.", "An illustration with your numbers — not any product's figure.")}</p>
         )}
         {c.kind === "none" && resultReady && (
-          <p className="mt-3 text-[13.5px] text-white/75">{L3("Minh họa: trong danh mục hiện tại, mọi sản phẩm đã tính đều dừng ở bậc 1–3.", "Illustration: in the current catalogue every processed product stops at rungs 1–3.", "Illustration : dans le catalogue actuel, chaque produit traité s'arrête aux échelons 1–3.")}</p>
+          <p className="mt-3 text-[13.5px] text-white/75">{L3("Minh họa: trong danh mục hiện tại, mọi sản phẩm đã tính đều dừng ở bậc 1–3.", "Illustration: in the current catalogue every processed product stops at rungs 1–3.")}</p>
         )}
         {c.kind === "product" && (
           <div className="mt-5 flex items-center gap-2">
             <button type="button" onClick={onSeeCalc}
                     className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-[15.5px] font-semibold text-[#1B4332] hover:bg-[#F1F5EF]">
-              {L3("Xem phép tính đầy đủ ↓", "See the full calculation ↓", "Voir le calcul complet ↓")}
+              {L3("Xem phép tính đầy đủ ↓", "See the full calculation ↓")}
             </button>
-            <Link to={`/world/${c.product.product_id}`} title={L3("Xem trong thế giới CO₂", "See it in the CO₂ world", "Voir dans le monde CO₂")}
-                  aria-label={L3("Xem trong thế giới CO₂", "See it in the CO₂ world", "Voir dans le monde CO₂")}
+            <Link to={`/world/${c.product.product_id}`} title={L3("Xem trong thế giới CO₂", "See it in the CO₂ world")}
+                  aria-label={L3("Xem trong thế giới CO₂", "See it in the CO₂ world")}
                   className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-[#1B4332] hover:bg-[#F1F5EF]">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor" /></svg>
             </Link>
@@ -263,7 +259,7 @@ export default function MethodLadder({ co2, scenario, custom, onSeeCalc, running
         {c.kind === "product" && (
           <p className="mt-3 text-[13.5px] text-white/75">
             <Link to={`/story/${c.product.product_id}`} className="inline-flex items-center gap-1.5 underline hover:text-white">
-              <Icon name="book" size={14} />{L3("Đọc sách CO₂ của ", "Read the CO₂ book of ", "Lire le livre CO₂ de ")}{shortName(c.product.name)}
+              <Icon name="book" size={14} />{L3("Đọc sách CO₂ của ", "Read the CO₂ book of ")}{shortName(c.product.name)}
             </Link>
           </p>
         )}
