@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The CO₂ book of a Find card opens as a pop-up over the Find page (the address does not change),
-// closes like a dialog, and opening another product's book from inside swaps the book in place.
+// fits the window and turns by itself, closes like a dialog, and opening another product's book from inside swaps the book in place.
 // The API answers are real staging answers for product 75 (FPT, Acer Nitro ANV15, 08/12/2026),
 // served through a stubbed fetch so the real api client runs.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,9 +90,20 @@ describe("Co2BookModal", () => {
     await mount(<span />);
   });
 
-  it("keeps a link to the full page of the book", async () => {
+  it("turns its pages by itself from the start, and has no link away from the page", async () => {
     await mount(<Co2BookModal product={card} lang="en" onClose={() => {}} />);
-    expect(container.querySelector('a[href="/story/75"]').textContent).toBe("Full page");
+    const buttons = [...container.querySelectorAll("button")].map((x) => x.textContent);
+    expect(buttons).toContain("⏸ Stop");
+    expect(buttons).not.toContain("▶ Autoplay");
+    expect(container.querySelector('a[href^="/story/"]')).toBeNull();
+  });
+
+  it("fits the book to the window, controls included", async () => {
+    window.innerWidth = 1440; window.innerHeight = 900;
+    await mount(<Co2BookModal product={card} lang="en" onClose={() => {}} />);
+    // two-page spread: the book is 900 − 230 = 670 px, plus its 20 px cover
+    const cover = [...container.querySelectorAll("div")].find((d) => d.style.height === "690px");
+    expect(cover).toBeTruthy();
   });
 
   it("swaps to another product's book in place", async () => {
@@ -105,6 +116,6 @@ describe("Co2BookModal", () => {
     await settle();
     expect(where).toBe("/search");
     expect(calls).toContain(`/api/products/${ALT_ID}/co2`);
-    expect(container.querySelector(`a[href="/story/${ALT_ID}"]`)).not.toBeNull();
+    expect(container.querySelector('[role="dialog"]').getAttribute("aria-label")).toBe("CO₂ book"); // another product now
   });
 });

@@ -303,9 +303,29 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
   ];
 }
 
+/** In the pop-up the whole book and its controls stay on screen: the book gets the window's height
+ * minus the pop-up's header, the controls and the margins (measured on the staging web at
+ * 1440×1000 and 390×844), never less than 280 px. */
+function useEmbeddedBookHeight(on) {
+  const calc = () => {
+    if (!on || typeof window === "undefined") return undefined;
+    const room = window.innerHeight - (window.innerWidth >= 900 ? 230 : 205);
+    return Math.max(280, Math.min(760, room));
+  };
+  const [h, setH] = useState(calc);
+  useEffect(() => {
+    if (!on) return undefined;
+    const resize = () => setH(calc());
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+  return h;
+}
+
 /** The book of one product. On /story/:id it reads ?p= (start page) and ?auto=1 from the address;
- * embedded (the pop-up on a Find card) it ignores the address, which belongs to the Find page, and
- * another product's book opened from inside it (greener alternative, related bars) goes through
+ * embedded (the pop-up on a Find card) it ignores the address, which belongs to the Find page,
+ * fits the window and turns its pages by itself from the start (Stop is one click), and another
+ * product's book opened from inside it (greener alternative, related bars) goes through
  * onOpenBook instead of leaving the page. */
 export function StoryBook({ productId, embedded = false, onOpenBook }) {
   const { lang } = useI18n();
@@ -316,7 +336,8 @@ export function StoryBook({ productId, embedded = false, onOpenBook }) {
   const [params] = useSearchParams();
   const startPage = embedded ? 0 : Math.max(0, parseInt(params.get("p") || "0", 10) || 0);
   const [index, setIndex] = useState(startPage);
-  const [auto, setAuto] = useState(!embedded && params.get("auto") === "1");
+  const [auto, setAuto] = useState(embedded || params.get("auto") === "1");
+  const fitHeight = useEmbeddedBookHeight(embedded);
   const openBook = useMemo(() => onOpenBook || ((id) => navigate(`/story/${id}`)), [onOpenBook, navigate]);
 
   useEffect(() => {
@@ -355,7 +376,7 @@ export function StoryBook({ productId, embedded = false, onOpenBook }) {
 
   return (
     <div>
-      <Flipbook pages={pages} index={index} onIndex={setIndex} />
+      <Flipbook pages={pages} index={index} onIndex={setIndex} height={fitHeight} fit={embedded} />
       <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 mt-4 text-sm">
         <button type="button" className="rounded-full border px-4 py-1.5 disabled:opacity-40" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - (window.innerWidth >= 900 ? 2 : 1)))}>← {T.prev}</button>
         <div className="hidden sm:flex gap-1" role="tablist" aria-label="pages">

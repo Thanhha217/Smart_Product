@@ -39,15 +39,15 @@ const PAPER_CSS = `
 .sb-paper ::-webkit-scrollbar { width: 6px; } .sb-paper ::-webkit-scrollbar-thumb { background: #d9d2bf; border-radius: 3px; }
 `;
 
-function Paper({ children, side, number }) {
+function Paper({ children, side, number, fixed = side !== "single" }) {
   return (
-    <div data-book-page className={`sb-paper relative w-full ${side === "single" ? "min-h-full" : "h-full overflow-hidden"} ${side === "left" ? "rounded-l-lg" : side === "right" ? "rounded-r-lg" : "rounded-lg"}`}
+    <div data-book-page className={`sb-paper relative w-full ${fixed ? "h-full overflow-hidden" : "min-h-full"} ${side === "left" ? "rounded-l-lg" : side === "right" ? "rounded-r-lg" : "rounded-lg"}`}
          style={{
            background: "linear-gradient(180deg,#fffdf8,#fbf6ea)",
            boxShadow: side === "left" ? "inset -22px 0 26px -20px rgba(60,45,20,.28)" : side === "right" ? "inset 22px 0 26px -20px rgba(60,45,20,.28)" : "none",
          }}>
       {/* bottom padding leaves room for the page number and the corner turn buttons */}
-      <div className={`${side === "single" ? "" : "h-full overflow-y-auto"} px-5 pt-5 pb-14 sm:px-7 md:px-8 md:pt-6`}>{children}</div>
+      <div className={`${fixed ? "h-full overflow-y-auto" : ""} px-5 pt-5 pb-14 sm:px-7 md:px-8 md:pt-6`}>{children}</div>
       {number !== undefined && (
         <span className="absolute bottom-3 rounded-full bg-[#F1EADB] px-2 text-[12.5px] font-semibold text-[#8b7f66] select-none"
               style={{ [side === "left" ? "left" : "right"]: side === "single" ? undefined : 64, ...(side === "single" ? { left: "50%", transform: "translateX(-50%)" } : {}) }}>
@@ -83,7 +83,9 @@ const TURN_CSS = `
  * book shows the spread that contains it. Whatever changes `index` — the corner buttons, the
  * arrows, the page dots, autoplay or a link inside a page — the page is turned, not swapped.
  */
-export default function Flipbook({ pages, index, onIndex, height: fixedHeight }) {
+/** `fit`: the book has exactly `height` on one-page screens too (a long page scrolls inside itself),
+ * so a pop-up can keep the whole book and its controls on screen. */
+export default function Flipbook({ pages, index, onIndex, height: fixedHeight, fit = false }) {
   const wide = useWide();
   const reduced = useReducedMotion();
   const auto = useBookHeight(wide);
@@ -133,7 +135,9 @@ export default function Flipbook({ pages, index, onIndex, height: fixedHeight })
     },
   };
 
-  const page = (i, side) => (i >= 0 && i < n ? <Paper side={side} number={i + 1}>{pages[i]}</Paper> : <div className="h-full w-full" />);
+  const page = (i, side) => (i >= 0 && i < n
+    ? <Paper side={side} number={i + 1} fixed={side !== "single" || fit}>{pages[i]}</Paper>
+    : <div className="h-full w-full" />);
   const ease = "cubic-bezier(.45,.05,.35,1)";
 
   if (!wide) {
@@ -146,7 +150,7 @@ export default function Flipbook({ pages, index, onIndex, height: fixedHeight })
         <style>{TURN_CSS}</style>
         <div className="rounded-2xl bg-gradient-to-br from-[#2E6B47] to-[#1B4D31] p-2 shadow-2xl">
           <div className="relative rounded-lg" style={{ perspective: 1600 }}>
-            <div className="flex rounded-lg" style={{ minHeight: Math.min(height, 620) }}>{page(under, "single")}</div>
+            <div className="flex rounded-lg" style={fit ? { height } : { minHeight: Math.min(height, 620) }}>{page(under, "single")}</div>
             {turn && (
               <div className="absolute inset-0 overflow-hidden rounded-lg" aria-hidden="true" style={{
                 transformOrigin: "left center", transformStyle: "preserve-3d", zIndex: 5,
