@@ -39,7 +39,7 @@ describe("TeardownModal", () => {
   it("asks the API for this product's specs", async () => {
     const load = loads(TABLET);
     await mount(<TeardownModal product={tablet} load={load} lang="en" onClose={() => {}} />);
-    expect(load).toHaveBeenCalledWith("102");
+    expect(load).toHaveBeenCalledWith("102", "en");
     expect(container.textContent).toContain("8.8 inches");             // the screen part opens first
     expect(container.textContent).toContain("Dec 7, 2026");             // scraped_at
   });
@@ -48,7 +48,9 @@ describe("TeardownModal", () => {
     await mount(<TeardownModal product={tablet} load={loads(TABLET)} lang="en" onClose={() => {}} />);
     const link = container.querySelector('a[href^="https://cellphones.com.vn/"]');
     expect(link).not.toBeNull();
-    expect(container.textContent).toContain("word for word");
+    // the rows may be shown in English: the note says where they come from, not "word for word"
+    expect(container.textContent).toContain("Specs from the shop's page");
+    expect(container.textContent).not.toContain("word for word");
     expect(container.textContent).toContain("no manufacturer publishes such a number");
   });
 
@@ -82,6 +84,23 @@ describe("TeardownModal", () => {
     act(() => root.unmount());
     expect(document.body.style.overflow).not.toBe("hidden");
     await mount(<span />);
+  });
+
+  it("asks for the English rows in English and the shop's own rows in Vietnamese", async () => {
+    const english = {
+      ...TABLET,
+      lang: "en",
+      parts: [{ part: "screen", rows: [{ group: "Screen", key: "Screen size", value: "8.8 inches" }] }],
+    };
+    const load = vi.fn((id, lang) => Promise.resolve(lang === "en" ? english : TABLET));
+    await mount(<TeardownModal product={tablet} load={load} lang="en" onClose={() => {}} />);
+    expect(load).toHaveBeenLastCalledWith("102", "en");
+    expect(container.textContent).toContain("Screen size");
+    act(() => root.unmount()); container.remove();
+    await mount(<TeardownModal product={tablet} load={load} lang="vi" onClose={() => {}} />);
+    expect(load).toHaveBeenLastCalledWith("102", "vi");
+    expect(container.textContent).toContain("Thông số lấy từ trang của sàn");
+    expect(container.textContent).not.toContain("nguyên văn");
   });
 
   it("names itself for a screen reader", async () => {
