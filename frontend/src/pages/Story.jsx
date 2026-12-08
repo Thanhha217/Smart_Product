@@ -78,7 +78,7 @@ function Distribution({ stats, kg, T, lang }) {
   );
 }
 
-function RelatedBars({ product, items, lang, navigate }) {
+function RelatedBars({ product, items, lang, openBook }) {
   const seen = new Set();
   const rows = [product, ...(items || [])]
     .filter((c) => c && c.co2e_kg !== null && c.co2e_kg !== undefined && !seen.has(c.product_id) && seen.add(c.product_id))
@@ -95,7 +95,7 @@ function RelatedBars({ product, items, lang, navigate }) {
       {rows.map((r) => {
         const self = r.product_id === product.product_id;
         return (
-          <button key={r.product_id} type="button" onClick={() => !self && navigate(`/story/${r.product_id}`)}
+          <button key={r.product_id} type="button" onClick={() => !self && openBook(r.product_id)}
                   className={`w-full text-left text-[13.5px] ${self ? "font-bold" : "hover:opacity-80"}`}>
             <span className="block truncate">{self ? "📍 " : ""}{r.name}</span>
             <span className="flex items-center gap-2">
@@ -111,7 +111,7 @@ function RelatedBars({ product, items, lang, navigate }) {
 
 // ------------------------------------------------------------------ the book
 
-function buildPages({ d, T, lang, go, navigate }) {
+function buildPages({ d, T, lang, go, navigate, openBook }) {
   const p = d.product;
   const x = derive(d);
   const origin = x.route ? (lang === "vi" ? x.route.origin_vi : x.route.origin_en) : null;
@@ -256,10 +256,10 @@ function buildPages({ d, T, lang, go, navigate }) {
           <p className="font-semibold">{alt.name}</p>
           <p className="text-sm text-gray-600">{T.price(alt.price_vnd)} · <b>{formatKg(alt.co2e_kg, lang)} kg CO₂e</b>
             {x.kg !== null && alt.co2e_kg !== null && <> (−{formatKg(x.kg - alt.co2e_kg, lang)} kg)</>}</p>
-          <button type="button" className="mt-1 text-sm font-semibold text-emerald-800 underline" onClick={() => navigate(`/story/${alt.product_id}`)}>{T.openStory}</button>
+          <button type="button" className="mt-1 text-sm font-semibold text-emerald-800 underline" onClick={() => openBook(alt.product_id)}>{T.openStory}</button>
         </div>
       )}
-      <RelatedBars product={p} items={d.related?.items} lang={lang} navigate={navigate} />
+      <RelatedBars product={p} items={d.related?.items} lang={lang} openBook={openBook} />
     </div>,
 
     // 9 WEFE / smart city
@@ -303,16 +303,21 @@ function buildPages({ d, T, lang, go, navigate }) {
   ];
 }
 
-function StoryBook({ productId }) {
+/** The book of one product. On /story/:id it reads ?p= (start page) and ?auto=1 from the address;
+ * embedded (the pop-up on a Find card) it ignores the address, which belongs to the Find page, and
+ * another product's book opened from inside it (greener alternative, related bars) goes through
+ * onOpenBook instead of leaving the page. */
+export function StoryBook({ productId, embedded = false, onOpenBook }) {
   const { lang } = useI18n();
   const T = useMemo(() => txt(lang), [lang]);
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [params] = useSearchParams();
-  const startPage = Math.max(0, parseInt(params.get("p") || "0", 10) || 0);
+  const startPage = embedded ? 0 : Math.max(0, parseInt(params.get("p") || "0", 10) || 0);
   const [index, setIndex] = useState(startPage);
-  const [auto, setAuto] = useState(params.get("auto") === "1");
+  const [auto, setAuto] = useState(!embedded && params.get("auto") === "1");
+  const openBook = useMemo(() => onOpenBook || ((id) => navigate(`/story/${id}`)), [onOpenBook, navigate]);
 
   useEffect(() => {
     let alive = true;
@@ -333,7 +338,7 @@ function StoryBook({ productId }) {
     return () => { alive = false; };
   }, [productId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pages = useMemo(() => (data ? buildPages({ d: data, T, lang, go: setIndex, navigate }) : []), [data, T, lang, navigate]);
+  const pages = useMemo(() => (data ? buildPages({ d: data, T, lang, go: setIndex, navigate, openBook }) : []), [data, T, lang, navigate, openBook]);
 
   useEffect(() => {
     if (!auto || !pages.length) return;

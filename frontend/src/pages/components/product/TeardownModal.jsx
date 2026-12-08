@@ -50,7 +50,7 @@ export default function TeardownModal({ product, lang, onClose, load = api.getPr
   const { status, data } = state;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6">
       <button type="button" aria-label={L3("Đóng", "Close", "Fermer")} onClick={onClose}
               className="absolute inset-0 cursor-default bg-[#1E2B22]/55 backdrop-blur-[2px]" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name}

@@ -1,5 +1,5 @@
 // A Find products card: photo, short name, the CO₂ figure in large type, price, and two actions —
-// open the product's CO₂ book, or add it to the comparison. Values come from lib/data.js; a missing
+// open the product's CO₂ book (a pop-up over the page), or add it to the comparison. Values come from lib/data.js; a missing
 // price or CO₂ figure is shown as missing, never guessed.
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -9,6 +9,7 @@ import { co2Kind, formatPrice, normalizeProduct } from "../../../lib/data";
 import { formatKg } from "../../../lib/format";
 import { shortName, variantOf } from "../../../lib/shortName";
 import TeardownModal from "../product/TeardownModal";
+import Co2BookModal from "../story/Co2BookModal";
 import ProductThumb from "../common/ProductThumb";
 import Icon from "../ui/Icon";
 
@@ -26,6 +27,7 @@ export default function FindCard({ product: raw, onCompareFull }) {
   // only a product whose spec table was read from the shop's page (has_specs) gets the button
   const teardown = p.has_specs;
   const [bookOpen, setBookOpen] = useState(false);
+  const [co2BookOpen, setCo2BookOpen] = useState(false);
   const variant = variantOf(p.name);
 
   const toggle = () => {
@@ -57,10 +59,10 @@ export default function FindCard({ product: raw, onCompareFull }) {
         <p className="mt-2 text-[15.5px] font-bold text-[#1E2B22]">{price || "—"}</p>
         <div className="mt-auto flex gap-2 pt-3">
           {hasCo2 ? (
-            <Link to={`/story/${p.product_id}`}
+            <button type="button" onClick={() => setCo2BookOpen(true)} aria-haspopup="dialog"
                   className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] bg-[#1B4332] text-[15.5px] font-semibold text-white hover:bg-[#143D26] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D4F] focus-visible:ring-offset-2">
               <Icon name="book" size={17} />CO₂ book
-            </Link>
+            </button>
           ) : (
             <span className="flex h-11 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[12px] bg-[#E9E6DC] text-[15.5px] font-semibold text-[#8A9186]"
                   title={L3("Chưa có số CO₂ nên chưa có sách", "No CO₂ figure, so no book yet", "Pas de chiffre CO₂, donc pas de livre")}>
@@ -83,6 +85,9 @@ export default function FindCard({ product: raw, onCompareFull }) {
           </button>
         </div>
       </div>
+      {co2BookOpen && hasCo2 && (
+        <Co2BookModal product={p} lang={lang} onClose={() => setCo2BookOpen(false)} />
+      )}
       {bookOpen && teardown && (
         <TeardownModal product={p} lang={lang} onClose={() => setBookOpen(false)} />
       )}
