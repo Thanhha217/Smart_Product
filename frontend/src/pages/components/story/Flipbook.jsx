@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const TURN_MS = 750;
 
@@ -39,7 +39,41 @@ const PAPER_CSS = `
 .sb-paper ::-webkit-scrollbar { width: 6px; } .sb-paper ::-webkit-scrollbar-thumb { background: #d9d2bf; border-radius: 3px; }
 `;
 
-function Paper({ children, side, number, fixed = side !== "single" }) {
+/** Shrink a page's content (CSS zoom) until it fits its page, so a fitted book needs no scroll bar.
+ * Zoom also widens the line, so the text wraps into fewer lines; two passes settle it. */
+function useShrinkToFit(on, children) {
+  const box = useRef(null);
+  const content = useRef(null);
+  useLayoutEffect(() => {
+    if (!on || !box.current || !content.current) return undefined;
+    const fit = () => {
+      const b = box.current, c = content.current;
+      if (!b || !c) return;
+      c.style.zoom = "1";
+      const cs = getComputedStyle(b);
+      const room = b.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+      let z = 1;
+      for (let pass = 0; pass < 3; pass += 1) {
+        const h = c.getBoundingClientRect().height;
+        if (!room || !h || h <= room + 0.5) break;
+        z = Math.max(0.5, z * (room / h) * 0.995);
+        c.style.zoom = String(z);
+      }
+    };
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    ro?.observe(box.current);
+    // pictures and web fonts change the height after the first layout
+    const imgs = [...content.current.querySelectorAll("img")];
+    imgs.forEach((i) => i.addEventListener("load", fit));
+    document.fonts?.ready?.then(fit);
+    return () => { ro?.disconnect(); imgs.forEach((i) => i.removeEventListener("load", fit)); };
+  }, [on, children]); // the same paper shows another page after a turn: fit again
+  return { box, content };
+}
+
+function Paper({ children, side, number, fixed = side !== "single", shrink = false }) {
+  const { box, content } = useShrinkToFit(shrink, children);
   return (
     <div data-book-page className={`sb-paper relative w-full ${fixed ? "h-full overflow-hidden" : "min-h-full"} ${side === "left" ? "rounded-l-lg" : side === "right" ? "rounded-r-lg" : "rounded-lg"}`}
          style={{
@@ -47,7 +81,9 @@ function Paper({ children, side, number, fixed = side !== "single" }) {
            boxShadow: side === "left" ? "inset -22px 0 26px -20px rgba(60,45,20,.28)" : side === "right" ? "inset 22px 0 26px -20px rgba(60,45,20,.28)" : "none",
          }}>
       {/* bottom padding leaves room for the page number and the corner turn buttons */}
-      <div className={`${fixed ? "h-full overflow-y-auto" : ""} px-5 pt-5 pb-14 sm:px-7 md:px-8 md:pt-6`}>{children}</div>
+      <div ref={box} className={`${fixed ? (shrink ? "h-full overflow-hidden" : "h-full overflow-y-auto") : ""} px-5 pt-5 pb-14 sm:px-7 md:px-8 md:pt-6`}>
+        {shrink ? <div ref={content} data-fit>{children}</div> : children}
+      </div>
       {number !== undefined && (
         <span className="absolute bottom-3 rounded-full bg-[#F1EADB] px-2 text-[12.5px] font-semibold text-[#8b7f66] select-none"
               style={{ [side === "left" ? "left" : "right"]: side === "single" ? undefined : 64, ...(side === "single" ? { left: "50%", transform: "translateX(-50%)" } : {}) }}>
@@ -83,8 +119,9 @@ const TURN_CSS = `
  * book shows the spread that contains it. Whatever changes `index` — the corner buttons, the
  * arrows, the page dots, autoplay or a link inside a page — the page is turned, not swapped.
  */
-/** `fit`: the book has exactly `height` on one-page screens too (a long page scrolls inside itself),
- * so a pop-up can keep the whole book and its controls on screen. */
+/** `fit`: the book has exactly `height` on one-page screens too, and a page longer than its paper
+ * is shrunk to fit instead of scrolling, so a pop-up keeps the whole book and its controls on
+ * screen with no scroll bar anywhere. */
 export default function Flipbook({ pages, index, onIndex, height: fixedHeight, fit = false }) {
   const wide = useWide();
   const reduced = useReducedMotion();
@@ -136,7 +173,7 @@ export default function Flipbook({ pages, index, onIndex, height: fixedHeight, f
   };
 
   const page = (i, side) => (i >= 0 && i < n
-    ? <Paper side={side} number={i + 1} fixed={side !== "single" || fit}>{pages[i]}</Paper>
+    ? <Paper side={side} number={i + 1} fixed={side !== "single" || fit} shrink={fit}>{pages[i]}</Paper>
     : <div className="h-full w-full" />);
   const ease = "cubic-bezier(.45,.05,.35,1)";
 
