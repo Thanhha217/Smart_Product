@@ -11,6 +11,7 @@ import { optionLabel, toSearchParams } from "../../../lib/needs";
 import { addToCart } from "../../../lib/cart";
 import { addToCompare } from "../../../lib/compare";
 import ProductThumb from "../common/ProductThumb";
+import Co2BookLink from "../story/Co2BookLink";
 
 const Tick = () => (
   <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" className="mt-[3px] shrink-0">
@@ -132,9 +133,9 @@ export default function WhatFits({ selection, lang }) {
               </>
             )}
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to={`/story/${top.product_id}`} className="rounded-full bg-[#1B4332] px-4 py-2 text-[14.5px] font-semibold text-white hover:bg-[#143D26]">
+              <Co2BookLink product={top} className="rounded-full bg-[#1B4332] px-4 py-2 text-[14.5px] font-semibold text-white hover:bg-[#143D26]">
                 {L3("Mở cuốn sách CO₂", "Open its CO₂ book")}
-              </Link>
+              </Co2BookLink>
               <button type="button" className="rounded-full border border-[#DCD7C9] bg-white px-4 py-2 text-[14.5px] font-semibold text-[#1E2B22] hover:border-[#2E7D4F]"
                       onClick={() => { const r = addToCompare(top); setNote(r === "full" ? L3("Danh sách so sánh đã đầy.", "The compare list is full.") : L3("Đã thêm vào so sánh.", "Added to compare.")); }}>
                 {L3("So sánh", "Compare")}

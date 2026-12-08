@@ -58,11 +58,12 @@ describe("WorldStats", () => {
 });
 
 describe("GoFurther", () => {
-  it("links to the book, the method, the catalogue and the assistant", () => {
+  it("opens the book in a pop-up and links to the method, the catalogue and the assistant", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter><LanguageProvider><GoFurther productId="3247" lang="en" listed={55393} /></LanguageProvider></MemoryRouter>,
     );
-    expect(html).toContain('href="/story/3247"');
+    expect(html).not.toContain('href="/story/3247"');            // the book opens over the page
+    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>.*CO₂ book/);
     expect(html).toContain('href="/method?product=3247"');
     expect(html).toContain("55,393 products from Vietnamese stores");
     expect(html).toContain('href="/assistant"');

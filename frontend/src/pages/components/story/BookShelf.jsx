@@ -2,7 +2,7 @@
 // already "written" for real products, and the categories to start from.
 // Every book and figure comes from the catalogue (/api/overview, /api/categories, stats).
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api } from "../../../api/client";
 import { tri, useI18n } from "../../../i18n/LanguageContext";
 import { explore } from "../../../i18n/explore";
@@ -10,6 +10,7 @@ import { byCategoryOrder, canonicalCategory, searchCategory } from "../../../lib
 import { formatCount } from "../../../lib/data";
 import { formatKg } from "../../../lib/format";
 import DeviceIcon from "../ui/DeviceIcon";
+import Co2BookLink from "./Co2BookLink";
 
 const COVERS = [
   { bg: "linear-gradient(135deg,#235C3B,#123824)", spine: "#0E2C1C" },
@@ -44,8 +45,8 @@ function Book({ product, no, cover, badge, lang }) {
   const { title, sub } = coverTitle(product.display_name || product.name);
   const L3 = tri(lang);
   return (
-    <Link to={`/story/${product.product_id}`} aria-label={`${L3("Đọc sách", "Read the book")}: ${product.name}`}
-          className="group relative block w-[150px] sm:w-[160px] [perspective:900px] focus-visible:outline-none">
+    <Co2BookLink product={product} aria-label={`${L3("Đọc sách", "Read the book")}: ${product.name}`}
+          className="group relative block w-[150px] sm:w-[160px] text-left [perspective:900px] focus-visible:outline-none">
       <div className="relative h-[210px] sm:h-[224px] rounded-r-md rounded-l-sm text-white shadow-[8px_10px_18px_-6px_rgba(40,30,10,.55)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:[transform:rotateY(-12deg)] group-focus-visible:ring-4 group-focus-visible:ring-[#2E7D4F]/40"
            style={{ background: cover.bg, transformOrigin: "left center" }}>
         <span className="absolute inset-y-0 left-0 w-3 rounded-l-sm" style={{ background: cover.spine }} />
@@ -66,7 +67,7 @@ function Book({ product, no, cover, badge, lang }) {
           </span>
         )}
       </div>
-    </Link>
+    </Co2BookLink>
   );
 }
 
@@ -180,7 +181,7 @@ export default function BookShelf() {
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {results.map((c) => (
                 <li key={c.product_id}>
-                  <button type="button" onClick={() => navigate(`/story/${c.product_id}`)}
+                  <Co2BookLink product={c}
                           className="flex w-full items-center gap-3 rounded-2xl border border-[#E8E4D8] bg-white px-3 py-2.5 text-left hover:border-[#2E7D4F]">
                     <span className="grid place-items-center w-10 h-10 rounded-xl bg-[#EEF5EF] text-[#2E7D4F]"><DeviceIcon name={c.category} size={20} /></span>
                     <span className="min-w-0 flex-1">
@@ -188,7 +189,7 @@ export default function BookShelf() {
                       <span className="block text-[13.5px] text-[#6B7468]">{c.platform}</span>
                     </span>
                     <b className="text-[#1F5D3A] whitespace-nowrap">{formatKg(c.co2e_kg, lang)} kg</b>
-                  </button>
+                  </Co2BookLink>
                 </li>
               ))}
             </ul>
@@ -227,9 +228,9 @@ export default function BookShelf() {
               <div key={b.product.product_id} className="w-[150px] sm:w-[160px]">
                 <p className="text-[14px] font-semibold leading-snug text-[#1E2B22] line-clamp-2">{b.product.display_name || b.product.name}</p>
                 <p className="mt-0.5 text-[12.5px] text-[#6B7468] line-clamp-2">{caption(b)}</p>
-                <Link to={`/story/${b.product.product_id}`} className="mt-1 inline-block text-[13.5px] font-bold text-[#1F5D3A] hover:underline">
+                <Co2BookLink product={b.product} className="mt-1 inline-block text-[13.5px] font-bold text-[#1F5D3A] hover:underline">
                   {L3("Đọc sách", "Read the book")} →
-                </Link>
+                </Co2BookLink>
               </div>
             ))}
           </div>

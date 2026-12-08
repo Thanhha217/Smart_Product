@@ -4,6 +4,7 @@
 // Every number is read from GET /api/products/{id}/co2 and the category stats; nothing is
 // recomputed except the share against the median, which is written out in the tile itself.
 import { Link } from "react-router-dom";
+import Co2BookLink from "../story/Co2BookLink";
 import { tri } from "../../../i18n/LanguageContext";
 import { formatKg, formatNum, greenColor } from "../../../lib/format";
 
@@ -149,7 +150,7 @@ export default function WorldStats({ d, lc, lang, t, stages, onFormula, onCatego
 export function GoFurther({ productId, lang, listed }) {
   const L3 = tri(lang);
   const cards = [
-    { to: `/story/${productId}`, icon: "📖", title: L3("Sách CO₂", "CO₂ book"),
+    { key: "book", book: true, icon: "📖", title: L3("Sách CO₂", "CO₂ book"),
       sub: L3("Câu chuyện của sản phẩm này, từng trang một", "This product's story, page by page") },
     { to: `/method?product=${productId}`, icon: "🧮", title: L3("Phương pháp CO₂", "CO₂ method"),
       sub: L3("Công thức đằng sau con số", "The formula behind the figure") },
@@ -164,16 +165,20 @@ export function GoFurther({ productId, lang, listed }) {
     <section aria-label={L3("Đi tiếp", "Go further")}>
       <h2 className="font-display text-[22px] font-semibold text-[#1E2B22]">{L3("Đi tiếp", "Go further")}</h2>
       <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <Link key={c.to} to={c.to}
-                className="flex items-start gap-3 rounded-[18px] border border-[#E8E4D8] bg-white px-4 py-3.5 transition hover:border-[#2E7D4F] hover:shadow-sm">
+        {cards.map((c) => {
+          const cls = "flex items-start gap-3 rounded-[18px] border border-[#E8E4D8] bg-white px-4 py-3.5 text-left transition hover:border-[#2E7D4F] hover:shadow-sm";
+          const Door = c.book ? Co2BookLink : Link;
+          const where = c.book ? { product: { product_id: productId } } : { to: c.to };
+          return (
+          <Door key={c.key || c.to} {...where} className={cls}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F1F7EF] text-[18px]" aria-hidden="true">{c.icon}</span>
             <span className="min-w-0">
               <span className="block text-[15.5px] font-bold text-[#1E2B22]">{c.title}</span>
               <span className="block text-[13px] leading-snug text-[#55604F]">{c.sub}</span>
             </span>
-          </Link>
-        ))}
+          </Door>
+          );
+        })}
       </div>
     </section>
   );
