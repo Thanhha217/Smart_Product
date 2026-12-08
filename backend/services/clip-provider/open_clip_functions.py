@@ -60,25 +60,38 @@ def encode_texts(texts: list[str], batch_size: int = 64) -> list[list[float]]:
     return out
 
 
+class BadImage(ValueError):
+    """The bytes sent are not a picture PIL can open (answered with HTTP 400, not 500)."""
+
+
+def _image_input(raw: bytes):
+    try:
+        picture = Image.open(io.BytesIO(raw))
+        picture.load()
+    except Exception as error:
+        raise BadImage(f"not a readable image ({type(error).__name__})") from error
+    return _preprocess(picture).unsqueeze(0)
+
+
 @torch.inference_mode()
 def encode_image_from_url(image_url: str):
+    """Vector of the picture at image_url, or None when it cannot be downloaded or opened."""
     _load_model()
-    image_source = requests.get(image_url, stream=True)
-    if image_source.status_code >= 400:
+    try:
+        image_source = requests.get(image_url, timeout=30)
+        if image_source.status_code >= 400 or not image_source.content:
+            return None
+        return _model.encode_image(_image_input(image_source.content)).squeeze().tolist()
+    except Exception as error:   # one bad picture must not fail the product's other pictures
+        print(f"encode_image_from_url failed for {image_url}: {type(error).__name__}", flush=True)
         return None
-    image_input = _preprocess(Image.open(image_source.raw)).unsqueeze(0)
-    return _model.encode_image(image_input)
 
 
 def encode_images_from_urls(image_urls: list[str]):
-    encoded_images = []
-
-    for image_url in image_urls:
-        encoded_image = encode_image_from_url(image_url)
-        if encoded_image is not None:
-            encoded_images.append(encoded_image.squeeze().tolist())
-
-    return encoded_images
+    """One entry per URL, in order; None where a picture failed. etl-worker pairs entry i with
+    picture i (data_loader.load_data_into_database), so a failure must not shift the others: before
+    09/12/2026 failed pictures were dropped and a later picture's vector went to the wrong image row."""
+    return [encode_image_from_url(image_url) for image_url in image_urls]
 
 
 @torch.inference_mode()
@@ -86,5 +99,8 @@ def encode_image_from_base64(image_base64: str):
     _load_model()
     if "," in image_base64:
         image_base64 = image_base64.split(",")[1]
-    image_input = _preprocess(Image.open(io.BytesIO(base64.b64decode(image_base64)))).unsqueeze(0)
-    return _model.encode_image(image_input).squeeze().tolist()
+    try:
+        raw = base64.b64decode(image_base64, validate=False)
+    except Exception as error:
+        raise BadImage("not base64") from error
+    return _model.encode_image(_image_input(raw)).squeeze().tolist()
