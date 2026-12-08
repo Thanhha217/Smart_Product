@@ -3,13 +3,13 @@
 // "Inside the machine" pop-up: Escape, a click on the backdrop or the X closes it, the page
 // behind cannot scroll while it is open, and the focus goes back to the button that opened it.
 //
-// The book itself is the one of the Story page (StoryBook, same API calls, same pages). Opening
-// another product's book from inside (greener alternative, related bars) swaps the book in place;
-// "Full page" still leads to /story/:id for a link to share.
+// The book itself is the one of the Story page (StoryBook, same API calls, same pages). It fits the
+// window with its Previous / Next controls, so nothing needs scrolling, and turns its pages by itself
+// from the start. Opening another product's book from inside (greener alternative, related bars)
+// swaps the book in place.
 //
 // z-[60]: above the Find page's floating AI button and its panel (z-50), which would cover the book.
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { tri } from "../../../i18n/LanguageContext";
 import { StoryBook } from "../../Story";
 import { StoryStyles } from "./Illustrations";
@@ -51,16 +51,10 @@ export default function Co2BookModal({ product, lang, onClose }) {
             <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#2E7D4F]">CO₂ book</p>
             {name && <h2 className="truncate font-display text-[19px] font-semibold text-[#1E2B22]">{name}</h2>}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Link to={`/story/${productId}`}
-                  className="rounded-full border border-[#DCD6C6] bg-white px-3 py-1.5 text-[13.5px] font-semibold text-[#1F5D3A] transition hover:border-[#2E7D4F]">
-              {L3("Mở trang đầy đủ", "Full page", "Page complète")}
-            </Link>
-            <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close", "Fermer")}
-                    className="grid h-9 w-9 place-items-center rounded-full border border-[#DCD6C6] bg-white text-[#1E2B22] transition hover:border-[#2E7D4F]">
-              <Icon name="close" size={17} />
-            </button>
-          </div>
+          <button type="button" onClick={onClose} aria-label={L3("Đóng", "Close", "Fermer")}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#DCD6C6] bg-white text-[#1E2B22] transition hover:border-[#2E7D4F]">
+            <Icon name="close" size={17} />
+          </button>
         </div>
         <div className="min-h-0 overflow-y-auto overflow-x-hidden">
           <StoryBook key={productId} productId={productId} embedded onOpenBook={setProductId} />

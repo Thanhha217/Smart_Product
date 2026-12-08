@@ -157,7 +157,7 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 - Trang `/search` (`SearchResults.jsx`): ô tìm hiểu câu ("Laptop dưới 20 triệu, CO₂ thấp" → loại + giá + CO₂ thấp; nút ✦),
   chip danh mục (Laptop, Màn hình, Máy tính bảng trước), menu giá (dải 10/20/30/50 triệu) và sắp xếp ("CO₂ thấp" = `complete`),
   thẻ `components/find/FindCard.jsx` (tên ngắn `lib/shortName.js` + dòng cấu hình, ≈kg lớn, giá hoặc "—", nút **CO₂ book** →
-  pop-up `components/story/Co2BookModal.jsx` (cùng `StoryBook` của `/story/:id`, không rời trang Find; trong pop-up mở sách món khác thì đổi sách tại chỗ; nút "Full page" → `/story/:id`), nút so sánh), khay `CompareBar.jsx` (n/4, bỏ từng món, → `/compare`), nút robot `AskAiDock.jsx` (hỏi AI → `/assistant/:id`;
+  pop-up `components/story/Co2BookModal.jsx` (cùng `StoryBook` của `/story/:id`, không rời trang Find; sách và nút Trước/Sau vừa khít cửa sổ, không cần cuộn, tự lật ngay khi mở; trong pop-up mở sách món khác thì đổi sách tại chỗ), nút so sánh), khay `CompareBar.jsx` (n/4, bỏ từng món, → `/compare`), nút robot `AskAiDock.jsx` (hỏi AI → `/assistant/:id`;
   "Hỏi AI về câu này" điền sẵn câu đang tìm). Thanh trên của trang này là breadcrumb "Find products › …", không có ô tìm/biểu tượng.
 - Ảnh sản phẩm: CDN cửa hàng trả 403 khi có Referer localhost (trình duyệt báo `ERR_BLOCKED_BY_ORB`) → `<img referrerPolicy="no-referrer">`.
 
@@ -272,8 +272,8 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
 | `db-search`: `pytest tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 58 |
 | `mcp-server`: `pytest` | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 89 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 145 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 90 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 146 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).
