@@ -324,6 +324,7 @@
   "find.all": "All products",
   "nav.tradeIn": "Trade-in",
   "warning.over_budget_alternatives": "Nothing that matches costs within your budget: these are the cheapest matching products.",
+  "warning.outside_price_range": "Nothing that matches is priced as asked: these are the products closest in price.",
   "warning.unsupported_category": "This kind of product is not in the catalogue (laptops, monitors, tablets, phones, watches and headphones only).",
   "warning.compare_product_not_found": "A product you named was not found in the catalogue.",
   "warning.no_spec_data": "The shops' spec sheets do not give this, so it could not be used to choose: {need}.",
