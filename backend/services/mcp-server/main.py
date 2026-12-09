@@ -110,13 +110,18 @@ def build_server() -> MCPServer:
     )
     async def search_products(
         query: Annotated[str, Field(description="Câu tìm kiếm, ví dụ 'laptop học tập' hoặc 'máy lạnh 1 HP inverter'")],
-        category: Annotated[str | None, Field(description="Loại hàng (tùy chọn), ví dụ laptop, smartphone, air_conditioner")] = None,
+        category: Annotated[str | None, Field(description="Loại hàng (tùy chọn): laptop, computer_monitor, smartphone, tablet, smartwatch, headphone")] = None,
         max_price_vnd: Annotated[float | None, Field(description="Giá tối đa (VND), ví dụ 20000000", ge=0)] = None,
         limit: Annotated[int, Field(description="Số kết quả, 1–10", ge=1, le=10)] = 5,
         create_page: Annotated[bool, Field(description="Tạo trang phân tích AI và trả link")] = False,
+        min_price_vnd: Annotated[float | None, Field(description="Giá tối thiểu (VND), ví dụ 40000000; dùng cùng max_price_vnd cho khoảng giá", ge=0)] = None,
+        catalogue: Annotated[bool, Field(description=("Bổ sung từ danh mục: khi kết quả tìm theo câu ít hơn limit, lấy thêm sản phẩm "
+                                                        "lọc loại và giá ngay trong cơ sở dữ liệu (nên bật khi hỏi theo khoảng giá)"))] = False,
     ) -> CallToolResult:
-        args = {"query": query, "category": category, "max_price_vnd": max_price_vnd, "limit": limit, "create_page": create_page}
-        return await _run("search_products", args, lambda api: tools.search_products(api, query, category, max_price_vnd, limit, create_page))
+        args = {"query": query, "category": category, "max_price_vnd": max_price_vnd, "min_price_vnd": min_price_vnd,
+                "limit": limit, "create_page": create_page, "catalogue": catalogue}
+        return await _run("search_products", args, lambda api: tools.search_products(
+            api, query, category, max_price_vnd, limit, create_page, min_price_vnd=min_price_vnd, catalogue=catalogue))
 
     @apps.tool(
         resource_uri=MCP_APP_URI,
