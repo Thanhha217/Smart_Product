@@ -8,6 +8,7 @@ import { addToCart } from "../../../lib/cart";
 import { SECTION_COMPONENTS } from "./sections/Sections";
 import { Skeleton } from "../co2/Co2Bits";
 import VoiceInput from "./VoiceInput";
+import { openAskAi } from "../../../lib/askAi";
 
 // Renders a hydrated page spec: every number already comes from the database.
 export default function PageRenderer({ page, onFollowUp, followUpLoading }) {
@@ -33,7 +34,7 @@ export default function PageRenderer({ page, onFollowUp, followUpLoading }) {
           {page.plan?.search_query && (
             <Link className="btn-secondary" to={`/search?q=${encodeURIComponent(page.plan.search_query)}`}>{explore(lang).linkSearch}</Link>
           )}
-          <Link className="btn-secondary" to="/assistant">{t("page.back")}</Link>
+          <button type="button" className="btn-secondary" onClick={() => openAskAi()}>{t("page.back")}</button>
         </EmptyState>
       )}
 
@@ -64,10 +65,11 @@ export default function PageRenderer({ page, onFollowUp, followUpLoading }) {
 
 /**
  * What the site understood, as chips the visitor can correct. Removing the budget re-asks the
- * same question without it; "Sửa yêu cầu" goes back to the form with the text already there.
- * Everything shown here comes from page.plan, which the backend built from the question.
+ * same question without it; "Sửa yêu cầu" puts the search text back in the Ask AI chat box
+ * (onEdit; by default it opens the chat bubble). Everything shown here comes from page.plan,
+ * which the backend built from the question.
  */
-function PlanPanel({ plan, onAsk, busy }) {
+export function PlanPanel({ plan, onAsk, busy, onEdit = (q) => openAskAi(q), compact = false }) {
   const { lang } = useI18n();
   const L3 = tri(lang);
   const X = explore(lang);
@@ -82,13 +84,13 @@ function PlanPanel({ plan, onAsk, busy }) {
   ].filter(Boolean);
 
   return (
-    <section aria-labelledby="plan-title" className="rounded-2xl border border-[#DCEBD9] bg-[#F7FBF6] p-4">
-      <h2 id="plan-title" className="text-[15.5px] font-semibold text-[#1E2B22]">
+    <section aria-label={L3("Tôi hiểu bạn đang cần", "What I understood")} className={`rounded-2xl border border-[#DCEBD9] bg-[#F7FBF6] ${compact ? "p-3" : "p-4"}`}>
+      <h2 className={`${compact ? "text-[14px]" : "text-[15.5px]"} font-semibold text-[#1E2B22]`}>
         {L3("Tôi hiểu bạn đang cần:", "What I understood:")}
       </h2>
       <dl className="mt-2 flex flex-wrap gap-2">
         {chips.map((c) => (
-          <div key={c.key} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#CFE6D5] pl-3 pr-1.5 py-1 text-[14.5px]">
+          <div key={c.key} className={`inline-flex items-center gap-1.5 rounded-full bg-white border border-[#CFE6D5] pl-3 pr-1.5 py-1 ${compact ? "text-[13.5px]" : "text-[14.5px]"}`}>
             <dt className="text-[#55604F]">{c.label}:</dt>
             <dd className="font-semibold text-[#1F5D3A]">{c.value}</dd>
             {c.removable && (
@@ -100,9 +102,9 @@ function PlanPanel({ plan, onAsk, busy }) {
         ))}
       </dl>
       <p className="mt-2 flex flex-wrap items-center gap-3 text-[14px]">
-        <Link className="font-semibold text-[#1F5D3A] underline" to={`/assistant?q=${encodeURIComponent(plan.search_query || "")}`}>
+        <button type="button" className="font-semibold text-[#1F5D3A] underline" onClick={() => onEdit(plan.search_query || "")}>
           {L3("Sửa yêu cầu", "Change the request")}
-        </Link>
+        </button>
         {plan.search_query && (
           <Link className="font-semibold text-[#1F5D3A] underline" to={`/search?q=${encodeURIComponent(plan.search_query)}`}>{X.linkSearch}</Link>
         )}

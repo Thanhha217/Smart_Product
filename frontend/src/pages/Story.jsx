@@ -282,8 +282,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
       <H>{T.actTitle}</H>
       <ul className="space-y-1.5 text-[16px] mb-4">{T.tips.map((t) => <li key={t}>✅ {t}</li>)}</ul>
       <div className="grid gap-2">
-        <button type="button" className="rounded-xl bg-emerald-600 text-white font-semibold py-2.5" onClick={() => navigate(`/assistant?q=${encodeURIComponent(p.name)}&go=1`)}>✨ {T.actAsk}</button>
-        <button type="button" className="rounded-xl border border-emerald-600 text-emerald-700 font-semibold py-2.5" onClick={() => navigate(`/compare?ids=${p.product_id}${alt ? "," + alt.product_id : ""}`)}>⚖️ {T.actCompare}</button>
+        <button type="button" className="rounded-xl bg-emerald-600 text-white font-semibold py-2.5" onClick={() => navigate(`/compare?ids=${p.product_id}${alt ? "," + alt.product_id : ""}`)}>⚖️ {T.actCompare}</button>
         <button type="button" className="rounded-xl border border-gray-300 font-semibold py-2.5" onClick={() => { addToCart(p); navigate("/cart"); }}>🛒 {T.actCart}</button>
         <Link className="text-center text-sm text-sky-700 underline" to={`/product/${p.product_id}`}>{T.actProduct}</Link>
         <Link className="text-center text-sm text-sky-700 underline" to="/story">{T.actAnother}</Link>

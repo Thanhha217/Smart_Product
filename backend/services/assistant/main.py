@@ -168,8 +168,11 @@ class OrderRequest(BaseModel):
 def create_page(req: PageRequest):
     if not req.message.strip():
         return _error(400, "empty_message", "Empty message")
-    # the website offers English and Vietnamese only (French removed 08/12/2026): anything else -> English
-    lang = req.lang if req.lang in ("en", "vi") else "en"
+    # the website offers English and Vietnamese only (French removed 08/12/2026): anything else -> English.
+    # The page answers in the language the question is written in when that is clear (a Vietnamese
+    # question asked from the English UI gets a Vietnamese page), else in the requested one.
+    import intent
+    lang = intent.detect_lang(req.message, req.lang if req.lang in ("en", "vi") else "en")
     try:
         page = pages.build_page(req.message.strip(), lang, store, req.parent_id)
     except requests.RequestException:

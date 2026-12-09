@@ -108,13 +108,17 @@ def placeholder_values(cards: dict[str, dict], alias_map: dict[str, str], saving
     values: dict[str, str] = {}
     for alias, pid in alias_map.items():
         c = cards.get(pid) or {}
-        values[f"{alias}.name"] = c.get("name") or ""
+        # English pages use the short name (no Vietnamese category prefix such as "Điện thoại")
+        values[f"{alias}.name"] = (c.get("display_name") if lang == "en" else None) or c.get("name") or ""
         values[f"{alias}.co2e_kg"] = fmt_kg(c.get("co2e_kg"), lang)
         values[f"{alias}.price"] = fmt_price(c.get("price_vnd"), lang)
         values[f"{alias}.green_score"] = fmt_number(c.get("green_score"), lang, 1)
         values[f"{alias}.platform"] = c.get("platform") or ""
         src = SOURCE_LABEL.get(c.get("co2e_source") or "", {})
         values[f"{alias}.source"] = src.get(lang) or src.get("en") or ""
+        # numbers read from the shop's spec rows (db-search /products/{id}/specs `normalized`)
+        for key, value in (c.get("key_specs") or {}).items():
+            values[f"{alias}.{key}"] = fmt_number(value, lang, 1)
     if savings:
         values["savings.lifecycle_kg"] = fmt_kg(savings.get("lifecycle_kg_saved"), lang)
         values["savings.trees"] = fmt_number(savings.get("trees_year"), lang, 1)
@@ -334,11 +338,44 @@ def default_texts(alias_map: dict[str, str], cards: dict[str, dict], savings: di
         bullets.append(T("So với món trung bình của loại, chọn món này giảm {{savings.lifecycle_kg}} kg CO₂e trong vòng đời.",
                          "Compared with a typical product, it avoids {{savings.lifecycle_kg}} kg CO₂e over its life.",
                          "Par rapport à un produit typique, il évite {{savings.lifecycle_kg}} kg CO₂e sur sa durée de vie."))
-        bullets.append(T("Tương đương lượng CO₂ mà {{savings.trees}} cây xanh hấp thụ mỗi năm.",
-                         "That is what {{savings.trees}} trees absorb in a year.",
-                         "C’est ce qu’absorbent {{savings.trees}} arbres en un an."))
+        if savings.get("trees_year"):   # rounded to 0 trees the sentence says nothing
+            bullets.append(T("Tương đương lượng CO₂ mà {{savings.trees}} cây xanh hấp thụ mỗi năm.",
+                             "That is what {{savings.trees}} trees absorb in a year.",
+                             "C’est ce qu’absorbent {{savings.trees}} arbres en un an."))
     if "p2" in alias_map and cards.get(alias_map["p2"], {}).get("co2e_kg") is not None and has_kg:
         bullets.append(T("{{p1.name}}: {{p1.co2e_kg}} kg so với {{p2.name}}: {{p2.co2e_kg}} kg.",
                          "{{p1.name}}: {{p1.co2e_kg}} kg vs {{p2.name}}: {{p2.co2e_kg}} kg.",
                          "{{p1.name}} : {{p1.co2e_kg}} kg contre {{p2.name}} : {{p2.co2e_kg}} kg."))
     return summary, bullets
+
+
+def default_reasons(alias_map: dict[str, str], cards: dict[str, dict], needs: list[str], lang: str = "vi") -> dict[str, str]:
+    """One placeholder-only reason per recommended product (rule-based page): what of the request the
+    data shows for it (spec figures from the shop's spec table, gaming line from the name), then its CO2."""
+    vi = lang == "vi"
+    out = {}
+    for alias in list(alias_map)[:3]:
+        c = cards.get(alias_map[alias]) or {}
+        specs = c.get("key_specs") or {}
+        parts = []
+        if "gaming" in needs:
+            parts.append("dòng máy chơi game (theo tên sản phẩm)" if vi else "a gaming model (from its name)")
+        if any(n.startswith("ram_gb") for n in needs) and "ram_gb" in specs:
+            parts.append(f"RAM {{{{{alias}.ram_gb}}}} GB")
+        if any(n.startswith("storage_gb") for n in needs) and "storage_gb" in specs:
+            parts.append((f"bộ nhớ {{{{{alias}.storage_gb}}}} GB" if vi else f"{{{{{alias}.storage_gb}}}} GB storage"))
+        if any(n.startswith("screen_inch") for n in needs) and "screen_inch" in specs:
+            parts.append((f"màn hình {{{{{alias}.screen_inch}}}} inch" if vi else f"{{{{{alias}.screen_inch}}}}-inch screen"))
+        if "battery" in needs:
+            if "battery_mah" in specs:
+                parts.append((f"pin {{{{{alias}.battery_mah}}}} mAh" if vi else f"{{{{{alias}.battery_mah}}}} mAh battery"))
+            elif "battery_wh" in specs:
+                parts.append((f"pin {{{{{alias}.battery_wh}}}} Wh" if vi else f"{{{{{alias}.battery_wh}}}} Wh battery"))
+            else:
+                parts.append("shop không ghi dung lượng pin" if vi else "the shop gives no battery capacity")
+        if c.get("co2e_kg") is not None:
+            parts.append((f"{{{{{alias}.co2e_kg}}}} kg CO₂e cả vòng đời" if vi else f"{{{{{alias}.co2e_kg}}}} kg CO₂e over its life"))
+        if parts:
+            text = "; ".join(parts)
+            out[alias] = text[0].upper() + text[1:] + "."
+    return out

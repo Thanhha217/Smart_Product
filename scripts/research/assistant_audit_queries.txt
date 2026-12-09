@@ -1,0 +1,51 @@
+# Assistant audit questions (T33 verification with the 07/12/2026 data: 6 categories, 796 products).
+# Used by scripts/research/assistant_audit.py. One question per line, TAB-separated:
+#   id  lang  expected_category  max_price_vnd  checks  question
+# expected_category: laptop | computer_monitor | smartphone | tablet | smartwatch | headphone (product.co2e_category),
+#   "-" = no single category (general CO2 question), "unsupported" = a category the catalogue does not carry.
+# max_price_vnd: "-" when the question gives no budget.
+# checks (comma-separated, "-" for none): gaming | brand=<Brand> | screen=<inch> | ram>=<GB> | names=<a>|<b> (compare:
+#   each name must match one recommended product) | parent=<id> (sent as a follow-up of that question's page) |
+#   battery | sport | design (recorded for manual review only, no automatic check).
+#
+# Q01-Q12 are scripts/research/demo_queries.txt. Home-appliance questions there were replaced (T8 deferred,
+# appliances are not crawled); the original text is kept in the comment after each replaced line.
+Q01	vi	laptop	20000000	-	laptop dưới 20 triệu ít CO2 để học
+Q02	vi	computer_monitor	-	screen=27	màn hình 27 inch xanh nhất
+# Q03 replaces "máy lạnh 1 HP tiết kiệm điện"
+Q03	vi	headphone	2000000	-	tai nghe bluetooth ít phát thải dưới 2 triệu
+# Q04 replaces "tủ lạnh 300 lít"
+Q04	vi	smartwatch	-	battery	đồng hồ thông minh pin lâu ít CO2
+Q05	vi	smartphone	-	battery	điện thoại pin trâu ít phát thải
+# Q06 replaces "máy giặt 9 kg inverter tiết kiệm điện dưới 10 triệu"
+Q06	vi	tablet	10000000	-	máy tính bảng dưới 10 triệu ít CO2
+# Q07 replaces "tivi 55 inch tiêu thụ điện thấp"
+Q07	vi	computer_monitor	-	screen=32	màn hình 32 inch tiêu thụ điện thấp
+# Q08 kept as written: neither product is in the 07/12/2026 catalogue (tests what happens then)
+Q08	vi	laptop	-	names=macbook air|latitude	so sánh MacBook Air M3 và Dell Latitude về CO2
+Q09	vi	tablet	-	-	máy tính bảng cho học sinh ít phát thải
+# Q10 replaces "quạt điện tiết kiệm điện nhất"
+Q10	vi	laptop	-	-	laptop văn phòng tiết kiệm điện nhất
+Q11	en	laptop	20000000	-	Find a low-carbon laptop under 20 million VND for students
+# Q12 replaces "Chọn giúp tôi máy lạnh 1 HP tiết kiệm điện nhất dưới 10 triệu rồi đặt mua"
+Q12	vi	smartphone	10000000	-	Chọn giúp tôi điện thoại ít CO2 nhất dưới 10 triệu rồi đặt mua
+# Q13-Q31: realistic shopper questions over the 6 categories
+Q13	vi	laptop	20000000	gaming	laptop gaming dưới 20 triệu
+Q14	vi	laptop	40000000	gaming	laptop chơi game dưới 40 triệu
+Q15	vi	smartphone	8000000	battery	điện thoại pin trâu dưới 8 triệu
+Q16	en	smartphone	10000000	battery	Which phone has the best battery under 10 million VND?
+Q17	vi	headphone	-	sport	tai nghe chạy bộ chống nước
+Q18	en	headphone	-	sport	headphones for running
+Q19	vi	computer_monitor	-	design	màn hình cho thiết kế đồ họa
+Q20	en	computer_monitor	10000000	design	monitor for photo editing under 10 million
+Q21	vi	smartphone	-	names=iphone 16|galaxy s25	so sánh iPhone 16 và Samsung Galaxy S25 về CO2
+Q22	en	tablet	-	names=ipad air m4|ipad pro m5	Compare the CO2 of iPad Air M4 and iPad Pro M5
+Q23	vi	laptop	-	-	laptop nào ít CO2 nhất?
+Q24	en	laptop	-	-	What is the lowest CO2 laptop?
+Q25	vi	smartwatch	-	brand=Apple	Apple Watch nào phát thải thấp nhất
+Q26	en	smartwatch	5000000	sport	smartwatch for swimming under 5 million
+Q27	vi	laptop	25000000	ram>=16	laptop 16GB RAM dưới 25 triệu
+Q28	vi	tablet	15000000	brand=Samsung	máy tính bảng Samsung dưới 15 triệu
+Q29	en	-	-	-	Why does a laptop emit CO2 and how is it calculated?
+Q30	vi	laptop	20000000	parent=Q01,cheaper	rẻ hơn nữa
+Q31	vi	unsupported	-	-	máy lạnh 1 HP tiết kiệm điện

@@ -6,6 +6,7 @@ import { api } from "../api/client";
 import { useI18n } from "../i18n/LanguageContext";
 import { useShopText } from "../i18n/shop";
 import { addToCart } from "../lib/cart";
+import { openAskAi } from "../lib/askAi";
 import { addToCompare, removeFromCompare, useCompare } from "../lib/compare";
 import { co2Kind, co2Scope, formatCount, formatPrice, normalizeList, normalizeProduct, num, text } from "../lib/data";
 import { formatKg, formatNum } from "../lib/format";
@@ -18,6 +19,7 @@ import Co2Explainer from "./components/co2/Co2Explainer";
 import WhyConsider from "./components/co2/WhyConsider";
 import LifecycleJourney from "./components/co2/LifecycleJourney";
 import Icon from "./components/ui/Icon";
+import Co2BookLink from "./components/story/Co2BookLink";
 
 async function loadProduct(id) {
   const res = await fetch(`${GATEWAY_URL}/product/${encodeURIComponent(id)}`);
@@ -141,10 +143,11 @@ export default function Product() {
             <button type="button" className={inCompare ? "btn-secondary-active" : "btn-secondary"} onClick={toggleCompare} aria-pressed={inCompare}>
               <Icon name="scale" size={18} />{inCompare ? t("compare.added") : st("cmp.addThis")}
             </button>
-            <button type="button" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 font-bold text-white shadow hover:scale-[1.02] transition"
-                    onClick={() => navigate(`/story/${product.product_id}`)}><Icon name="book" size={18} />{t("product.story")}</button>
+            <Co2BookLink product={product} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 font-bold text-white shadow hover:scale-[1.02] transition">
+              <Icon name="book" size={18} />{t("product.story")}
+            </Co2BookLink>
             <button type="button" className="btn-secondary" onClick={() => navigate(`/world/${product.product_id}`)}><Icon name="globe" size={18} />{st("prod.world")}</button>
-            <button type="button" className="btn-secondary" onClick={() => navigate(`/assistant?q=${encodeURIComponent(t("product.askAiPrompt", { name: product.name }))}`)}>
+            <button type="button" className="btn-secondary" onClick={() => openAskAi(t("product.askAiPrompt", { name: product.name }))}>
               <Icon name="sparkles" size={18} />{st("prod.askAi")}
             </button>
             {product.product_url && (

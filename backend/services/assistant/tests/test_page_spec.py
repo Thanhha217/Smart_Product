@@ -127,3 +127,11 @@ def test_source_placeholder_names_the_source_in_words():
     values = ps.placeholder_values(cards, {"p1": "1"}, None, None, "vi")
     text, failures = ps.fill_text("Số này lấy từ {{p1.source}}.", values)
     assert failures == 0 and text == "Số này lấy từ trung bình các sản phẩm giống có số của hãng."
+
+
+def test_no_tree_sentence_when_it_rounds_to_zero():
+    cards = {"1": {"product_id": "1", "name": "A", "co2e_kg": 24.2, "price_vnd": 1}}
+    savings = ps.compute_savings(cards["1"], {"median_kg": 24.5}, (6, 12))
+    assert savings["trees_year"] == 0.0
+    _, bullets = ps.default_texts({"p1": "1"}, cards, savings, None, "vi")
+    assert not any("cây" in b for b in bullets) and any("savings.lifecycle_kg" in b for b in bullets)
