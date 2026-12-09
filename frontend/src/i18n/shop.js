@@ -268,7 +268,6 @@ const S = {
   "prod.equivalents": { en: "To picture it", vi: "Để dễ hình dung" },
   "prod.eqCar": { en: "km by petrol car", vi: "km đi ô tô xăng" },
   "prod.eqTrees": { en: "trees absorbing for a year", vi: "cây xanh hấp thụ trong một năm" },
-  "prod.returns": { en: "{days}-day returns", vi: "Đổi trả trong {days} ngày" },
   "search.accessoriesShown": { en: "Show accessories (spare parts, cases, chargers)", vi: "Hiện phụ kiện (linh kiện, ốp, sạc)" },
   "prod.description": { en: "Store description", vi: "Mô tả từ sàn" },
 };

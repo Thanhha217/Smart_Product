@@ -90,8 +90,6 @@ export default function Product() {
   const scope = co2Scope(product);
   const kind = co2Kind(product);
   const explanation = text(lang === "vi" ? (item?.product?.co2e_explanation_vi || item?.product?.co2e_explanation) : item?.product?.co2e_explanation);
-  const warranty = num(item?.return_policy?.warranty_duration);
-  const returns = num(item?.return_policy?.days_for_return);
   const description = text(item?.product?.description);
   const relatedItems = related ? normalizeList(related.items).filter((p) => p.product_id !== product.product_id) : [];
   const greener = related ? normalizeProduct(related.greener_alternative) : null;
@@ -130,12 +128,8 @@ export default function Product() {
             {product.original_price_vnd && <s className="text-[16px] text-[#9ca3af]">{formatPrice(product.original_price_vnd, lang)}</s>}
             {product.discount_pct ? <span className="rounded-full bg-[#fde8e7] px-2 py-0.5 text-[14px] font-semibold text-[#b42318]">−{product.discount_pct}%</span> : null}
           </div>
-          {(warranty > 0 || returns > 0) && (
-            <div className="flex flex-wrap gap-2 text-[14px]">
-              {warranty > 0 && <span className="rounded-lg bg-[#f6f3ea] px-2.5 py-1">{t("product.warranty", { months: warranty })}</span>}
-              {returns > 0 && <span className="rounded-lg bg-[#f6f3ea] px-2.5 py-1">{st("prod.returns", { days: returns })}</span>}
-            </div>
-          )}
+          {/* No warranty / returns chips: the scrapers fill the return period and warranty with fixed values
+              instead of reading them from the shop page (TASKS.md T20), so they have no source. */}
           <div className="flex flex-wrap gap-2 pt-2">
             <button type="button" className="btn-primary" onClick={() => { addToCart(product); setNote(t("common.addedToCart")); }}>
               <Icon name="cart" size={18} />{t("common.addToCart")}

@@ -142,7 +142,8 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
   cuộn bên trong); điện thoại (< 640 px) là sheet toàn màn hình (khóa cuộn trang sau). z-50: dưới pop-up sách CO₂ /
   teardown (z-[60]). Esc đóng, Tab không thoát khỏi cửa sổ, đóng thì focus về nút robot.
 - Câu trả lời hiện **trong cửa sổ** (`components/find/ChatAnswer.jsx`), dựng từ cùng page spec của `POST /api/assistant`:
-  cảnh báo, tóm tắt (đã thay placeholder ở backend), "Tôi hiểu bạn đang cần" (`PlanPanel` dùng chung với `PageRenderer`),
+  cảnh báo (mã → câu dễ đọc qua `warningText` trong `PageRenderer.jsx`, dạng `mã` hoặc `mã:chi tiết` như `no_spec_data:battery`;
+  mã lạ thì giữ nguyên), tóm tắt (đã thay placeholder ở backend), "Tôi hiểu bạn đang cần" (`PlanPanel` dùng chung với `PageRenderer`),
   danh sách món đề xuất gọn (ảnh, tên → `/product/:id`, kg = `co2e_kg` của dòng sản phẩm, giá, lý do), nút So sánh / Thêm vào
   giỏ thử / Chia sẻ (chép link `/assistant/:id`), "Chi tiết" mở các phần còn lại bằng `SECTION_COMPONENTS` (công thức, vòng
   đời, biểu đồ, thống kê, tiết kiệm, nguồn). Không tính lại số nào.
@@ -304,8 +305,8 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 5 |
 | `db-search`: `pytest tests/test_spec_translate.py tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py tests/test_query_image.py` | 77 |
 | `mcp-server`: `pytest` (cài `requirements-dev.txt`: pytest-asyncio) | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 136 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 192 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 141 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 197 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).
