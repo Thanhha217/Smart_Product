@@ -57,6 +57,9 @@ export function toSearchParams(state) {
 export function toApiParams(state, pageSize = PAGE_SIZE) {
   return {
     q: state.q || undefined,
+    // typed words: when too few products contain them all, db-search widens the words by itself and
+    // says so in understood.relaxed (RelaxedNotice). Other callers (assistant, MCP) do not send it.
+    relax: state.q ? true : undefined,
     category: state.category || undefined,
     brand: state.brand || undefined,
     platform: state.platform || undefined,
