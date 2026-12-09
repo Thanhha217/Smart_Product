@@ -111,6 +111,8 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - 40 truy vấn trong `evaluation/eval_queries.txt` (cộng truy vấn đồ điện tử hiện có) với nhãn từ T2.
   - Nghiệm thu: P@5, P@10, NDCG@10, MRR, CI 95 % (bootstrap n=2000, seed 42).
 
+- [ ] **T18b. Trang Find không trả về rỗng** — code + đo trên staging xong 10/12/2026 (nhánh `fix/find-search-zero-results`). Đo T18 (09/12) thấy 23/39 câu trong phạm vi trả 0 kết quả, 33/39 dưới 10, vì mọi từ còn lại phải có trong tên (AND) và loại bị đoán theo từ dài nhất. Đã sửa: danh từ sản phẩm viết trước quyết định loại; từ mua sắm / từ của loại khác không bắt buộc; `relax=true` (trang Find) tự nới khi < 10 khớp đủ, ghi rõ trong `understood.relaxed`, trang hiện thông báo. **Sau: 0/39 rỗng, 7/39 dưới 10** (staging, `db-search/evaluation/find_zero_results_eval.py`). Còn: **gán nhãn lại top-10 mới** để đo lại P@k/NDCG của trang Find (số T18 đo trên tìm kiếm cũ); 2 câu không có từ loại ("asus tuf gaming a15", "samsung s24 ultra") vẫn lẫn loại khác. Xem [research/find-search-zero-results.md](research/find-search-zero-results.md)
+
 - [ ] **T19. Gom giá nhiều sàn** — ✖ BỎ (quyết định của nhóm, 08/12/2026): không làm trong bản thi. Mục tiêu đề bài "cập nhật giá < 5 phút" không được đáp ứng; khi trình bày phải nói rõ là chưa làm.
   - Ghép sản phẩm giữa các sàn theo mã model; bảng `price_history`; trang sản phẩm / so sánh hiện giá từng sàn kèm thời điểm; tăng tần suất cào cho sản phẩm đang được xem.
   - Nghiệm thu: đo độ trễ thật (sàn đổi giá → web hiện giá mới). Đề bài yêu cầu < 5 phút: báo đúng số đo.
