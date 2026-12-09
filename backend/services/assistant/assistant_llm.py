@@ -129,25 +129,15 @@ def compose(message: str, plan: Plan, rows: list[dict], lang: str) -> Compositio
 
 # ---------------------------------------------------------------- rule-based plan (no model available)
 
-_CATEGORY_WORDS = [
-    ("gaming_laptops", ("laptop gaming", "laptop chơi game", "gaming laptop")),
+# the six crawled categories (07/12/2026); slugs of db-search's taxonomy. Anything else -> "other":
+# db-search then decides (it also reports categories the catalogue does not carry, see pages.retrieve)
+_CATEGORY_WORDS = [   # first match wins: headphones before phones ("headphone" contains "phone")
+    ("headphones", ("tai nghe", "headphone", "earbuds", "airpods")),
     ("laptops", ("laptop", "máy tính xách tay", "macbook", "notebook")),
+    ("smartwatches", ("đồng hồ thông minh", "đồng hồ", "smartwatch", "apple watch", "watch")),
     ("smartphones", ("điện thoại", "smartphone", "iphone", "phone")),
     ("tablets", ("máy tính bảng", "tablet", "ipad")),
     ("monitors", ("màn hình", "monitor")),
-    ("televisions", ("tivi", "tv", "smart tv")),
-    ("air_conditioners", ("máy lạnh", "điều hòa", "điều hoà", "air conditioner")),
-    ("refrigerators", ("tủ lạnh", "fridge", "refrigerator")),
-    ("washing_machines", ("máy giặt", "washing machine")),
-    ("electric_fans", ("quạt", "fan")),
-    ("rice_cookers", ("nồi cơm", "rice cooker")),
-    ("air_purifiers", ("máy lọc không khí", "air purifier")),
-    ("water_purifiers", ("máy lọc nước", "water purifier")),
-    ("vacuum_cleaners", ("máy hút bụi", "vacuum")),
-    ("smartwatches", ("đồng hồ thông minh", "smartwatch", "apple watch")),
-    ("headphones", ("tai nghe", "headphone", "earbuds")),
-    ("speakers", ("loa", "speaker")),
-    ("desktops", ("máy tính để bàn", "pc", "desktop")),
 ]
 _ECO_WORDS = re.compile(r"(ít|thấp)\s*(co2|co₂|phát thải|khí thải)|xanh nhất|thân thiện môi trường|tiết kiệm điện( nhất)?|"
                         r"low[- ]carbon|eco|greenest|least co2", re.I)
@@ -156,7 +146,7 @@ _BUDGET = re.compile(r"(dưới|tối đa|không quá|<|under|below)?\s*(\d+(?:[
 
 def heuristic_plan(message: str) -> Plan:
     low = message.lower()
-    category = next((slug for slug, words in _CATEGORY_WORDS if any(w in low for w in words)), "laptops")
+    category = next((slug for slug, words in _CATEGORY_WORDS if any(w in low for w in words)), "other")
     budget = None
     m = _BUDGET.search(low)
     if m:
@@ -171,10 +161,28 @@ def heuristic_plan(message: str) -> Plan:
                 horizons_months=[6, 12], chart_request="compare CO2 of the candidates")
 
 
+PAGE_CATEGORIES = ["headphones", "laptops", "monitors", "other", "smartphones", "smartwatches", "tablets"]
+PAGE_PLAN_SCHEMA = {**PLAN_SCHEMA, "properties": {**PLAN_SCHEMA["properties"],
+                                                  "category_slug": {"type": "string", "enum": PAGE_CATEGORIES}}}
+PAGE_PLAN_SYSTEM = """You turn a shopper's request (Vietnamese or English, possibly transcribed from voice, may contain
+recognition errors) into a search plan for CarbonSense AI, a Vietnamese electronics comparison site. The catalogue holds
+six categories only: laptops, monitors, smartphones, tablets, smartwatches, headphones (no home appliances, TVs or PCs).
+- search_query: concise Vietnamese query for the product search engine (product type + key constraints).
+- category_slug: the matching category among the six, or "other" when the request names none of them.
+- budget_max_vnd: maximum price in VND if the user mentions one ("10 triệu" = 10000000), else null.
+- required_features: short phrases for the needs (e.g. "gaming", "long battery", "water resistant", "16GB RAM").
+- horizons_months: [6, 12] unless the user asks otherwise.
+- chart_request: one sentence describing the comparison the user wants; default: price and lifecycle CO2."""
+
+
+def make_page_plan(message: str) -> Plan:
+    return Plan.model_validate(_call(PAGE_PLAN_SYSTEM, message, PAGE_PLAN_SCHEMA, effort="low"))
+
+
 def plan_request(message: str) -> tuple[Plan, str]:
     """(plan, model label | "rule-based"): the model when reachable, keywords otherwise."""
     try:
-        return make_plan(message), llm_provider.model_label()
+        return make_page_plan(message), llm_provider.model_label()
     except Exception as error:  # no key, timeout, refusal, invalid JSON...
         print(f"assistant: plan via rules ({error.__class__.__name__})", flush=True)
         return heuristic_plan(message), "rule-based"
@@ -202,10 +210,13 @@ PAGE_SCHEMA = {
     "additionalProperties": False,
 }
 
-PAGE_SYSTEM = """You design the result page of CarbonSense AI, a Vietnamese product comparison site that
-shows each product's lifecycle carbon footprint (kg CO2e). You receive the shopper's question and candidate products
-named p1, p2, ... with their price, CO2 figure, green score (0-5, higher is greener, compared within the category),
-how the CO2 figure was obtained (source) and its confidence, plus category statistics and savings.
+PAGE_SYSTEM = """You design the result page of CarbonSense AI, a Vietnamese electronics comparison site (laptops, monitors,
+phones, tablets, smartwatches, headphones) that shows each product's lifecycle carbon footprint (kg CO2e). You receive
+the shopper's question and candidate products named p1, p2, ... with their price, CO2 figure, green score (0-5, higher
+is greener, compared within the category), how the CO2 figure was obtained (source) and its confidence, the specs read
+from the shop's page (ram_gb, storage_gb, screen_inch, battery_mah, battery_wh; absent = the shop does not give it),
+plus category statistics and savings. The candidates already match the category, budget and needs the system could
+check; tie the reasons to the shopper's need (e.g. battery, RAM, screen) with the spec placeholders when they exist.
 
 Return the page layout and short texts in the user's language:
 - focus_ref: the product the page is about (best fit for the question; prefer lower CO2 when the fit is similar).
@@ -226,6 +237,9 @@ Bad (deleted): "It emits 278.2 kg, below the 277 kg median." / "one of the 3 bes
 Avoid other digits too (model numbers, budgets, counts): describe them in words or leave them out.
 A sentence containing a digit that is not a placeholder is deleted by the system. Use only placeholders that exist.
 Products without a CO2 figure have no green score: say the figure is not available rather than guessing.
+Spec placeholders: {{p1.ram_gb}} GB, {{p1.storage_gb}} GB, {{p1.screen_inch}} inch, {{p1.battery_mah}} mAh,
+{{p1.battery_wh}} Wh -- only those listed in `placeholders`. Never claim a feature (water resistance, colour accuracy,
+gaming) the data does not show. Do not mention seller ratings, delivery or return policies.
 CO2 figures are estimates of different reliability (see source/confidence); do not overstate precision."""
 
 

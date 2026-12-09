@@ -18,6 +18,9 @@ def card(item: dict[str, Any]) -> dict[str, Any]:
     return {
         "product_id": str(p.get("id")),
         "name": p.get("name"),
+        # short name without the shop's Vietnamese category prefix ("Điện thoại iPhone 16" -> "iPhone 16"),
+        # set by etl-worker (display_name.py); the full name on older rows
+        "display_name": (p.get("display_name") or p.get("name") or "").strip() or None,
         "price_vnd": p.get("final_price"),
         "platform": item.get("platform_name"),
         "image_url": item.get("image_url"),
@@ -66,3 +69,56 @@ def stats(category: str | None, product_id: str | None = None) -> dict | None:
     r.raise_for_status()
     data = r.json()
     return data if data.get("n") else None
+
+
+def understand(message: str) -> dict:
+    """db-search's reading of a sentence (GET /search `understood` + `unsupported`): category slug, brand,
+    min/max price, low-CO2 intent. One row is fetched only to get the parse."""
+    r = requests.get(f"{DB_SEARCH_URL}/search", params={"q": message, "page_size": 1}, timeout=TIMEOUT)
+    r.raise_for_status()
+    data = r.json()
+    return {**(data.get("understood") or {}), "unsupported": data.get("unsupported")}
+
+
+def browse(category: str | None = None, brand: str | None = None, min_price: float | None = None,
+           max_price: float | None = None, q: str | None = None, sort: str = "co2_asc", max_items: int = 192) -> list[dict]:
+    """Search cards (db-search GET /search items) matching explicit filters, products with a price only."""
+    params = {k: v for k, v in {"category": category, "brand": brand, "min_price": min_price, "max_price": max_price,
+                                "q": q, "sort": sort, "has_price": "true", "page_size": 48}.items() if v is not None}
+    out: list[dict] = []
+    page = 1
+    while len(out) < max_items:
+        r = requests.get(f"{DB_SEARCH_URL}/search", params={**params, "page": page}, timeout=TIMEOUT)
+        r.raise_for_status()
+        data = r.json()
+        items = data.get("items") or []
+        out.extend(items)
+        if not items or len(out) >= (data.get("total") or 0):
+            break
+        page += 1
+    return out[:max_items]
+
+
+def products(ids: list[str]) -> list[dict]:
+    """Full db-search items (same shape as /query results), in the order of `ids`."""
+    if not ids:
+        return []
+    r = requests.post(f"{DB_SEARCH_URL}/products-from-ids", json={"product_ids": [int(i) for i in ids]}, timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()
+
+
+def specs(product_id: str) -> dict | None:
+    """The shop's spec rows and the numbers read from them (GET /products/{id}/specs, Vietnamese rows)."""
+    try:
+        r = requests.get(f"{DB_SEARCH_URL}/products/{product_id}/specs", timeout=TIMEOUT)
+    except requests.RequestException:
+        return None
+    return r.json() if r.status_code == 200 else None
+
+
+def specs_many(ids: list[str], workers: int = 8) -> dict[str, dict]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return {pid: s for pid, s in zip(ids, pool.map(specs, ids)) if s}
