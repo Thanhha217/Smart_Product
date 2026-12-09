@@ -5,6 +5,7 @@ import { api } from "./api/client";
 import { addToCart } from "./lib/cart";
 import { DEVICE_SLUGS, planPurchase } from "./lib/aiBuyer";
 import { normalizeList } from "./lib/data";
+import { assistantShareUrl, openAskAi } from "./lib/askAi";
 
 let navigateFn = null;
 export function setNavigator(fn) {
@@ -64,7 +65,7 @@ const TOOLS = [
   {
     name: "ask_ai_page",
     description:
-      "Ask the site's eco shopping assistant. It builds a full result page (recommendations, CO2 formula, lifecycle, charts, savings, sources) and opens it.",
+      "Ask the site's eco shopping assistant. It builds a result page (recommendations, CO2 formula, lifecycle, charts, savings, sources), shows it in the site's Ask AI chat window and returns its shareable link.",
     inputSchema: {
       type: "object",
       properties: { message: { type: "string" }, lang: { type: "string", enum: ["en", "vi"], default: "en" } },
@@ -72,8 +73,8 @@ const TOOLS = [
     },
     execute: async ({ message, lang = "en" }) => {
       const res = await api.askAssistant({ message, lang });
-      go(`/assistant/${res.id}`);
-      return text({ id: res.id, url: `${site()}/assistant/${res.id}`, summary: res.page?.summary });
+      openAskAi("", { answer: { question: message, id: res.id, page: res.page } });
+      return text({ id: res.id, url: assistantShareUrl(res.id, site()), summary: res.page?.summary });
     },
   },
   {

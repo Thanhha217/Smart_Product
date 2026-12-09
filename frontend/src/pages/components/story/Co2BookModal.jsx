@@ -8,9 +8,12 @@
 // from the start. Opening another product's book from inside (greener alternative, related bars)
 // swaps the book in place.
 //
-// z-[60]: above the Find page's floating AI button and its panel (z-50), which would cover the book.
+// z-[60]: above the floating AI bubble and its chat window (z-50), which would cover the book.
+// Asking the AI from inside the book (its last page) closes the book first, so the chat window
+// opens over the page and Escape goes to the chat, not to a book hidden behind it.
 import { useEffect, useRef, useState } from "react";
 import { tri } from "../../../i18n/LanguageContext";
+import { ASK_AI_EVENT } from "../../../lib/askAi";
 import { StoryBook } from "../../Story";
 import { StoryStyles } from "./Illustrations";
 import Icon from "../ui/Icon";
@@ -24,12 +27,14 @@ export default function Co2BookModal({ product, lang, onClose }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
     window.addEventListener("keydown", onKey, true);
+    window.addEventListener(ASK_AI_EVENT, onClose);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     panel.current?.focus();
     const back = opener.current;
     return () => {
       window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener(ASK_AI_EVENT, onClose);
       document.body.style.overflow = prev;
       if (back && typeof back.focus === "function") back.focus();
     };

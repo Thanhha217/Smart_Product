@@ -10,7 +10,7 @@ import Icon from "../ui/Icon";
 
 // "Overview" IS the CO2 world now: the map of one product is the first thing the app shows,
 // so there is no separate "CO2 world" entry any more.
-// Find products holds the search, the CO₂ books (/story) and Ask AI (/assistant): one tab for all three.
+// Find products holds the search, the CO₂ books (/story) and the shared AI answer pages (/assistant/:id; Ask AI itself is the chat bubble): one tab for all.
 const NAV = [
   { to: "/world", icon: "dashboard", key: "nav.dashboard" },
   { to: "/search", icon: "search", key: "nav.search", also: ["/story", "/assistant"] },

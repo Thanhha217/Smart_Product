@@ -134,7 +134,6 @@ export function txt(lang) {
           "City scenario: this product is not below the category median; picking the greener option on the previous page would cut the city's emissions."),
     scenarioNote: T("Kịch bản minh họa, không phải số đo thực tế.", "Illustrative scenario, not a measurement."),
     actTitle: T("Bạn có thể làm gì?", "What can you do?"),
-    actAsk: T("Hỏi AI về sản phẩm này", "Ask the AI about it"),
     actCompare: T("So sánh với món khác", "Compare with others"),
     actCart: T("Thêm vào giỏ (thử)", "Add to cart (test)"),
     actProduct: T("Xem trang sản phẩm", "Open the product page"),

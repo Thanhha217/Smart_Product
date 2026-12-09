@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useI18n } from "../i18n/LanguageContext";
 import { explore } from "../i18n/explore";
 import { api, MOCK_API } from "../api/client";
 import { addHistory } from "../lib/storage";
+import { openAskAi } from "../lib/askAi";
 import PageRenderer, { PageSkeleton } from "./components/assistant/PageRenderer";
 import { ErrorState, InlineSpinner, SampleDataNote } from "./components/common/States";
 
-// /assistant/:id — the AI-generated result page; shareable and reloadable.
+// /assistant/:id — the AI-generated result page in full; shareable and reloadable. Asking AI
+// happens in the chat bubble on every page (components/find/AskAiDock.jsx); this page stays for
+// the links copied from the chat ("Share page") and the ones the WebMCP / MCP tools return.
 export default function AssistantPage() {
   const { id } = useParams();
   const location = useLocation();
@@ -62,7 +65,7 @@ export default function AssistantPage() {
   return (
     <main className="page-wrap py-6 flex flex-col gap-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <Link to="/assistant" className="text-[#1F5D3A] hover:underline text-[15px]">← {t("page.back")}</Link>
+        <button type="button" onClick={() => openAskAi()} className="text-[#1F5D3A] hover:underline text-[15px]">← {t("page.back")}</button>
         {MOCK_API && <SampleDataNote />}
       </div>
       {error === "missing" && (

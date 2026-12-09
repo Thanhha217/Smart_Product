@@ -3,6 +3,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import { Link, NavLink } from 'react-router-dom';
 import { useI18n } from "../../../i18n/LanguageContext";
 import { useCart } from "../../../lib/cart";
+import { openAskAi } from "../../../lib/askAi";
 
 export default function Header() {
   const { t } = useI18n();
@@ -22,7 +23,7 @@ export default function Header() {
                 <LanguageSwitcher className="hidden md:flex" />
             </div>
             <div className="flex gap-4 overflow-x-auto text-sm pb-1">
-                <NavLink to="/assistant" end className={link}>✨ {t("nav.assistant")}</NavLink>
+                <button type="button" onClick={() => openAskAi()} className={link({ isActive: false })}>✨ {t("nav.assistant")}</button>
                 <NavLink to="/compare" className={link}>⚖️ {t("nav.compare")}</NavLink>
                 <NavLink to="/world" className={link}>🌏 {t("nav.world")}</NavLink>
                 <NavLink to="/method" className={link}>🧮 {t("nav.method")}</NavLink>

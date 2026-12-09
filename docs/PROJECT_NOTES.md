@@ -80,7 +80,7 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 - Lưu trữ `assistant/store.py`: Postgres (bảng assistant_page, test_order, test_order_item, test_order_event) nếu có `POSTGRES_URL`, không thì bộ nhớ. SQLAlchemy import lười.
 
 ## 6. Frontend (route trong `src/App.jsx`)
-`/` (ô Hỏi AI) · `/search` · `/product/:id` (FormulaCard, LifecycleDiagram, món xanh hơn, nút Hỏi AI/So sánh/Giỏ) · `/assistant` (chữ + giọng nói, lịch sử) · `/assistant/:id` (`PageRenderer` + `components/assistant/sections/`) · `/compare?ids=` · `/method` (`src/i18n/method.js`) · `/cart` (localStorage) · `/checkout` (banner CHẾ ĐỘ THỬ, không có ô thẻ) · `/orders/:id`.
+`/` (ô Hỏi AI) · `/search` · `/product/:id` (FormulaCard, LifecycleDiagram, món xanh hơn, nút Hỏi AI/So sánh/Giỏ) · `/assistant` (chỉ chuyển tiếp: mở `/search` + bong bóng Hỏi AI, xem T33) · `/assistant/:id` (trang trả lời đầy đủ để chia sẻ: `PageRenderer` + `components/assistant/sections/`) · `/compare?ids=` · `/method` (`src/i18n/method.js`) · `/cart` (localStorage) · `/checkout` (banner CHẾ ĐỘ THỬ, không có ô thẻ) · `/orders/:id`.
 ### Ô tìm thông minh và đổi ngôn ngữ không giật (2026-11-24)
 
 - `components/common/DevicePicker.jsx` (dùng ở `/trade-in` "Máy cũ của bạn" và giỏ → AI mua giúp): gõ vài chữ, lọc ngay; nhóm
@@ -132,8 +132,40 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 - Bảng chi tiết: đầu cột chỉ có ảnh, tên, "Thêm vào giỏ thử" (giá đã có ở hàng Giá; bỏ nút Remove, xoá bằng "Xóa tất cả" hoặc khay
   ở Find products); bỏ ghi chú độ tin cậy và câu kết luận dưới bảng (trùng thẻ "Nên chọn"). Dòng phép tính chỉ xuống dòng
   trước dấu phép tính hoặc "=" (`CalcLine`), không cắt giữa con số.
-- **Chatbot Hỏi AI ở mọi trang**: `GlobalAskAi` (trong `components/find/AskAiDock.jsx`) gắn một lần ở `App.jsx`, kể cả `/` và Overview.
-  Tự điền câu: câu đang tìm ở `/search`, "So sánh A và B…" ở `/compare`; trang khác gọi `openAskAi(text)`.
+- **Chatbot Hỏi AI ở mọi trang** (T33, 09/12/2026): xem mục "Bong bóng Hỏi AI" bên dưới.
+
+### Bong bóng Hỏi AI (T33, 09/12/2026) — thay trang `/assistant`
+
+- `GlobalAskAi` (`components/find/AskAiDock.jsx`) gắn một lần ở `App.jsx`, ngoài `<Routes>` nên không bị dựng lại khi đổi trang.
+  Bấm robot → cửa sổ chat: máy tính là khung cố định góc phải dưới (rộng 460 px, cao ≤ 720 px và ≤ chiều cao cửa sổ,
+  cuộn bên trong); điện thoại (< 640 px) là sheet toàn màn hình (khóa cuộn trang sau). z-50: dưới pop-up sách CO₂ /
+  teardown (z-[60]). Esc đóng, Tab không thoát khỏi cửa sổ, đóng thì focus về nút robot.
+- Câu trả lời hiện **trong cửa sổ** (`components/find/ChatAnswer.jsx`), dựng từ cùng page spec của `POST /api/assistant`:
+  cảnh báo, tóm tắt (đã thay placeholder ở backend), "Tôi hiểu bạn đang cần" (`PlanPanel` dùng chung với `PageRenderer`),
+  danh sách món đề xuất gọn (ảnh, tên → `/product/:id`, kg = `co2e_kg` của dòng sản phẩm, giá, lý do), nút So sánh / Thêm vào
+  giỏ thử / Chia sẻ (chép link `/assistant/:id`), "Chi tiết" mở các phần còn lại bằng `SECTION_COMPONENTS` (công thức, vòng
+  đời, biểu đồ, thống kê, tiết kiệm, nguồn). Không tính lại số nào.
+- Hỏi tiếp: câu gõ sau một câu trả lời được gửi kèm `parent_id` = id câu trả lời trước (backend đã hỗ trợ sẵn: ghép
+  "câu cũ — câu mới"); dòng "Hỏi tiếp câu: …" có nút "Câu mới" để hỏi riêng; "Cuộc trò chuyện mới" xóa hết. Câu do một trang
+  đưa vào (`openAskAi`) luôn hỏi riêng, không kèm `parent_id`.
+- Cuộc trò chuyện lưu `sessionStorage` khóa `spf.askai.chat.v1` (`lib/askAi.js`, tối đa 12 lượt; đầy quota thì lượt cũ chỉ giữ id
+  và tải lại bằng `GET /api/assistant/{id}`), nên còn nguyên khi đổi trang / tải lại, mất khi đóng tab. Lịch sử câu hỏi vẫn ghi
+  `localStorage` `spf.assistant.history` như trước. Bấm link trong chat: máy tính giữ cửa sổ mở; điện thoại thu sheet lại.
+- Cửa sổ trống: lời giới thiệu, 5 câu ví dụ, "Chọn nhanh bằng vài lần chạm" (`NeedPicker` + `composeQuery`, chuyển từ trang
+  `/assistant` cũ), "Câu hỏi gần đây" (mở lại câu trả lời cũ vào chat). Giọng nói (`VoiceInput`) cạnh nút gửi.
+- Mở từ trang khác: `openAskAi(text, { send })` (`lib/askAi.js`). Trang sản phẩm "Ask the AI about it" → điền sẵn câu;
+  sách CO₂ **không còn nút hỏi AI** (đã bỏ 09/12/2026 theo yêu cầu; nếu chat mở khi sách đang mở thì `Co2BookModal` nghe
+  sự kiện `spf:ask-ai` và đóng sách); ô hỏi ở `/` →
+  hỏi ngay; nút "Ask AI" ở `/`, thẻ "Ask AI" (Overview `GoFurther`), `Header.jsx` (không còn dùng) → mở cửa sổ; `/search`,
+  `/compare` tự gợi ý câu đang tìm / các món đang so sánh. WebMCP `ask_ai_page` hiện câu trả lời trong cửa sổ và trả link chia sẻ.
+- `/assistant` (cả `?q=…` và `&go=1`) → chuyển sang `/search`, mở cửa sổ, điền câu (gửi luôn nếu `go=1`). `/assistant/:id` vẫn
+  là trang đầy đủ cho link chia sẻ / MCP; nút "← Hỏi câu khác" mở bong bóng.
+- Đã bỏ (trang `/assistant` cũ): lưới chọn thiết bị cỡ lớn + thanh "YOUR REQUEST" (thay bằng bộ chọn gọn trong chat),
+  `WhatFits.jsx` (3 món gợi ý từ `/api/search` theo lựa chọn), khối "Bạn vừa xem" (sản phẩm xem gần đây), nút "Xóa lịch sử"
+  và danh sách lịch sử đầy đủ (chat chỉ hiện 5 câu gần nhất), yêu cầu mẫu mở sẵn.
+- Test: `components/find/__tests__/AskAiChat.test.jsx` (câu trả lời thật của staging, `fixtures/assistant_*.json`, lệnh chụp ghi ở
+  đầu file; quét mã nguồn: không còn địa chỉ `/assistant` ngoài App, Assistant, AssistantPage, AppShell, `lib/askAi.js`, api) và
+  `src/lib/__tests__/askAi.test.js`.
 
 ### Phương pháp CO₂ `/method` (2026-11-24, bản thiết kế "CO₂ method.pdf")
 
@@ -152,12 +184,12 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 ### Find products = tìm kiếm + Hỏi AI + sách CO₂ (2026-11-24, bản thiết kế "Khám phá hợp nhất.pdf")
 
 - Menu: Overview · CO₂ world · **Find products** · CO₂ method · Compare (số món) · Cart & test orders · System. Mục "CO₂ book" và
-  "Ask AI" bỏ khỏi menu; `/story`, `/story/:id`, `/assistant`, `/assistant/:id` vẫn chạy và làm sáng mục Find products
+  "Ask AI" bỏ khỏi menu (Hỏi AI là bong bóng ở mọi trang, T33); `/story`, `/story/:id`, `/assistant/:id` vẫn chạy và làm sáng mục Find products
   (`NAV[].also` trong `AppShell.jsx`). Tab điện thoại: Overview · World · Find · Compare · Cart.
 - Trang `/search` (`SearchResults.jsx`): ô tìm hiểu câu ("Laptop dưới 20 triệu, CO₂ thấp" → loại + giá + CO₂ thấp; nút ✦),
   chip danh mục (Laptop, Màn hình, Máy tính bảng trước), menu giá (dải 10/20/30/50 triệu) và sắp xếp ("CO₂ thấp" = `complete`),
   thẻ `components/find/FindCard.jsx` (tên ngắn `lib/shortName.js` + dòng cấu hình, ≈kg lớn, giá hoặc "—", nút **CO₂ book** →
-  pop-up `components/story/Co2BookModal.jsx` (mọi lối vào sách CO₂ khác — trang sản phẩm "Read as a book", Trade-in, thang phương pháp, Overview, trợ lý, kệ sách — cũng mở pop-up này qua `Co2BookLink.jsx`) (cùng `StoryBook` của `/story/:id`, không rời trang Find; pop-up gần kín màn hình, sách và nút Trước/Sau vừa khít cửa sổ, không thanh cuộn nào: trang dài hơn giấy thì chữ tự thu nhỏ vừa trang (`Flipbook` `fit`, CSS zoom ≥ 0,5), tự lật ngay khi mở; trong pop-up mở sách món khác thì đổi sách tại chỗ), nút so sánh), khay `CompareBar.jsx` (n/4, bỏ từng món, → `/compare`), nút robot `AskAiDock.jsx` (hỏi AI → `/assistant/:id`;
+  pop-up `components/story/Co2BookModal.jsx` (mọi lối vào sách CO₂ khác — trang sản phẩm "Read as a book", Trade-in, thang phương pháp, Overview, trợ lý, kệ sách — cũng mở pop-up này qua `Co2BookLink.jsx`) (cùng `StoryBook` của `/story/:id`, không rời trang Find; pop-up gần kín màn hình, sách và nút Trước/Sau vừa khít cửa sổ, không thanh cuộn nào: trang dài hơn giấy thì chữ tự thu nhỏ vừa trang (`Flipbook` `fit`, CSS zoom ≥ 0,5), tự lật ngay khi mở; trong pop-up mở sách món khác thì đổi sách tại chỗ), nút so sánh), khay `CompareBar.jsx` (n/4, bỏ từng món, → `/compare`), nút robot `AskAiDock.jsx` (cửa sổ chat, câu trả lời hiện ngay trong cửa sổ;
   "Hỏi AI về câu này" điền sẵn câu đang tìm). Thanh trên của trang này là breadcrumb "Find products › …", không có ô tìm/biểu tượng.
 - Ảnh sản phẩm: CDN cửa hàng trả 403 khi có Referer localhost (trình duyệt báo `ERR_BLOCKED_BY_ORB`) → `<img referrerPolicy="no-referrer">`.
 
@@ -180,10 +212,8 @@ Mỗi trang bám theo một trang PDF; ô [PRICE]/[STORE]/[CO₂] trong bản v�
   Không còn ghim sản phẩm (đã bỏ `DEMO_PINNED_IDS`, 05/12/2026): `p.id` chỉ dùng để phá thế hòa cuối cùng (`tests/test_default_order.py`).
   Thẻ `common/ProductCard.jsx`: vùng ảnh xám, nhãn "Full info" (`hasFullInfo`: giá + CO₂ + ảnh riêng), nơi bán, viên CO₂ + nguồn ngắn,
   giá, nút so sánh/giỏ tròn. `ProductThumb tone="soft"`: ảnh thay thế ghi "Photo: <mẫu>" (cùng hãng, cùng loại, giá gần nhất).
-- **p7 Ask AI `/assistant`**: ô "Say it in your own words" + Speak, lưới thiết bị, chip What for / Budget / What matters most,
-  thanh "YOUR REQUEST" + "Find my device" (vẫn gọi `/api/assistant` → `/assistant/:id`). Mở sẵn yêu cầu mẫu
-  (laptop · học/văn phòng · <20 triệu · CO₂ thấp) trừ khi có `?q=`. `components/assistant/WhatFits.jsx`: 3 món từ `/api/search`
-  (CO₂ thấp trước, hoặc giá nếu chọn Low price); "Why it fits" chỉ ghi điều dữ liệu chứng minh (đúng loại, hạng CO₂, trong ngân sách).
+- **p7 Ask AI `/assistant`**: đã thay bằng bong bóng Hỏi AI (T33, 09/12/2026); `/assistant` chỉ còn chuyển tiếp. Trang cũ (lưới thiết bị,
+  thanh "YOUR REQUEST", `WhatFits.jsx`) xem `git show 200b9aa:frontend/src/pages/Assistant.jsx`.
 
 - **Flipbook**: mọi cách đổi trang (góc trang, phím, nút Prev/Next, chấm trang, Autoplay, link trong sách) đều lật trang 3D;
   điện thoại lật từng trang (lá trang lật sang trái). `prefers-reduced-motion` thì đổi trang không hiệu ứng.
@@ -236,7 +266,7 @@ Mỗi trang bám theo một trang PDF; ô [PRICE]/[STORE]/[CO₂] trong bản v�
 - `components/co2/LifecycleJourney.jsx` + `lib/lifecycleText.js` — 4 giai đoạn, mỗi giai đoạn trả lời
   *là gì / vì sao phát thải / bạn làm được gì*. Khi `lifecycle.basis = "typical_share"` (toàn bộ catalogue
   hiện nay) thì **chỉ hiện tỷ lệ điển hình của loại**, không gán kg cho sản phẩm.
-- `lib/needs.js` + `components/assistant/NeedPicker.jsx` — chọn nhanh thiết bị / mục đích / ngân sách /
+- `lib/needs.js` + `components/assistant/NeedPicker.jsx` (dùng trong bong bóng Hỏi AI) — chọn nhanh thiết bị / mục đích / ngân sách /
   ưu tiên; `composeQuery` ghép thành câu mà parser backend hiểu (3 ngôn ngữ), `toSearchParams` ghép
   thành bộ lọc `/search`.
 - `lib/categories.js` — một thứ tự danh mục cho cả site; `searchCategory()` đổi khóa CO₂ (`computer_monitor`)
@@ -272,8 +302,8 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip) | 2 |
 | `db-search`: `pytest tests/test_spec_translate.py tests/test_search_query.py tests/test_product_specs.py tests/test_accessory.py tests/test_default_order.py tests/test_startup.py tests/test_display_name.py tests/test_spec_normalize.py tests/test_has_specs.py` | 75 |
 | `mcp-server`: `pytest` | 17 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 102 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 158 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 120 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 176 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).
