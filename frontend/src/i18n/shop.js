@@ -79,6 +79,10 @@ const S = {
     en: "Only {n} products contain every word of “{q}”; they come first.",
     vi: "Chỉ {n} sản phẩm chứa đủ mọi từ của “{q}”; các sản phẩm này đứng đầu.",
   },
+  "search.relaxed.fewExactOne": {
+    en: "Only 1 product contains every word of “{q}”; it comes first.",
+    vi: "Chỉ 1 sản phẩm chứa đủ mọi từ của “{q}”; sản phẩm này đứng đầu.",
+  },
   "search.relaxed.someWords": {
     en: "Showing results for {scope} that contain some of the words, the most words first.",
     vi: "Đang hiện kết quả {scope} chứa một phần các từ, sản phẩm khớp nhiều từ nhất đứng trước.",

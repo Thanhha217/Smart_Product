@@ -73,6 +73,7 @@ describe("relaxedNoticeLines", () => {
     expect(keys).toEqual(["search.relaxed.noExact", "search.relaxed.someWords", "search.relaxed.found", "search.relaxed.notFound"]);
     const few = relaxedNoticeLines({ ...SOME_WORDS, exact_total: 3 }, { q: "x" });
     expect(few[0]).toEqual(["search.relaxed.fewExact", { n: 3, q: "x" }]);
+    expect(relaxedNoticeLines({ ...SOME_WORDS, exact_total: 1 }, { q: "x" })[0]).toEqual(["search.relaxed.fewExactOne", { q: "x" }]);
   });
   it("names the spec-table rule and the whole-category fallback", () => {
     const spec = relaxedNoticeLines({ rule: "some_words", exact_total: 0, matched: ["huyet", "ap"], matched_in_name: [], spec_row: true, unmatched: [] }, { q: "x", scope: "Watches" });

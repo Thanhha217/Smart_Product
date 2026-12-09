@@ -9,9 +9,9 @@ const quote = (words) => (words || []).map((w) => `“${w}”`).join(", ");
 export function relaxedNoticeLines(relaxed, { q, scope, ignored } = {}) {
   if (!relaxed || !relaxed.rule) return [];
   const lines = [];
-  lines.push(relaxed.exact_total > 0
-    ? ["search.relaxed.fewExact", { n: relaxed.exact_total, q }]
-    : ["search.relaxed.noExact", { q }]);
+  if (relaxed.exact_total === 1) lines.push(["search.relaxed.fewExactOne", { q }]);
+  else if (relaxed.exact_total > 0) lines.push(["search.relaxed.fewExact", { n: relaxed.exact_total, q }]);
+  else lines.push(["search.relaxed.noExact", { q }]);
   if (relaxed.rule === "no_words") {
     lines.push(["search.relaxed.noWords", { scope }]);
   } else if (relaxed.spec_row && !(relaxed.matched_in_name || []).length) {
