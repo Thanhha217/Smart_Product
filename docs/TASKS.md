@@ -110,6 +110,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 - [ ] **T18. Đo độ chính xác tìm kiếm chữ**
   - 40 truy vấn trong `evaluation/eval_queries.txt` (cộng truy vấn đồ điện tử hiện có) với nhãn từ T2.
   - Nghiệm thu: P@5, P@10, NDCG@10, MRR, CI 95 % (bootstrap n=2000, seed 42).
+  - ⏸ Đang dừng (09/12/2026, nhánh `feature/t18-text-search-eval`): đã ghi top-10 của web đang chạy (commit `52c83b4`, `RANKER_MODE=faiss`) cho 48 câu (39 trong phạm vi + 9 ngoài phạm vi) và có code gán nhãn GPT-5 chặn chi phí $1,10 + tính điểm. Ước tính gán nhãn top-10 `POST /query` = $1,61 > $1,10 → chưa gọi API, chưa có P@k/NDCG/MRR. Đo được không cần nhãn: trang Find (`GET /api/search`, không phải `POST /query`) trả 0 kết quả cho 23/39 câu trong phạm vi. Chờ người dùng chọn đường đo / ngân sách: [research/t18-text-search.md](research/t18-text-search.md).
 
 - [ ] **T19. Gom giá nhiều sàn** — ✖ BỎ (quyết định của nhóm, 08/12/2026): không làm trong bản thi. Mục tiêu đề bài "cập nhật giá < 5 phút" không được đáp ứng; khi trình bày phải nói rõ là chưa làm.
   - Ghép sản phẩm giữa các sàn theo mã model; bảng `price_history`; trang sản phẩm / so sánh hiện giá từng sàn kèm thời điểm; tăng tần suất cào cho sản phẩm đang được xem.
