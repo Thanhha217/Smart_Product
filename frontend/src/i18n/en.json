@@ -30,7 +30,6 @@
   "product.goodRatings": "{percent}% good ratings",
   "product.freeDelivery": "Free delivery",
   "product.daysReturn": "{days} days for return",
-  "product.warranty": "{months} months warranty",
   "product.estimatedGwp": "Estimated GWP",
   "product.checkOnWebsite": "Check On Website",
   "product.co2ExplanationDisclaimer": "This is an estimation of the carbon footprint (cradle-to-grave) based on similar products. It is not an exact measurement and may not be completely accurate.",
@@ -323,5 +322,12 @@
   "spec.size": "{value} case",
   "tab.compare": "Compare",
   "find.all": "All products",
-  "nav.tradeIn": "Trade-in"
+  "nav.tradeIn": "Trade-in",
+  "warning.over_budget_alternatives": "Nothing that matches costs within your budget: these are the cheapest matching products.",
+  "warning.unsupported_category": "This kind of product is not in the catalogue (laptops, monitors, tablets, phones, watches and headphones only).",
+  "warning.compare_product_not_found": "A product you named was not found in the catalogue.",
+  "warning.no_spec_data": "The shops' spec sheets do not give this, so it could not be used to choose: {need}.",
+  "need.battery": "battery",
+  "need.water": "water resistance",
+  "need.design": "colour accuracy"
 }

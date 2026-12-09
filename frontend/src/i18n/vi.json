@@ -30,7 +30,6 @@
   "product.goodRatings": "{percent}% đánh giá tốt",
   "product.freeDelivery": "Miễn phí vận chuyển",
   "product.daysReturn": "Đổi trả trong {days} ngày",
-  "product.warranty": "Bảo hành {months} tháng",
   "product.estimatedGwp": "GWP ước tính",
   "product.checkOnWebsite": "Xem trên website",
   "product.co2ExplanationDisclaimer": "Đây là ước tính lượng phát thải carbon (từ vòng đời sản phẩm) dựa trên các sản phẩm tương tự. Đây không phải là số liệu đo lường vật lý chính xác và có thể sai lệch.",
@@ -323,5 +322,12 @@
   "spec.size": "mặt {value}",
   "tab.compare": "So sánh",
   "find.all": "Tất cả sản phẩm",
-  "nav.tradeIn": "Thu cũ đổi mới"
+  "nav.tradeIn": "Thu cũ đổi mới",
+  "warning.over_budget_alternatives": "Không có sản phẩm phù hợp trong ngân sách: đây là các sản phẩm phù hợp có giá thấp nhất.",
+  "warning.unsupported_category": "Loại sản phẩm này không có trong danh mục (chỉ có laptop, màn hình, máy tính bảng, điện thoại, đồng hồ và tai nghe).",
+  "warning.compare_product_not_found": "Không tìm thấy một sản phẩm bạn nêu trong danh mục.",
+  "warning.no_spec_data": "Bảng thông số của các sàn không ghi mục này nên không dùng để chọn được: {need}.",
+  "need.battery": "pin",
+  "need.water": "chống nước",
+  "need.design": "độ chuẩn màu"
 }

@@ -114,15 +114,22 @@ export function PlanPanel({ plan, onAsk, busy, onEdit = (q) => openAskAi(q), com
   );
 }
 
+/** Readable text for an assistant warning code ("code" or "code:detail"); unknown codes stay as they are. */
+export function warningText(t, code) {
+  const [name, detail] = String(code).split(":");
+  const key = `warning.${name}`;
+  if (t(key) === key) return code;
+  if (!detail) return t(key);
+  const needKey = `need.${detail}`;
+  return t(key, { need: t(needKey) === needKey ? detail : t(needKey) });
+}
+
 export function WarningsBanner({ warnings }) {
   const { t } = useI18n();
   if (!warnings?.length) return null;
   return (
     <div role="status" className="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2 text-sm">
-      {warnings.map((w) => {
-        const key = `warning.${w}`;
-        return <p key={w}>⚠ {t(key) === key ? w : t(key)}</p>;
-      })}
+      {warnings.map((w) => <p key={w}>⚠ {warningText(t, w)}</p>)}
     </div>
   );
 }
