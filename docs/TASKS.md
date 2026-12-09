@@ -103,7 +103,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 
 ## GIAI ĐOẠN 4 — Hai mục tiêu đề bài còn thiếu
 
-- [ ] **T17. Tìm kiếm bằng ảnh**
+- [ ] **T17. Tìm kiếm bằng ảnh** — phần code + đo trên staging xong 09/12/2026 (nhánh `feature/image-search`): nút ảnh / máy ảnh trên trang Find, sửa lỗi id ảnh bị đọc thành id sản phẩm, `images.faiss` dựng lại đúng 1.111 ảnh (`tools.rebuild_image_index`), truy vấn chỉ có ảnh xếp theo độ giống ảnh + RRF CO₂. **Số đo (81 ảnh sàn → cùng model ở sàn khác, leave-out, seed 42): top-1 19,8 % (KTC 95 % 11,1–28,4), top-5 44,4 % (33,3–55,6) — CHƯA ĐẠT > 90 %**; trước T17: 0 % / 2,5 %. Còn: ảnh chụp thật của nhóm (`evaluation/image_queries/README.md`), cải thiện độ chính xác. Xem [research/t17-image-search.md](research/t17-image-search.md)
   - Thêm ô tải ảnh / chụp ảnh vào trang Find products; tìm qua `images.faiss` (sau T6).
   - Nghiệm thu: bộ ≥ 50 ảnh truy vấn có nhãn đúng; báo top-1 / top-5 accuracy. Đề bài yêu cầu > 90 %: báo đúng số đo, kể cả khi chưa đạt.
 

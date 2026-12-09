@@ -35,20 +35,29 @@ if not DB_SEARCH_URL:
     raise ValueError("DB_SEARCH_URL environment variable is not set")
 
 
+# Photo search (T17): the Find page downscales a photo to at most 1024 px JPEG before sending it
+# (frontend/src/lib/imageSearch.js), typically 50-400 KB. A body above this many base64 characters
+# (~1.5 MB of picture) is refused here instead of being passed through three services.
+MAX_IMAGE_BASE64_CHARS = int(os.environ.get("MAX_IMAGE_BASE64_CHARS", "2000000"))
+
+
 @app.post("/query")
 async def query_endpoint(q: str = None, limit: int = 32, payload: Optional[ImagePayload] = None):
 
     # First of all, retrieve the products ids from the ranking system after passing the query to it
+    image_base64 = payload.image if payload else None
+    if image_base64 is not None and len(image_base64) > MAX_IMAGE_BASE64_CHARS:
+        raise HTTPException(status_code=413, detail=f"Image too large: at most {MAX_IMAGE_BASE64_CHARS} base64 characters")
     try:
-        image_base64 = payload.image if payload else None
-
         ranking_url = f"{DB_SEARCH_URL}/query?limit={limit}"
         if q and q != "None":
             ranking_url += f"&q={q}"
 
         json_data = {"image": image_base64} if image_base64 else {}
 
-        response = requests.post(ranking_url, json=json_data)
+        response = requests.post(ranking_url, json=json_data, timeout=120)
+        if response.status_code == 400:   # the picture could not be read (clip-provider)
+            raise HTTPException(status_code=400, detail="The image could not be read")
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
         raise HTTPException(status_code=500, detail=f"Error communicating with the ranking system")

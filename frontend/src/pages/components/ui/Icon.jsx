@@ -34,6 +34,8 @@ const P = {
   calendar: "M4 5h16v16H4zM16 3v4M8 3v4M4 11h16",
   link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   tree: "M12 22v-6M8 16h8l-4-6 3 0-3-5-3 5h3z",
+  camera: "M3 8a2 2 0 0 1 2-2h2.2l1.6-2.4h6.4L16.8 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+  image: "M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15.5 8.5h.01",
 };
 
 export default function Icon({ name, size = 20, className = "", strokeWidth = 1.9, title }) {

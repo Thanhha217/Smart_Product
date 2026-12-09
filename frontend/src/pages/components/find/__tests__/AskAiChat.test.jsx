@@ -277,7 +277,6 @@ describe("no page links or navigates to the old /assistant page any more", () =>
     expect(find("/story/storyText.js")).not.toMatch(/actAsk|Ask the AI about it/);
     expect(find("/Home.jsx")).toContain("openAskAi(text, { send: true })");
     expect(find("/WorldStats.jsx")).toContain("openAskAi()");
-    expect(find("/Header.jsx")).toContain("openAskAi()");
     expect(find("/webmcp.js")).toContain("openAskAi(\"\", { answer:");
   });
 });

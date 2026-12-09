@@ -44,7 +44,9 @@ def query(q: str = None, limit: int = 32, payload: Optional[QueryWithImageDTO] =
 
         json_data = {"image": image_base64} if image_base64 else {}
 
-        response = requests.post(ranking_url, json=json_data)
+        response = requests.post(ranking_url, json=json_data, timeout=120)
+        if response.status_code == 400:   # unreadable picture: the caller's fault, not a server error
+            raise HTTPException(status_code=400, detail="The image could not be read")
         response.raise_for_status()
 
     except requests.exceptions.RequestException as e:

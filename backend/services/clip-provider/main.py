@@ -1,7 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from dto.encode_text_images_dto import EncodeTextDTO, EncodeTextsDTO, EncodeImageFromUrlDTO, EncodeImagesFromUrlsDTO, EncodeImageFromBase64DTO
-from open_clip_functions import model_loaded, preload_in_background, encode_text, encode_texts, encode_image_from_url, encode_images_from_urls, encode_image_from_base64
+from open_clip_functions import BadImage, model_loaded, preload_in_background, encode_text, encode_texts, encode_image_from_url, encode_images_from_urls, encode_image_from_base64
 
 app = FastAPI()
 
@@ -24,9 +24,11 @@ def encode_texts_endpoint(body: EncodeTextsDTO):
     return encode_texts(body.texts[:512])
 
 @app.post("/encode-image-from-base64")
-async def encode_image_from_base64_endpoint(body: EncodeImageFromBase64DTO):
-    image_vector = encode_image_from_base64(body.image_base64)
-    return image_vector
+def encode_image_from_base64_endpoint(body: EncodeImageFromBase64DTO):
+    try:
+        return encode_image_from_base64(body.image_base64)
+    except BadImage as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
 @app.post("/encode-image-from-url")
 async def encode_image_endpoint(body: EncodeImageFromUrlDTO):

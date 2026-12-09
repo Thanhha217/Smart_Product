@@ -97,6 +97,20 @@ def _query_hybrid(query, limit):
     return product_ids, reasons
 
 
+def _relevance(query, image_base64, product_list, query_distance):
+    """Relevance score per candidate, before the CO2 RRF.
+
+    Photo only (no words): the picture similarity itself. The CatBoost model was trained on text
+    queries; on the 81 cross-shop photo queries of 09/12/2026 its order put a right answer first for
+    3/81 queries against 16/81 for similarity + CO2 RRF (docs/research/t17-image-search.md §6).
+    Words (with or without a photo): CatBoost on the 7 features + name match boosts, as before."""
+    if image_base64 and not query:
+        return np.asarray(query_distance, dtype=float).reshape(-1)
+    features = compute_features(product_list, query_distance)
+    name_boosts = _build_name_boosts(query, product_list) if query else np.zeros(len(product_list))
+    return new_ranker.predict(features) + name_boosts
+
+
 def query_ranking_system(query, limit, image_base64=None):
 
     if not query and not image_base64:
@@ -165,14 +179,7 @@ def query_ranking_system(query, limit, image_base64=None):
         ranked_ids = ranked_ids[:aligned_length]
         query_distance = query_distance[:aligned_length]
 
-    features = compute_features(product_list, query_distance)
-
-    name_boosts = (
-        _build_name_boosts(query, product_list)
-        if query
-        else np.zeros(len(product_list))
-    )
-    new_predictions = new_ranker.predict(features) + name_boosts
+    new_predictions = _relevance(query, image_base64, product_list, query_distance)
 
     # Sort items by ranking score (highest first)
     # ranked_indices = np.argsort(-new_predictions)  # Negative for descending order
