@@ -241,11 +241,11 @@ describe("entry points open the chat window", () => {
     expect(posts).toHaveLength(0);
   });
 
-  it("asking from inside the CO₂ book closes the book, then the chat opens over the page", async () => {
+  it("opening the chat while the CO₂ book is open closes the book, then the chat opens over the page", async () => {
     let closed = 0;
     await mount("/search", <Co2BookModal product={{ product_id: "75", name: CO2.product.name }} lang="en" onClose={() => { closed += 1; }} />);
     await settle();
-    // the book's "Ask the AI about it" button calls exactly this (Story.jsx)
+    // the book itself has no Ask AI button any more; any other caller of openAskAi closes it
     await act(async () => openAskAi(CO2.product.name, { send: true }));
     await settle();
     expect(closed).toBe(1);
@@ -270,10 +270,11 @@ describe("no page links or navigates to the old /assistant page any more", () =>
     expect(offenders).toEqual([]);
   });
 
-  it("the product page, the book, the home page and the overview call openAskAi", () => {
+  it("the product page, the home page and the overview call openAskAi; the book has no Ask AI button", () => {
     const find = (name) => Object.entries(sources).find(([f]) => f.endsWith(name))[1];
     expect(find("/Product.jsx")).toContain('openAskAi(t("product.askAiPrompt"');
-    expect(find("/Story.jsx")).toContain("openAskAi(p.name, { send: true })");
+    expect(find("/Story.jsx")).not.toContain("openAskAi");
+    expect(find("/story/storyText.js")).not.toMatch(/actAsk|Ask the AI about it/);
     expect(find("/Home.jsx")).toContain("openAskAi(text, { send: true })");
     expect(find("/WorldStats.jsx")).toContain("openAskAi()");
     expect(find("/Header.jsx")).toContain("openAskAi()");

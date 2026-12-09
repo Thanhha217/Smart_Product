@@ -154,7 +154,8 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
 - Cửa sổ trống: lời giới thiệu, 5 câu ví dụ, "Chọn nhanh bằng vài lần chạm" (`NeedPicker` + `composeQuery`, chuyển từ trang
   `/assistant` cũ), "Câu hỏi gần đây" (mở lại câu trả lời cũ vào chat). Giọng nói (`VoiceInput`) cạnh nút gửi.
 - Mở từ trang khác: `openAskAi(text, { send })` (`lib/askAi.js`). Trang sản phẩm "Ask the AI about it" → điền sẵn câu;
-  sách CO₂ trang cuối "Ask the AI about it" → **đóng sách** (`Co2BookModal` nghe sự kiện `spf:ask-ai`) rồi hỏi ngay; ô hỏi ở `/` →
+  sách CO₂ **không còn nút hỏi AI** (đã bỏ 09/12/2026 theo yêu cầu; nếu chat mở khi sách đang mở thì `Co2BookModal` nghe
+  sự kiện `spf:ask-ai` và đóng sách); ô hỏi ở `/` →
   hỏi ngay; nút "Ask AI" ở `/`, thẻ "Ask AI" (Overview `GoFurther`), `Header.jsx` (không còn dùng) → mở cửa sổ; `/search`,
   `/compare` tự gợi ý câu đang tìm / các món đang so sánh. WebMCP `ask_ai_page` hiện câu trả lời trong cửa sổ và trả link chia sẻ.
 - `/assistant` (cả `?q=…` và `&go=1`) → chuyển sang `/search`, mở cửa sổ, điền câu (gửi luôn nếu `go=1`). `/assistant/:id` vẫn
