@@ -203,3 +203,41 @@ def test_category_file_covers_the_48_queries():
     assert len(queries) == 48 and set(queries) == set(cats)
     assert set(cats.values()) == {"laptop", "monitor", "tablet", "phone", "watch", "headphones", "out_of_scope"}
     assert sum(v == "out_of_scope" for v in cats.values()) == 9
+
+
+# ---- retraining helpers (train_ranker.py) ---------------------------------------------------
+
+def test_baseline_orders_and_per_query_ndcg(tmp_path):
+    from evaluation.llm_judge import _cache_key
+    from evaluation.train_ranker import build_matrix, ndcg_by_query, old_model_columns
+    import numpy as np
+    rows = []
+    for i, (deployed, faiss, label) in enumerate([(1, 3, 0), (2, 1, 3), (3, 2, 2)]):
+        rows.append({"qid": 1, "query": "laptop", "product_id": i, "name": f"N{i}", "final_price": 1.0,
+                     "features": [0.0] * 7, "ranks": {"catboost_rrf": deployed, "faiss": faiss}, "label": label})
+    (tmp_path / "c.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    (tmp_path / "l.jsonl").write_text("".join(json.dumps({"key": _cache_key("laptop", r), "label": r["label"]}) + "\n"
+                                              for r in rows), encoding="utf-8")
+    X, y, groups, base = build_matrix(tmp_path / "c.jsonl", tmp_path / "l.jsonl", rank_key="catboost_rrf",
+                                      baseline_keys=("catboost_rrf", "faiss"))
+    assert list(y) == [0, 3, 2]                                     # kept in deployed order
+    faiss = ndcg_by_query(base["faiss"], y, groups)[1]
+    deployed = ndcg_by_query(base["catboost_rrf"], y, groups)[1]
+    assert faiss == pytest.approx(1.0) and deployed < 1.0          # FAISS puts 3, 2, 0 first here
+    assert len(build_matrix(tmp_path / "c.jsonl", tmp_path / "l.jsonl")) == 3     # old call shape unchanged
+    assert old_model_columns(types.SimpleNamespace(feature_names_=[str(i) for i in range(11)]), 11) == 11
+    assert old_model_columns(types.SimpleNamespace(feature_names_=[str(i) for i in range(7)]), 11) == 7
+    assert np.isfinite(X).all()
+
+
+def test_duplicate_listings_never_push_ndcg_above_one(tmp_path):
+    judge = LLMJudge(tmp_path / "labels.jsonl", paid=False)
+    a = {"query": "phone", "rank": 1, "product_id": 1, "name": "A", "final_price": 1}
+    a2 = {**a, "rank": 2, "product_id": 2}                  # same name + price = same key
+    b = {"query": "phone", "rank": 1, "product_id": 3, "name": "B", "final_price": 1}
+    topk = {"query": {"phone": [a, a2]}, "find": {"phone": [b]}}
+    labels = {judge.key("phone", a): 3, judge.key("phone", b): 2}
+    res = t18_eval.score(topk, labels, judge, {"phone": "phone"})
+    ideal = 7 + 7 / math.log2(3) + 3 / 2                 # pool: A twice (3, 3), B once (2)
+    assert res["query"]["per_query"][0]["ndcg@10"] == pytest.approx((7 + 7 / math.log2(3)) / ideal, abs=1e-4)
+    assert res["find"]["per_query"][0]["ndcg@10"] == pytest.approx(3 / ideal, abs=1e-4)

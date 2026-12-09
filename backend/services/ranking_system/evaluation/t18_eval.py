@@ -187,18 +187,24 @@ def summarise(per_query: list[dict]) -> dict:
 
 
 def score(topk, labels: dict[str, int], judge: LLMJudge, categories: dict[str, str]) -> dict:
-    # ideal ranking pool per query = every labelled product of that query over all sources (each once)
-    pool: dict[str, dict[str, int]] = defaultdict(dict)
+    # ideal ranking pool per query = every labelled product of that query over all sources. A duplicate
+    # listing (same key) counts as many times as it appears in the one list that shows it most often, so a
+    # returned list is always a sub-multiset of the pool and NDCG stays <= 1.
+    pool: dict[str, dict[str, int]] = defaultdict(dict)        # query -> key -> max copies in one list
     for by_query in topk.values():
         for query, rows in by_query.items():
-            for row in rows:
-                pool[query][judge.key(query, row)] = labels[judge.key(query, row)]
+            counts: dict[str, int] = defaultdict(int)
+            for row in rows[:K]:
+                counts[judge.key(query, row)] += 1
+            for key, n in counts.items():
+                pool[query][key] = max(pool[query].get(key, 0), n)
     result = {}
     for source, by_query in topk.items():
         per_query = []
         for query, rows in by_query.items():
             ranked = [labels[judge.key(query, r)] for r in rows[:K]]
-            s = query_scores(ranked, list(pool[query].values()))
+            ideal = [labels[key] for key, n in pool[query].items() for _ in range(n)]
+            s = query_scores(ranked, ideal)
             per_query.append({"query": query, "category": categories.get(query, "unknown"),
                               "n_results": len(rows), "n_relevant": sum(r >= THRESHOLD for r in ranked),
                               "labels": ranked, **{m: round(v, 4) for m, v in s.items()}})
