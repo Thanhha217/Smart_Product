@@ -13,6 +13,7 @@ import FindCard from "./components/find/FindCard";
 import CompareBar from "./components/find/CompareBar";
 import { openAskAi } from "./components/find/AskAiDock";
 import { PhotoButtons, PhotoHeader, photoText, usePhotoSearch } from "./components/find/PhotoSearch";
+import RelaxedNotice from "./components/find/RelaxedNotice";
 import { EmptyState, ErrorState, InlineSpinner, SampleDataNote } from "./components/common/States";
 import Icon from "./components/ui/Icon";
 
@@ -288,6 +289,15 @@ export default function SearchResults() {
             </button>
           )}
         </div>
+      )}
+      {state.q && status !== "error" && und.relaxed && items.length > 0 && (
+        <RelaxedNotice relaxed={und.relaxed} q={state.q} st={st} ignored={und.ignored}
+                       scope={[state.category || und.category ? catLabel(state.category || und.category) : null,
+                               state.brand || und.brand].filter(Boolean).join(" · ")}>
+          {(data?.relaxations || []).map((r) => (
+            <button key={`${r.drop}-${r.value}`} type="button" className="btn-secondary" onClick={() => applyRelaxation(r)}>{relaxLabel(r)}</button>
+          ))}
+        </RelaxedNotice>
       )}
       {data?.sample && <div className="mt-3"><SampleDataNote /></div>}
       {status === "updating" && <div className="mt-3"><InlineSpinner label={st("search.updating")} /></div>}
