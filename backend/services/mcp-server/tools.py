@@ -166,7 +166,9 @@ def card_from_api(api: Api, raw: dict) -> dict:
             "name": raw.get("name"),
             "price_vnd": _num(raw.get("price_vnd")),
             "platform": raw.get("platform"),
-            "category": raw.get("category"),
+            # catalogue cards (GET /api/search) carry the taxonomy slug in `category` and product.co2e_category
+            # in `co2_category`; other ProductCards carry co2e_category in `category`
+            "category": raw.get("co2_category") or raw.get("category"),
             "co2e_kg": _num(raw.get("co2e_kg")),
             "co2e_source": raw.get("co2e_source"),
             "co2e_confidence": _num(raw.get("co2e_confidence")),
@@ -194,26 +196,94 @@ def _category_matches(card: dict, category: str) -> bool:
     return bool(have) and (wanted in have or have in wanted or wanted.rstrip("s") == have.rstrip("s"))
 
 
+# tool `category` words -> db-search taxonomy slug (the six crawled categories) for GET /api/search
+CATALOGUE_SLUGS = {
+    "laptops": ("laptop", "laptops", "notebook", "may tinh xach tay"),
+    "monitors": ("monitor", "monitors", "computer_monitor", "man hinh", "màn hình"),
+    "smartphones": ("smartphone", "smartphones", "phone", "phones", "dien thoai", "điện thoại"),
+    "tablets": ("tablet", "tablets", "may tinh bang", "máy tính bảng"),
+    "smartwatches": ("smartwatch", "smartwatches", "watch", "watches", "dong ho", "đồng hồ"),
+    "headphones": ("headphone", "headphones", "earbuds", "tai nghe"),
+}
+
+
+def catalogue_slug(category: str | None) -> str | None:
+    wanted = (category or "").strip().lower().replace("_", " ")
+    for slug, words in CATALOGUE_SLUGS.items():
+        if wanted == slug or wanted in words or wanted.replace(" ", "_") in words:
+            return slug
+    return None
+
+
+def _in_price(card: dict, min_price_vnd: float | None, max_price_vnd: float | None) -> bool:
+    price = card["price_vnd"]
+    if min_price_vnd is None and not max_price_vnd:
+        return True
+    return price is not None and (min_price_vnd is None or price >= min_price_vnd) and \
+        (not max_price_vnd or price <= max_price_vnd)
+
+
 # ------------------------------------------------------------------ tools
 
 async def search_products(api: Api, query: str, category: str | None = None, max_price_vnd: float | None = None,
-                          limit: int = 5, create_page: bool = False, lang: str = "vi") -> ToolOutput:
+                          limit: int = 5, create_page: bool = False, lang: str = "vi",
+                          min_price_vnd: float | None = None, catalogue: bool = False) -> ToolOutput:
+    """Semantic search (gateway /query, top 32) filtered by category and price.
+
+    min_price_vnd (optional): lower price bound, like max_price_vnd. catalogue (optional, default off):
+    when fewer than `limit` semantic results pass the filters, add products from the catalogue search
+    (gateway GET /api/search: category and price filtered in the database, priced products only, lowest
+    CO2 first). Both default to the old behaviour.
+    """
     query = (query or "").strip()
     if not query:
         raise ValueError("query không được để trống")
     limit = max(1, min(int(limit or 5), 10))
+    if min_price_vnd is not None and max_price_vnd and min_price_vnd > max_price_vnd:
+        raise ValueError("min_price_vnd lớn hơn max_price_vnd")
     payload = await api.post("/query", params={"q": query, "limit": 32}, json={})
     cards = [card_from_api(api, item) for item in _query_items(payload)]
 
     notes = []
-    if max_price_vnd:
-        cards = [c for c in cards if c["price_vnd"] is not None and c["price_vnd"] <= max_price_vnd]
+    cards = [c for c in cards if _in_price(c, min_price_vnd, max_price_vnd)]
+    category_failed = False
     if category:
         matched = [c for c in cards if _category_matches(c, category)]
         if matched:
             cards = matched
         else:
-            notes.append(f"Không lọc được theo loại '{category}', hiển thị theo câu tìm kiếm.")
+            category_failed = True
+    for c in cards:
+        c["retrieval"] = "semantic"
+    slug = catalogue_slug(category)
+    if catalogue and (len(cards) < limit or category_failed) and (slug or not category):
+        params = {"has_price": "true", "sort": "co2_asc", "page_size": 24}
+        if slug:
+            params["category"] = slug
+        else:
+            params["q"] = query
+        if min_price_vnd is not None:
+            params["min_price"] = min_price_vnd
+        if max_price_vnd:
+            params["max_price"] = max_price_vnd
+        data = await api.get("/api/search", params=params)
+        seen = {c["product_id"] for c in cards}
+        if category_failed:
+            cards, seen = [], set()
+        added = 0
+        for raw in (data.get("items") or []) if isinstance(data, dict) else []:
+            card = card_from_api(api, raw)
+            if card["product_id"] in seen or not _in_price(card, min_price_vnd, max_price_vnd):
+                continue
+            card["retrieval"] = "catalogue"
+            cards.append(card)
+            seen.add(card["product_id"])
+            added += 1
+        if added:
+            category_failed = False
+            notes.append("Bổ sung từ danh mục (lọc loại và giá trong cơ sở dữ liệu, CO₂ thấp trước).")
+    if category_failed:
+        notes.append(f"Không lọc được theo loại '{category}', hiển thị theo câu tìm kiếm.")
     cards = cards[:limit]
     for rank, card in enumerate(cards, 1):
         card["rank"] = rank
@@ -222,7 +292,8 @@ async def search_products(api: Api, query: str, category: str | None = None, max
     greenest = min(with_co2, key=lambda c: c["co2e_kg"]) if with_co2 else None
     structured: dict[str, Any] = {
         "query": query,
-        "filters": {"category": category, "max_price_vnd": max_price_vnd},
+        "filters": {"category": category, "max_price_vnd": max_price_vnd, "min_price_vnd": min_price_vnd,
+                    "catalogue": catalogue},
         "count": len(cards),
         "products": cards,
         "greenest_product_id": greenest["product_id"] if greenest else None,

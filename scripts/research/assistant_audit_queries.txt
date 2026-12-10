@@ -49,3 +49,27 @@ Q28	vi	tablet	15000000	brand=Samsung	máy tính bảng Samsung dưới 15 triệ
 Q29	en	-	-	-	Why does a laptop emit CO2 and how is it calculated?
 Q30	vi	laptop	20000000	parent=Q01,cheaper	rẻ hơn nữa
 Q31	vi	unsupported	-	-	máy lạnh 1 HP tiết kiệm điện
+# P01-P20: price phrasings (fix/chatbot-mcp-tools, 09/12/2026). Check price=<kind>:<value>:
+#   around:X  (recommended prices within X ± 20 %; outside -> defect unless the page states a widened band / nearest prices)
+#   max:X | min:X | range:A-B  (outside -> defect unless the page states that nothing fits)
+#   cheapest | priciest  (first recommended product = the lowest / highest price the catalogue lists for the category)
+P01	vi	laptop	-	price=around:50000000	ta muốn mua laptop tầm 50 triệu
+P02	vi	smartphone	-	price=around:10000000	điện thoại khoảng 10 triệu
+P03	vi	headphone	-	price=max:2000000	tai nghe dưới 2 triệu
+P04	vi	computer_monitor	-	price=range:5000000-8000000	màn hình từ 5 đến 8 triệu
+P05	en	laptop	-	price=around:50000000	I want a laptop around 50 million VND
+P06	en	smartphone	-	price=around:10000000	a phone for about 10 million dong
+P07	en	headphone	-	price=max:2000000	headphones under 2 million
+P08	en	computer_monitor	-	price=range:5000000-8000000	monitor between 5 and 8 million VND
+P09	vi	laptop	-	price=priciest	laptop cao cấp nhất
+P10	en	laptop	-	price=priciest	the most expensive laptop
+P11	vi	tablet	-	price=min:20000000	máy tính bảng trên 20 triệu
+P12	en	smartwatch	-	price=min:10000000	smartwatch over 10 million VND
+P13	vi	smartphone	-	price=range:15000000-20000000	điện thoại 15-20 triệu
+P14	vi	smartwatch	-	price=around:5000000	đồng hồ thông minh cỡ 5 triệu
+P15	vi	headphone	-	price=cheapest	tai nghe rẻ nhất
+P16	vi	tablet	-	price=max:8000000	máy tính bảng không quá 8 triệu
+P17	en	laptop	-	price=around:30000000	laptop for around 30 million
+P18	vi	smartphone	-	price=around:100000000	điện thoại tầm 100 triệu
+P19	vi	smartphone	-	price=around:7000000	điện thoại tầm 7tr
+P20	vi	laptop	-	gaming,price=around:30000000	laptop gaming khoảng 30 triệu

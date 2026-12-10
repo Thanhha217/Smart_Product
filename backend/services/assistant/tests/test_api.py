@@ -59,7 +59,7 @@ def test_rule_based_page_when_model_unavailable():
 def test_model_layout_numbers_are_checked(monkeypatch):
     import assistant_llm
 
-    def fake_compose(message, lang, candidates, stats, savings, placeholders):
+    def fake_compose(message, lang, candidates, stats, savings, placeholders, request=None):
         assert "p1.co2e_kg" in placeholders
         return {"summary": "Nên chọn {{p1.name}} vì chỉ {{p1.co2e_kg}} kg. Nó rẻ hơn 2 triệu.",
                 "focus_ref": "p1", "recommended_refs": ["p1", "p3", "p99"],

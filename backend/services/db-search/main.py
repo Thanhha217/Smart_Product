@@ -142,11 +142,11 @@ def search_products(q: Optional[str] = None, category: Optional[str] = None, bra
                     platform: Optional[str] = None, min_price: Optional[float] = None, max_price: Optional[float] = None,
                     has_co2: bool = False, has_price: bool = False, co2_source: Optional[str] = None,
                     sort: str = "relevance", page: int = 1, page_size: int = 24, include_accessories: bool = False,
-                    has_image: bool = False, has_specs: bool = False):
-    """Filtered product search (see search_api.py)."""
+                    has_image: bool = False, has_specs: bool = False, relax: bool = False):
+    """Filtered product search (see search_api.py). relax=true: too few exact matches widen the words."""
     return search_api.search(engine, q, category, brand, platform, min_price, max_price, has_co2, has_price,
                              co2_source, sort, page, page_size, include_accessories, has_image=has_image,
-                             has_specs=has_specs)
+                             has_specs=has_specs, relax=relax)
 
 
 @app.get("/categories")

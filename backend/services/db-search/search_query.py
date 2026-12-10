@@ -4,9 +4,18 @@ parse_query("Laptop Dell dưới 20 triệu ít CO2") ->
     category="laptops", brand="Dell", max_price=20_000_000, eco=True, terms=[]
 
 Only explicit conditions are extracted (category words, known brands, budgets, a
-low-CO2 intent). Whatever is left becomes free-text terms that must all appear in the
-product name. A category the catalogue does not carry (air conditioners, fridges...)
-is reported in `unsupported` instead of being silently mapped to something else.
+low-CO2 intent). Whatever is left becomes free-text terms looked up in the product name
+(search_api.py: all of them first; with relax=true too few exact matches fall back to
+products with some of the words). A category the catalogue does not carry (air
+conditioners, fridges...) is reported in `unsupported` instead of being silently mapped
+to something else.
+
+Category: the product noun written FIRST wins ("laptop màn hình oled" = a laptop with an
+OLED screen, "4k monitor for macbook" = a monitor); the words of the other categories are
+context, not name words, and are listed in `ignored`. Shopping qualifiers that never appear
+in a product name ("chính hãng", "trả góp", "budget", "premium"...) are dropped and listed in
+`ignored` too. A query asking for an accessory (case, charger, hub, speaker...) sets
+`accessory`: the catalogue holds the 6 device categories, so search_api never widens it.
 Pure Python: unit-tested in tests/test_search_query.py.
 """
 from __future__ import annotations
@@ -17,12 +26,14 @@ from dataclasses import asdict, dataclass, field
 
 # taxonomy slug -> words (accent-folded, lower case) that name it
 CATEGORY_WORDS: dict[str, tuple[str, ...]] = {
-    "laptops": ("laptop", "laptops", "may tinh xach tay", "notebook", "macbook", "ordinateur portable", "portable"),
+    # bare "portable" is not a laptop word ("portable ssd", "portable monitor")
+    "laptops": ("laptop", "laptops", "may tinh xach tay", "notebook", "macbook", "ordinateur portable"),
     "monitors": ("man hinh", "monitor", "monitors", "ecran", "ecrans"),
     "smartphones": ("dien thoai", "smartphone", "smartphones", "phone", "iphone", "telephone", "mobile"),
-    "headphones": ("tai nghe", "headphone", "headphones", "earbuds", "earphone", "airpods", "casque", "ecouteurs"),
+    "headphones": ("tai nghe", "headphone", "headphones", "earbuds", "earphone", "airpods", "galaxy buds", "casque",
+                   "ecouteurs"),
     "smartwatches": ("dong ho thong minh", "dong ho", "smartwatch", "smartwatches", "watch", "montre connectee", "montre"),
-    "tablets": ("may tinh bang", "tablet", "tablets", "ipad", "tablette"),
+    "tablets": ("may tinh bang", "tablet", "tablets", "ipad", "tablette", "galaxy tab", "matepad"),
 }
 # categories people ask for that the catalogue does not contain (yet)
 UNSUPPORTED_WORDS: dict[str, tuple[str, ...]] = {
@@ -50,6 +61,17 @@ STOP_WORDS = {"tim", "mua", "cho", "toi", "minh", "can", "muon", "goi y", "de", 
               "nao", "gi", "co", "va", "la", "voi", "find", "buy", "for", "me", "a", "an", "the", "with", "best",
               "good", "cheap", "re", "tot", "nhat", "chon", "giup", "trouver", "pour", "un", "une", "le", "la", "les",
               "des", "avec", "meilleur", "pas", "cher", "sinh", "vien", "van", "phong", "nhe", "manh", "dep", "gia"}
+# shopping qualifiers: they describe the purchase, not the product, and are never in a product name
+QUALIFIER_WORDS = ("hang chinh hang", "chinh hang", "tra gop", "gia si", "budget", "premium", "flagship", "cao cap",
+                   "affordable", "inexpensive")
+# the visitor asks for an accessory or another device, not one of the 6 categories (folded words)
+ACCESSORY_QUERY_WORDS = ("phu kien", "op lung", "bao da", "mieng dan", "dan man hinh", "kinh cuong luc", "cap sac",
+                         "cu sac", "sac du phong", "pin du phong", "adapter", "hub", "ban phim", "chuot", "de tan nhiet",
+                         "gia do", "chan de", "dock", "loa", "tripod", "gay chup", "the nho", "case", "cover",
+                         "charger", "cable", "keyboard", "mouse", "speaker", "power bank", "screen protector",
+                         "tempered glass", "stylus", "strap")
+# product-line names used as category words: they also stay as search terms
+BRAND_LIKE_CATEGORY_WORDS = ("iphone", "ipad", "macbook", "airpods", "galaxy tab", "galaxy buds", "matepad")
 
 
 def fold(text: str | None) -> str:
@@ -70,6 +92,8 @@ class ParsedQuery:
     max_price: float | None = None
     eco: bool = False
     terms: list[str] = field(default_factory=list)
+    ignored: list[str] = field(default_factory=list)   # words read but not required in the name
+    accessory: bool = False                              # asks for an accessory / another device
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -89,6 +113,10 @@ def _money(value: str, unit: str | None) -> float:
     if unit in ("k", "nghin", "ngan"):
         return n * 1_000
     return n * 1_000_000 if n < 1000 else n            # a bare "20" in a budget phrase means millions
+
+
+def _has(text: str, phrase: str) -> bool:
+    return re.search(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", text) is not None
 
 
 def _cut(text: str, phrase: str) -> str:
@@ -125,17 +153,34 @@ def parse_query(raw: str | None) -> ParsedQuery:
                 break
         if q.unsupported:
             break
+    q.accessory = any(_has(text, w) for w in ACCESSORY_QUERY_WORDS)
     if not q.unsupported:
-        best = None
+        # every category word with its position; the first one written wins, the longest at the same place
+        found = []
         for slug, words in CATEGORY_WORDS.items():
             for w in words:
-                if re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", text) and (best is None or len(w) > len(best[1])):
-                    best = (slug, w)
-        if best:
-            q.category = best[0]
+                m = re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", text)
+                if m:
+                    found.append((m.start(), -len(w), slug, w))
+        if found:
+            found.sort()
+            q.category, chosen = found[0][2], found[0][3]
             # brand-like category words (iphone, ipad, macbook, airpods) also stay as search terms
-            if best[1] not in ("iphone", "ipad", "macbook", "airpods"):
-                text = _cut(text, best[1])
+            if chosen not in BRAND_LIKE_CATEGORY_WORDS:
+                text = _cut(text, chosen)
+            # the other category words are context ("màn hình" of a laptop, "for macbook" of a monitor)
+            # ("điện thoại iphone 15" keeps "iphone": a product line of the chosen category)
+            for _, _, slug, w in found[1:]:
+                if w == chosen or not _has(text, w) or (slug == q.category and w in BRAND_LIKE_CATEGORY_WORDS):
+                    continue
+                if slug != q.category:
+                    q.ignored.append(w)
+                text = _cut(text, w)
+
+    for phrase in QUALIFIER_WORDS:
+        if _has(text, phrase):
+            q.ignored.append(phrase)
+            text = _cut(text, phrase)
 
     for brand in sorted(BRANDS, key=len, reverse=True):
         b = fold(brand)
