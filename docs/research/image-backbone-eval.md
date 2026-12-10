@@ -157,7 +157,7 @@ python -m evaluation.image_backbone_eval compare $D/hits/*.run1.csv --baseline A
 
 Chưa triển khai: web thật đang đóng băng (07/12/2026) và mức tăng top-1 chưa đạt quy tắc ý nghĩa. Nếu sau này chọn triển khai cấu hình thắng (hoặc SigLIP2-L + cắt, gần bằng, có tháp chữ đa ngôn ngữ), cần:
 
-1. **clip-provider** (`open_clip_functions.py`): đổi `create_model_and_transforms('ViT-B-32', 'laion2b_s34b_b79k')` sang mô hình mới, tải **cả tệp** (cả tháp chữ; Marqo-L dùng `hf-hub:Marqo/marqo-ecommerce-embeddings-L`), khóa revision. Thêm bước cắt BiRefNet trước `_preprocess` cho **cả** ảnh lúc dựng chỉ mục **và** ảnh truy vấn (cắt một phía thì vector không còn cùng phân phối).
+1. (Xem §9: chỉ cần cắt phía chỉ mục.) **clip-provider** (`open_clip_functions.py`): đổi `create_model_and_transforms('ViT-B-32', 'laion2b_s34b_b79k')` sang mô hình mới, tải **cả tệp** (cả tháp chữ; Marqo-L dùng `hf-hub:Marqo/marqo-ecommerce-embeddings-L`), khóa revision. Thêm bước cắt BiRefNet trước `_preprocess` cho **cả** ảnh lúc dựng chỉ mục **và** ảnh truy vấn (cắt một phía thì vector không còn cùng phân phối).
 2. **Chi phí bước cắt:** BiRefNet-general 1024 × 1024 mất **7,8 s/ảnh trên CPU** ở đây (máy dùng chung, tải ~33 trên 32 luồng), quá chậm cho một truy vấn trực tiếp. Cần onnxruntime-gpu (tải thêm thư viện CUDA 12) hoặc một mô hình mặt nạ nhỏ hơn, và phải đo lại; chưa đo.
 3. **Mã hóa ảnh:** tháp ảnh Marqo-L 8,0 ms/ảnh GPU fp32, 1,4 GB VRAM (B-32: 1,4 ms, 0,4 GB). clip-provider hiện chạy CPU; thời gian CPU của tháp mới **chưa đo**.
 4. **Chiều vector 512 → 1024** (SO400M: 1152): `EMBED_DIM` ghi cứng trong `etl-worker/data/process/data_loader.py` và `tools/rebuild_image_index.py`. Dựng lại `images.faiss` bằng `rebuild_image_index.py` (sao lưu trước, quy tắc 12), rồi chạy lại `image_search_eval.py api` qua `POST /query`.
@@ -169,12 +169,80 @@ Chưa triển khai: web thật đang đóng băng (07/12/2026) và mức tăng t
 ## 8. Kết quả thô, test, giới hạn
 
 - Thư mục dữ liệu (không commit): `docs/research/data/2026-12-10/image-backbone-eval/` — `PREREGISTRATION.md`, `inputs/` (bản sao T17 + `products.csv`, `SHA256SUMS`), `masks/` (+ `masks.json`), `emb/<cấu hình>/run{1,2}/` (`vectors.npy`, `ids.npy`, `index.faiss`, `embed.json`), `hits/*.run{1,2}.csv`, `compare.json` / `compare.md` (laptop + tablet), `allcat/compare.{json,md}` (6 loại), `cmp.txt` (40/40 tệp giống từng byte giữa run1 và run2; `compare` chạy trên file run2 cho JSON y hệt).
-- Test mới: `backend/services/ranking_system/test_image_backbone_eval.py` (17 test: `offline_rows` có / không `products.faiss`, cờ `--image-only`, gộp mean, hộp cắt BiRefNet, nền trắng vuông, McNemar, Holm, bootstrap cặp, chẩn đoán cùng sàn / đúng hãng, `compare`, tách khối `visual.*` khỏi header safetensors, tải theo đoạn có nối lại khi rớt mạng, giới hạn tốc độ, cột thời gian GPU trong bảng Markdown). Bộ `ranking_system`: 77 test pass (trong image `carbonsense-staging-ranking-system`, trước đây 60).
+- Test mới: `backend/services/ranking_system/test_image_backbone_eval.py` (24 test; 7 test của §9: vector truy vấn lấy từ bộ khác, cùng bộ hai phía = đối xứng, báo lỗi rõ khi lệch id / thứ tự / chiều / mô hình / id trong `index.faiss`, CLI `--query-emb/--index-emb/--label`, phần mức tăng còn giữ, `compare-pairs` Holm theo họ. 17 test cũ: `offline_rows` có / không `products.faiss`, cờ `--image-only`, gộp mean, hộp cắt BiRefNet, nền trắng vuông, McNemar, Holm, bootstrap cặp, chẩn đoán cùng sàn / đúng hãng, `compare`, tách khối `visual.*` khỏi header safetensors, tải theo đoạn có nối lại khi rớt mạng, giới hạn tốc độ, cột thời gian GPU trong bảng Markdown). Bộ `ranking_system`: 77 test pass (trong image `carbonsense-staging-ranking-system`, trước đây 60). Sau §9 (10/12/2026): 128 pass (121 trước đó), lệnh ở `PROJECT_NOTES.md` §9, image staging + pytest / scikit-learn chép từ venv vào một thư mục mount riêng (image không có sẵn; không tải).
 - **Giới hạn:**
   - n = 81, mỗi loại 7–21 truy vấn: khoảng tin cậy rộng.
   - Ảnh truy vấn là **ảnh sàn**, không phải ảnh người dùng chụp. Bước cắt và mô hình mới có thể cho kết quả khác trên ảnh chụp thật; cần `team_queries.csv` (vẫn trống).
   - Số đo offline: chưa đo qua `POST /query` (trang Find vẽ lại ảnh ≤ 1024 px JPEG).
   - BiRefNet chạy trên CPU (onnxruntime GPU cho CUDA 13 cần tải thêm thư viện CUDA 12 lớn; không tải vì băng thông). Mặt nạ: **7,8 s/ảnh** trên CPU (983 ảnh trong 2 giờ 8 phút, `masks.json`, máy dùng chung), tính trước một lần nên **không** nằm trong cột ms/ảnh của §3; cột đó chỉ gồm việc dán nền trắng và cắt.
+
+## 9. Cắt nền chỉ phía chỉ mục (Option 1): ảnh truy vấn không cắt
+
+Câu hỏi: BiRefNet mất 7,8 s/ảnh trên CPU, quá chậm cho ảnh người dùng tải lên. Nếu chỉ cắt ảnh **catalogue** (một lần, lúc dựng chỉ mục) và để ảnh truy vấn **nguyên**, giữ được bao nhiêu mức tăng?
+
+**Cách đo (10/12/2026, chỉ offline, CPU, không tải gì, không mã hóa lại, không tính mặt nạ mới).** Đăng ký trước khi tính số nào: `PREREGISTRATION-asymmetric.md` cạnh `PREREGISTRATION.md`. Dùng lại vector đã có của §3: vector truy vấn lấy từ bộ `A{m}-none/run1`, chỉ mục từ bộ `B{m}-birefnet/run1` của **cùng** mô hình (cùng không gian vector). Cấu hình **C{m}** = truy vấn không cắt, chỉ mục cắt (Option 1); **D{m}** = ngược lại (truy vấn cắt, chỉ mục không cắt), chỉ để đủ bảng. Gộp `max`. Vòng truy vấn, đáp án, loại trừ không đổi (`offline_rows`). Script kiểm trước khi tìm: `ids.npy` hai bộ giống hệt (cùng id, cùng thứ tự, không trùng), id trong `index.faiss` khớp `ids.npy`, cùng chiều, `embed.json` cùng mô hình / tag / sha256 trọng số; sai một điều là dừng. Kiểm đường ống: chạy đường bất đối xứng với cùng một bộ hai phía (A0/A0, B4/B4) cho ra file hits giống hệt §3.
+
+Thống kê: `summarize()` (bootstrap 2.000, seed 42); họ chính (Holm trên 40 phép): C{m}, D{m} so với A0-none-max và với B{m}-birefnet-max; họ phụ (Holm trên 10): C{m} so với A{m}-none-max (cùng mô hình, không cắt gì). Quy tắc ý nghĩa như §3. Option 1 "giữ được mức tăng" cho một mô hình nếu C{m} so với A0 có ý nghĩa ở top-5. Không đọc "khác biệt không có ý nghĩa" so với B{m} là "tương đương" (n = 81).
+
+### Kết quả (n = 81)
+
+| Mô hình | truy vấn / chỉ mục | top-1 (95 % CI) | top-5 (95 % CI) | Δtop-5 vs A0, p Holm | Δtop-1 vs A0, p Holm | cùng sàn top-1 |
+|---|---|---|---|---|---|---|
+| B-32 | gốc / gốc (A0) | 21,0 % (12,3–29,6) | 45,7 % (34,6–56,8) | baseline | baseline | 59/81 |
+| B-32 | cắt / cắt (B0) | 27,2 % (17,3–37,0) | 61,7 % (50,6–71,6) | +16,0 (+4,9…+25,9), 0,194 ¹ | +6,2, 1,000 ¹ | 46/81 |
+| B-32 | **gốc / cắt (C0)** | 30,9 % (21,0–40,7) | 61,7 % (50,6–71,6) | +16,0 (+6,2…+25,9), 0,128 | +9,9 (+0,0…+21,0), 1,000 | 40/81 |
+| B-32 | cắt / gốc (D0) | 34,6 % (24,7–45,7) | 56,8 % (45,7–67,9) | +11,1 (+2,5…+19,8), 0,773 | +13,6 (+3,7…+23,5), 0,318 | 38/81 |
+| PE-Core-L | gốc / cắt (C1) | 37,0 % (25,9–48,1) | 61,7 % (51,9–72,8) | +16,0 (+6,2…+25,9), 0,128 | +16,0 (+6,2…+25,9), 0,128 | 43/81 |
+| PE-Core-L | cắt / cắt (B1) | 30,9 % (21,0–42,0) | 67,9 % (58,0–77,8) | | | 46/81 |
+| SigLIP2-L | **gốc / cắt (C2)** | 34,6 % (24,7–45,7) | 75,3 % (65,4–84,0) | **+29,6 (+19,8…+40,7), 0,000** | +13,6 (+4,9…+23,5), 0,318 | 38/81 |
+| SigLIP2-L | cắt / cắt (B2) | 34,6 % (24,7–45,7) | 72,8 % (63,0–81,5) | | | 42/81 |
+| SO400M | **gốc / cắt (C3)** | 42,0 % (32,1–53,1) | 74,1 % (64,2–82,7) | **+28,4 (+17,3…+39,5), 0,001** | **+21,0 (+11,1…+32,1), 0,016** | 38/81 |
+| SO400M | cắt / cắt (B3) | 32,1 % (22,2–43,2) | 70,4 % (60,5–80,2) | | | 44/81 |
+| Marqo-L | gốc / gốc (A4) | 30,9 % (21,0–40,7) | 61,7 % (50,6–71,6) | | | 49/81 |
+| Marqo-L | cắt / cắt (B4) | 37,0 % (27,2–46,9) | 72,8 % (63,0–81,5) | +27,2, 0,016 ¹ | +16,0, 0,441 ¹ | 39/81 |
+| Marqo-L | **gốc / cắt (C4)** | 42,0 % (32,1–53,1) | 71,6 % (61,7–81,5) | **+25,9 (+13,6…+37,0), 0,004** | **+21,0 (+11,1…+32,1), 0,016** | 35/81 |
+| Marqo-L | cắt / gốc (D4) | 43,2 % (32,1–53,1) | 72,8 % (61,7–81,5) | +27,2 (+13,6…+40,7), 0,007 | +22,2 (+9,9…+33,3), 0,027 | 25/81 |
+
+¹ p Holm của lưới §3 (38 phép), không thuộc họ mới. Đầy đủ (D1–D3, các cặp so với B{m}, họ phụ, cả 6 loại): `asym/compare.run1.md`, `asym/compare_allcat.run1.md` trong thư mục dữ liệu.
+
+**So với đối xứng cùng mô hình (C{m} − B{m}):** top-1 B-32 +3,7, PE-Core +6,2, SigLIP2-L 0,0, SO400M +9,9, Marqo-L +4,9; top-5 0,0 / −6,2 / +2,5 / +3,7 / −1,2 điểm. **Không** cặp nào có ý nghĩa (p Holm 0,49–1,00), theo cả hai chiều.
+
+**Phần mức tăng đối xứng còn giữ** = (C − A gốc) / (B − A gốc), cùng mô hình: top-5 B-32 100 %, PE-Core 44 %, SigLIP2-L 167 % (khoảng cách chỉ 3 truy vấn, không ổn định), SO400M 160 %, Marqo-L 89 %; top-1 100–189 % (C cao hơn hoặc bằng B ở cả 5 mô hình). Marqo-L so với A0: top-5 95 %, top-1 131 %.
+
+**Theo loại (C, top-1 / top-5):** laptop B-32 7/15 / 12/15 (B0: 3/15 / 12/15), Marqo-L 4/15 / 8/15 (B4: 3/15 / 10/15), SO400M 3/15 / 10/15 (B3: 3/15 / 13/15); tablet B-32 0/13 / 3/13, Marqo-L 0/13 / 5/13 (= B4), SO400M 4/13 / 10/13 (B3: 2/13 / 10/13), SigLIP2-L 2/13 / 8/13 (B2: 2/13 / 6/13).
+
+**Đọc kết quả.**
+- Option 1 **giữ gần hết hoặc toàn bộ** mức tăng top-5 của cắt đối xứng ở 4/5 mô hình (ngoại lệ PE-Core-L: 44 %), và top-1 **không giảm** ở mô hình nào. Theo quy tắc đăng ký trước, Option 1 "giữ được mức tăng" với SigLIP2-L, SO400M và Marqo-L (top-5 so với A0 có ý nghĩa). Với B-32, top-5 bằng đúng cắt đối xứng (61,7 %), KTC cặp không chứa 0 nhưng p Holm 0,128 (40 phép) nên không đạt quy tắc trong họ chính (trong họ phụ C0 vs A0: p Holm 0,035); B0 đối xứng cũng không đạt ở §3 (0,194).
+- Lần đầu có **mức tăng top-1 đạt quy tắc**: C3 và C4 +21,0 điểm so với A0 (KTC +11,1…+32,1, p Holm 0,016). Cần thận trọng: đây là phép so sánh mới thêm sau khi đã thấy kết quả §3, dù đã đăng ký trước khi tính.
+- Vì sao bất đối xứng không thua (đôi khi hơn) đối xứng ở top-1: **chưa kiểm**. Một giả thuyết: khi cả hai phía đều cắt nền trắng, ảnh của các sản phẩm cùng dòng (khác cấu hình) giống nhau hơn; và khung / băng rôn của sàn trên ảnh truy vấn không còn khớp với ảnh cùng sàn trong chỉ mục đã cắt (top-1 cùng sàn giảm thêm: C4 35/81, B4 39/81, A0 59/81).
+- **Giới hạn quan trọng:** ảnh truy vấn ở đây là **ảnh sàn** (có băng rôn, logo sàn), không phải ảnh người dùng chụp (nền thật, ánh sáng, góc chụp). Ảnh chụp thật để nguyên nền có thể cho kết quả khác; cần `team_queries.csv` (vẫn trống) trước khi kết luận cho người dùng thật.
+
+**Tái lập.** Mỗi cấu hình C/D chạy hai lần; `asym/cmp.txt`: 10/10 file hits và 2/2 JSON so sánh giống từng byte giữa run1 và run2. Lệnh (cùng `D`, thư mục `backend/services/ranking_system`):
+
+```
+python -m evaluation.image_backbone_eval search --manifest $D/inputs/rebuild_manifest.csv --queries $D/inputs/queries.csv --query-emb $D/emb/A4-none/run1 --index-emb $D/emb/B4-birefnet/run1 --label C4-qnone-ibiref --aggregations max --out $D/asym/hits/C4.run1.csv
+python -m evaluation.image_backbone_eval compare-pairs $D/hits/A*.run1.csv $D/hits/B*.run1.csv $D/asym/hits/*.run1.csv --queries $D/inputs/queries.csv --products $D/inputs/products.csv --family "primary=C4-qnone-ibiref-max:A0-none-max,C4-qnone-ibiref-max:B4-birefnet-max,..." --family "secondary=C4-qnone-ibiref-max:A4-none-max,..." --retention C4-qnone-ibiref-max:A4-none-max:B4-birefnet-max ... --out $D/asym/compare.run1.json
+```
+
+### Thời gian mã hóa ảnh truy vấn trên CPU (đường không cắt)
+
+Đo 10/12/2026 ~17:28–17:40, máy GPU dùng chung (AMD Ryzen 9 9950X3D, 32 luồng; `uptime` load 1 phút 6,5–9,4 trong lúc đo), **không** dùng GPU (`CUDA_VISIBLE_DEVICES=""`), torch 2.13.0 fp32, trọng số cục bộ đã có. Mỗi ảnh: mở tệp + transform open_clip + tháp ảnh + chuẩn hóa L2, batch 1, 81 ảnh truy vấn, 3 lượt sau khởi động. Script và JSON: `asym/latency/` trong thư mục dữ liệu. Chỉ là phần mã hóa; chưa gồm mạng, giải base64, FAISS, CSDL.
+
+| Tháp ảnh | luồng torch | trung vị ms/ảnh (3 lượt) | p90 ms/ảnh | lần gọi đầu sau khi nạp (ms) | nạp trọng số (s) |
+|---|---|---|---|---|---|
+| B-32 | 4 (mặc định clip-provider `TORCH_NUM_THREADS`) | 46,6 / 46,0 / 47,2 | 61–62 | 48–126 | 1,9–2,0 |
+| B-32 | 8 | 37,1 / 35,8 / 35,7 | 53–56 | 41 | 1,9 |
+| Marqo-L (256 px) | 4 | 491,2 / 495,5 / 492,9 | 519–523 | 484–506 | 5,5–5,6 |
+| Marqo-L (256 px) | 8 | 280,8 / 267,4 / 281,5 | 316–329 | 285 | 5,3 |
+
+So với đường đang chạy: tìm bằng ảnh B-32 trên web thật 0,11 s khi đã ấm (cả chuỗi), 4,7 s ở lần gọi đầu sau khởi động lại (số do người dùng cung cấp, không đo lại ở đây). Marqo-L trên CPU thêm khoảng 0,45 s (4 luồng) hoặc 0,24 s (8 luồng) mỗi truy vấn so với B-32; vẫn nhỏ hơn rất nhiều so với 7,8 s của BiRefNet. Chưa đo trên GPU (GPU đang dùng cho đo khác).
+
+### Đề xuất
+
+- Nếu triển khai cắt nền: **chỉ cắt phía chỉ mục** (mặt nạ BiRefNet tính một lần khi dựng `images.faiss`, ~2 giờ CPU cho 983 ảnh), ảnh người dùng để nguyên → không thêm độ trễ lúc truy vấn. Điều này thay cho mục 1–2 của §7 (cắt cả hai phía).
+- Bước rẻ nhất: **B-32 + chỉ mục cắt (C0)**: top-5 61,7 % như cắt đối xứng, không đổi mô hình / chiều vector / `products.faiss`, độ trễ truy vấn không đổi. Chỉ cần dựng lại `images.faiss` với ảnh đã cắt.
+- Bước tốt hơn: Marqo-L (hoặc SO400M / SigLIP2-L, khác nhau trong KTC) + chỉ mục cắt: top-1 42,0 %, top-5 71,6 %, nhưng thêm ~0,25–0,5 s CPU mỗi truy vấn và các thay đổi của §7 mục 3–5.
+- Cả hai chỉ làm sau khi bỏ đóng băng, và nên đo lại trên ảnh chụp thật trước.
 
 ## Nguồn (truy cập 10/12/2026)
 
