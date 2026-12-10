@@ -14,7 +14,7 @@ faiss = pytest.importorskip("faiss")
 
 from evaluation import image_search_eval  # noqa: E402
 from evaluation.image_backbone_eval import (  # noqa: E402
-    collapse_mean_to_products, compare, crop_box, crop_on_white, diagnostics, holm, image_to_product,
+    collapse_mean_to_products, compare, compare_markdown, crop_box, crop_on_white, diagnostics, holm, image_to_product,
     mcnemar_exact, paired, search_rows,
 )
 
@@ -155,6 +155,16 @@ def test_compare_adds_paired_stats_and_holm_to_candidates_only():
     assert cand["encode"]["peak_vram_mib"] == 900.0
     with pytest.raises(ValueError):
         compare(rows, "missing", QUERIES, PRODUCTS)
+
+
+def test_compare_markdown_shows_gpu_forward_time_next_to_total():
+    rows = [_row("q1", 0, 1, "A0-none-max", "2"), _row("q1", 1, 1, "A1-none-max", "3")]
+    meta = {"A1-none": {"ms_per_picture_total": 50.0, "ms_per_picture_forward": 20.0, "peak_vram_mib": 900.0}}
+    md = compare_markdown(compare(rows, "A0-none-max", QUERIES, PRODUCTS, meta))
+    a1 = next(line for line in md.splitlines() if line.startswith("| A1-none-max |"))
+    assert "| 20.0 (50.0) | 900 |" in a1
+    a0 = next(line for line in md.splitlines() if line.startswith("| A0-none-max |"))
+    assert "baseline" in a0 and a0.endswith("| — | — |")
 
 
 def test_visual_subset_rebases_offsets_and_needs_a_contiguous_block():

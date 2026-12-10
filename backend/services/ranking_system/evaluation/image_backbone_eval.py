@@ -577,8 +577,8 @@ def _pct(x):
 
 def compare_markdown(result: dict, categories=("laptops", "tablets")) -> str:
     lines = ["| config | top-1 (95 % CI) | top-5 (95 % CI) | Δtop-1 vs baseline (95 % CI), McNemar p / Holm | "
-             "Δtop-5 vs baseline (95 % CI), McNemar p / Holm | same-shop top-1 | right-brand top-1 | ms/picture | "
-             "peak VRAM MiB |", "|---|---|---|---|---|---|---|---|---|"]
+             "Δtop-5 vs baseline (95 % CI), McNemar p / Holm | same-shop top-1 | right-brand top-1 | "
+             "ms/picture GPU forward (total) | peak VRAM MiB |", "|---|---|---|---|---|---|---|---|---|"]
     for mode, e in result["configs"].items():
         o = e["summary"]["overall"]
         cell = lambda k: (f"{_pct(o[f'top{k}']['acc'])} % ({_pct(o[f'top{k}']['ci95'][0])}–{_pct(o[f'top{k}']['ci95'][1])})"
@@ -591,7 +591,8 @@ def compare_markdown(result: dict, categories=("laptops", "tablets")) -> str:
                     f"p {v['mcnemar_p']:.3f} / {v['mcnemar_p_holm']:.3f}")
         d = e["diagnostics"]
         enc = e.get("encode") or {}
-        ms = f"{enc['ms_per_picture_total']:.1f}" if enc.get("ms_per_picture_total") is not None else "—"
+        ms = (f"{enc['ms_per_picture_forward']:.1f} ({enc['ms_per_picture_total']:.1f})"
+              if enc.get("ms_per_picture_forward") is not None else "—")
         vram = f"{enc['peak_vram_mib']:.0f}" if enc.get("peak_vram_mib") is not None else "—"
         lines.append(f"| {mode} | {cell(1)} | {cell(5)} | {delta(1)} | {delta(5)} | "
                      f"{d['same_shop_top1_count']}/{d['n']} | {d['right_brand_top1_count']}/{d['n']} | {ms} | {vram} |")
