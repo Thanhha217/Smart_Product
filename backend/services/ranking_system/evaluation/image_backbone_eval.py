@@ -11,9 +11,11 @@ product comes from the manifest, shop / brand of a product from a products CSV e
 Sub-commands (run in a throwaway GPU container or venv; nothing here touches a running service):
   masks    BiRefNet (MIT; rembg's `birefnet-general` ONNX) soft mask of every cached picture -> PNG per sha256
   embed    backbone + preprocessing (none | birefnet) -> vectors.npy, ids.npy, index.faiss, embed.json
-  search   embedding dir(s) -> per-query hits CSV, aggregation max (production) and mean
+  search   embedding dir(s) -> per-query hits CSV, aggregation max (production) and mean;
+           --query-emb / --index-emb: query vectors from one set, index from another (asymmetric crop)
   compare  hits CSVs -> summarize() per config, paired bootstrap + exact McNemar vs the baseline,
            same-shop top-1 rate, right-brand rate, encode time, peak VRAM -> JSON + Markdown
+  compare-pairs  hits CSVs + explicit (candidate, reference) pairs, Holm per family, share of gain kept
 
 The grid of configurations is fixed before any run (see docs/research/image-backbone-eval.md).
 """
@@ -525,12 +527,82 @@ def search_rows(queries, index, mapping, label: str, aggregation: str) -> list[d
     return rows
 
 
+class QueryFromOtherSet:
+    """Index whose `reconstruct` returns the query picture's vector from another embedding set of the
+    same model (e.g. uncropped query vs cropped index); `search` / `ntotal` are the index set's.
+    Lets image_search_eval.offline_rows run unchanged."""
+
+    def __init__(self, index, query_vectors, query_ids):
+        import numpy as np
+        self.index = index
+        self.vectors = np.asarray(query_vectors, dtype="float32")
+        self.row = {int(i): n for n, i in enumerate(query_ids)}
+
+    @property
+    def ntotal(self):
+        return self.index.ntotal
+
+    def reconstruct(self, image_id: int):
+        return self.vectors[self.row[int(image_id)]].copy()
+
+    def search(self, x, k):
+        return self.index.search(x, k)
+
+
+SAME_MODEL_KEYS = ("model", "pretrained", "weights_sha256")
+
+
+def check_alignment(query_ids, index_ids, query_dim: int, index_dim: int,
+                    query_meta: dict | None = None, index_meta: dict | None = None) -> None:
+    """Raise ValueError unless the two embedding sets cover the same picture ids in the same order (no
+    duplicate), have the same dimension and (when embed.json is given) come from the same model."""
+    q = [int(i) for i in query_ids]
+    x = [int(i) for i in index_ids]
+    if len(q) != len(x):
+        raise ValueError(f"id count differs: query set {len(q)}, index set {len(x)}")
+    if len(set(q)) != len(q):
+        raise ValueError("duplicate picture id in the query set")
+    if q != x:
+        first = next(n for n, (a, b) in enumerate(zip(q, x)) if a != b)
+        raise ValueError(f"picture ids differ at row {first}: query {q[first]}, index {x[first]}")
+    if query_dim != index_dim:
+        raise ValueError(f"dimension differs: query {query_dim}, index {index_dim}")
+    if query_meta is not None and index_meta is not None:
+        for key in SAME_MODEL_KEYS:
+            if query_meta.get(key) != index_meta.get(key):
+                raise ValueError(f"embed.json {key} differs: query {query_meta.get(key)!r}, "
+                                 f"index {index_meta.get(key)!r} (not the same vector space)")
+
+
+def load_asymmetric(query_dir: Path, index_dir: Path):
+    """QueryFromOtherSet over index_dir/index.faiss with query vectors from query_dir, after
+    check_alignment (ids.npy, the index's own id map, dimension, embed.json model)."""
+    import faiss
+    import numpy as np
+    query_dir, index_dir = Path(query_dir), Path(index_dir)
+    q_ids, x_ids = np.load(query_dir / "ids.npy"), np.load(index_dir / "ids.npy")
+    q_vec = np.load(query_dir / "vectors.npy")
+    index = faiss.read_index(str(index_dir / "index.faiss"))
+    meta = lambda d: json.loads((d / "embed.json").read_text(encoding="utf-8")) if (d / "embed.json").exists() else None
+    check_alignment(q_ids, x_ids, q_vec.shape[1], index.d, meta(query_dir), meta(index_dir))
+    if len(q_vec) != len(q_ids):
+        raise ValueError(f"{query_dir}: {len(q_vec)} vectors for {len(q_ids)} ids")
+    stored = faiss.vector_to_array(index.id_map) if hasattr(index, "id_map") else None
+    if stored is None or [int(i) for i in stored] != [int(i) for i in x_ids]:
+        raise ValueError(f"{index_dir}: index.faiss ids differ from ids.npy")
+    return QueryFromOtherSet(index, q_vec, q_ids)
+
+
 def cmd_search(args):
     import faiss
     mapping = image_to_product(_read_csv(args.manifest))
     queries = _read_csv(args.queries)
     rows = []
-    for spec in args.embeddings:
+    if args.query_emb or args.index_emb:
+        index = load_asymmetric(args.query_emb, args.index_emb)
+        for aggregation in args.aggregations.split(","):
+            rows.extend(search_rows(queries, index, mapping, args.label, aggregation))
+    for spec in args.embeddings or []:
         label, _, directory = spec.partition("=")
         index = faiss.read_index(str(Path(directory) / "index.faiss"))
         for aggregation in args.aggregations.split(","):
@@ -607,6 +679,119 @@ def compare_markdown(result: dict, categories=("laptops", "tablets")) -> str:
     return "\n".join(lines) + "\n"
 
 
+def retained_share(asym: float, none: float, crop: float, n: int | None = None, min_gap: int = 5) -> dict:
+    """Share of the symmetric-crop gain kept by an asymmetric config: (asym - none) / (crop - none).
+    share None when crop <= none; unstable when the gap is below min_gap queries (n given)."""
+    gap = crop - none
+    if gap <= 0:
+        return {"share": None, "gap": gap, "unstable": True}
+    return {"share": (asym - none) / gap, "gap": gap,
+            "unstable": bool(n is not None and round(gap * n) < min_gap)}
+
+
+def compare_pairs(rows: list[dict], families: dict[str, list[tuple[str, str]]], queries: list[dict],
+                  products: list[dict], retention: list[tuple[str, str, str]] = ()) -> dict:
+    """summarize() + diagnostics() of every mode named in a pair; paired() for every (candidate,
+    reference) pair; Holm within each family (top-1 and top-5 of every pair of the family);
+    retained_share() for each (asymmetric, uncropped symmetric, cropped symmetric) triple."""
+    by_mode: dict[str, list] = defaultdict(list)
+    for r in rows:
+        by_mode[r["mode"]].append(r)
+    named = {m for pairs in families.values() for pair in pairs for m in pair} | {m for t in retention for m in t}
+    missing = sorted(named - set(by_mode))
+    if missing:
+        raise ValueError(f"modes not in the hits files: {missing}")
+    qmap = {q["query_id"]: q for q in queries}
+    pmap = {int(p["id"]): p for p in products}
+    result = {"seed": SEED, "n_boot": N_BOOT, "configs": {}, "families": {}, "retention": []}
+    for mode in sorted(named):
+        result["configs"][mode] = {"summary": summarize(by_mode[mode]),
+                                   "diagnostics": diagnostics(by_mode[mode], qmap, pmap)}
+    for family, pairs in families.items():
+        entries, raw = [], {}
+        for cand, ref in pairs:
+            e = {"candidate": cand, "reference": ref}
+            for k in KS:
+                e[f"top{k}"] = paired(by_mode[ref], by_mode[cand], k)
+                raw[f"{len(entries)}|top{k}"] = e[f"top{k}"]["mcnemar_p"]
+            entries.append(e)
+        for key, p in holm(raw).items():
+            i, k = key.split("|")
+            entries[int(i)][k]["mcnemar_p_holm"] = p
+        result["families"][family] = {"holm_over": len(raw), "pairs": entries}
+    for asym, none, crop in retention:
+        o = {m: result["configs"][m]["summary"]["overall"] for m in (asym, none, crop)}
+        result["retention"].append({"asymmetric": asym, "none": none, "crop": crop, **{
+            f"top{k}": retained_share(o[asym][f"top{k}"]["acc"], o[none][f"top{k}"]["acc"],
+                                      o[crop][f"top{k}"]["acc"], o[asym]["n"]) for k in KS}})
+    return result
+
+
+def compare_pairs_markdown(result: dict, categories=("laptops", "tablets")) -> str:
+    def cell(blk, k):
+        t = blk[f"top{k}"]
+        return f"{_pct(t['acc'])} % ({_pct(t['ci95'][0])}–{_pct(t['ci95'][1])}) [{t['hits']}/{blk['n']}]"
+    lines = ["| config | top-1 (95 % CI) | top-5 (95 % CI) | same-shop top-1 | right-brand top-1 |",
+             "|---|---|---|---|---|"]
+    for mode, e in result["configs"].items():
+        o, d = e["summary"]["overall"], e["diagnostics"]
+        lines.append(f"| {mode} | {cell(o, 1)} | {cell(o, 5)} | {d['same_shop_top1_count']}/{d['n']} | "
+                     f"{d['right_brand_top1_count']}/{d['n']} |")
+    for family, f in result["families"].items():
+        lines += ["", f"Family `{family}` (Holm over {f['holm_over']}):", "",
+                  "| candidate | reference | Δtop-1 (95 % CI), McNemar p / Holm | Δtop-5 (95 % CI), McNemar p / Holm |",
+                  "|---|---|---|---|"]
+        for e in f["pairs"]:
+            d = lambda k: (f"{e[f'top{k}']['diff'] * 100:+.1f} ({e[f'top{k}']['ci95'][0] * 100:+.1f}…"
+                           f"{e[f'top{k}']['ci95'][1] * 100:+.1f}), p {e[f'top{k}']['mcnemar_p']:.3f} / "
+                           f"{e[f'top{k}']['mcnemar_p_holm']:.3f}")
+            lines.append(f"| {e['candidate']} | {e['reference']} | {d(1)} | {d(5)} |")
+    if result["retention"]:
+        lines += ["", "| asymmetric | none | crop | top-1 share kept | top-5 share kept |", "|---|---|---|---|---|"]
+        for r in result["retention"]:
+            s = lambda k: ("—" if r[f"top{k}"]["share"] is None else
+                           f"{r[f'top{k}']['share'] * 100:.0f} %" + (" (gap < 5 queries)" if r[f"top{k}"]["unstable"] else ""))
+            lines.append(f"| {r['asymmetric']} | {r['none']} | {r['crop']} | {s(1)} | {s(5)} |")
+    lines += ["", "| config | category | n | top-1 (95 % CI) | top-5 (95 % CI) |", "|---|---|---|---|---|"]
+    for mode, e in result["configs"].items():
+        for cat, blk in e["summary"]["per_category"].items():
+            if categories and cat not in categories:
+                continue
+            lines.append(f"| {mode} | {cat} | {blk['n']} | {cell(blk, 1)} | {cell(blk, 5)} |")
+    return "\n".join(lines) + "\n"
+
+
+def _parse_pair(spec: str) -> tuple[str, str]:
+    cand, sep, ref = spec.partition(":")
+    if not sep or not cand or not ref:
+        raise argparse.ArgumentTypeError(f"{spec!r}: expected CANDIDATE:REFERENCE")
+    return cand, ref
+
+
+def _parse_triple(spec: str) -> tuple[str, str, str]:
+    parts = spec.split(":")
+    if len(parts) != 3 or not all(parts):
+        raise argparse.ArgumentTypeError(f"{spec!r}: expected ASYMMETRIC:NONE:CROP")
+    return tuple(parts)
+
+
+def cmd_compare_pairs(args):
+    rows = []
+    for path in args.hits:
+        rows.extend(_read_csv(path))
+    families = {}
+    for spec in args.family:
+        name, _, pairs = spec.partition("=")
+        families[name] = [_parse_pair(p) for p in pairs.split(",") if p]
+    result = compare_pairs(rows, families, _read_csv(args.queries), _read_csv(args.products),
+                           [_parse_triple(t) for t in args.retention or []])
+    result["run_date"] = args.run_date
+    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    md = compare_pairs_markdown(result, categories=None if args.all_categories else ("laptops", "tablets"))
+    args.out.with_suffix(".md").write_text(md, encoding="utf-8")
+    print(md)
+
+
 def cmd_compare(args):
     rows = []
     for path in args.hits:
@@ -666,10 +851,24 @@ def main(argv=None):
     p = sub.add_parser("search")
     p.add_argument("--manifest", required=True, type=Path)
     p.add_argument("--queries", type=Path, default=DEFAULT_QUERIES, required=DEFAULT_QUERIES is None)
-    p.add_argument("--embeddings", nargs="+", required=True, help="LABEL=embedding dir")
+    p.add_argument("--embeddings", nargs="+", help="LABEL=embedding dir")
+    p.add_argument("--query-emb", type=Path, help="asymmetric: embedding dir giving the query vectors")
+    p.add_argument("--index-emb", type=Path, help="asymmetric: embedding dir giving the index (same model, same ids)")
+    p.add_argument("--label", help="asymmetric: config label, e.g. C0-qnone-ibiref")
     p.add_argument("--aggregations", default="max,mean")
     p.add_argument("--out", required=True, type=Path)
     p.set_defaults(func=cmd_search)
+    p = sub.add_parser("compare-pairs")
+    p.add_argument("hits", nargs="+", type=Path)
+    p.add_argument("--family", action="append", required=True,
+                   help="NAME=CAND:REF,CAND:REF,... (Holm within the family); repeat for more families")
+    p.add_argument("--retention", nargs="*", help="ASYMMETRIC:NONE:CROP modes -> share of the crop gain kept")
+    p.add_argument("--queries", type=Path, default=DEFAULT_QUERIES, required=DEFAULT_QUERIES is None)
+    p.add_argument("--products", required=True, type=Path, help="CSV id, platform, category, name, display_name")
+    p.add_argument("--all-categories", action="store_true")
+    p.add_argument("--run-date", default=None)
+    p.add_argument("--out", required=True, type=Path)
+    p.set_defaults(func=cmd_compare_pairs)
     p = sub.add_parser("compare")
     p.add_argument("hits", nargs="+", type=Path)
     p.add_argument("--baseline", required=True, help="mode of the baseline rows, e.g. A0-none-max")
@@ -683,6 +882,12 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if getattr(args, "preprocess", None) == "birefnet" and not args.mask_dir:
         ap.error("--preprocess birefnet needs --mask-dir")
+    if args.cmd == "search":
+        asym = (args.query_emb, args.index_emb, args.label)
+        if any(asym) and not all(asym):
+            ap.error("--query-emb, --index-emb and --label go together")
+        if not any(asym) and not args.embeddings:
+            ap.error("search needs --embeddings or --query-emb/--index-emb/--label")
     args.func(args)
 
 

@@ -14,8 +14,9 @@ faiss = pytest.importorskip("faiss")
 
 from evaluation import image_search_eval  # noqa: E402
 from evaluation.image_backbone_eval import (  # noqa: E402
-    collapse_mean_to_products, compare, compare_markdown, crop_box, crop_on_white, diagnostics, holm, image_to_product,
-    mcnemar_exact, paired, search_rows,
+    QueryFromOtherSet, check_alignment, collapse_mean_to_products, compare, compare_markdown, compare_pairs,
+    compare_pairs_markdown, crop_box, crop_on_white, diagnostics, holm, image_to_product, load_asymmetric, main,
+    mcnemar_exact, paired, retained_share, search_rows,
 )
 
 
@@ -223,3 +224,128 @@ def test_rate_limit_sleeps_when_ahead_of_the_budget(monkeypatch):
     assert limit.wait(500) == 0.0                  # 1000 bytes after 2 s: under the rate
     assert slept == [pytest.approx(0.5)]
     assert ibe.RateLimit(None).wait(10 ** 9) == 0.0
+
+
+# ---- asymmetric crop (query vectors from one set, index from another) ------------------------------
+
+def _emb_dir(path, vectors: dict[int, list[float]], order=None, meta=None):
+    """Write an embedding dir like `embed` does (vectors.npy, ids.npy, index.faiss, embed.json)."""
+    import json
+    order = order or sorted(vectors)
+    path.mkdir(parents=True)
+    ids = np.array(order, dtype="int64")
+    mat = np.array([vectors[i] for i in order], dtype="float32")
+    faiss.normalize_L2(mat)
+    index = faiss.IndexIDMap2(faiss.IndexFlatIP(mat.shape[1]))
+    index.add_with_ids(mat, ids)
+    np.save(path / "vectors.npy", mat)
+    np.save(path / "ids.npy", ids)
+    faiss.write_index(index, str(path / "index.faiss"))
+    (path / "embed.json").write_text(json.dumps(meta or {"model": "m", "pretrained": "p", "weights_sha256": "s"}))
+    return path
+
+
+# "cropped" set: picture 4 (the query) now points at product 10's picture 1, not at product 20
+CROPPED = {1: [0.0, 1.0, 0.0], 2: [0.0, 0.0, 1.0], 3: [1.0, 0.0, 0.0], 4: [0.0, 1.0, 0.1]}
+
+
+def test_asymmetric_query_vector_comes_from_query_set_and_ranking_from_index_set(tmp_path):
+    q = _emb_dir(tmp_path / "none", VECTORS)
+    x = _emb_dir(tmp_path / "crop", CROPPED)
+    index = load_asymmetric(q, x)
+    assert isinstance(index, QueryFromOtherSet) and index.ntotal == 4
+    expect = np.array(VECTORS[4], dtype="float32") / np.linalg.norm(VECTORS[4])
+    assert index.reconstruct(4) == pytest.approx(expect, abs=1e-6)
+    # uncropped query [0.6, 0.8, 0] on the cropped index: picture 1 (0.8) > picture 3 (0.6) -> product 10 first
+    rows = image_search_eval.offline_rows([QUERY], index, MAPPING, None)
+    assert rows[0]["top5"].split(";")[0] == "10"
+    # symmetric on the uncropped set: product 20 first (truth)
+    rows = image_search_eval.offline_rows([QUERY], _index(VECTORS), MAPPING, None)
+    assert rows[0]["top5"].split(";")[0] == "20"
+
+
+def test_asymmetric_with_the_same_set_on_both_sides_equals_symmetric(tmp_path):
+    d = _emb_dir(tmp_path / "a", VECTORS)
+    sym = image_search_eval.offline_rows([QUERY], _index(VECTORS), MAPPING, None)
+    asym = image_search_eval.offline_rows([QUERY], load_asymmetric(d, d), MAPPING, None)
+    assert sym == asym
+
+
+def test_check_alignment_errors_clearly_on_mismatch():
+    check_alignment([1, 2, 3], [1, 2, 3], 4, 4, {"model": "m"}, {"model": "m"})
+    with pytest.raises(ValueError, match="id count"):
+        check_alignment([1, 2, 3], [1, 2], 4, 4)
+    with pytest.raises(ValueError, match="differ at row 1"):
+        check_alignment([1, 2, 3], [1, 3, 2], 4, 4)
+    with pytest.raises(ValueError, match="duplicate"):
+        check_alignment([1, 1, 3], [1, 1, 3], 4, 4)
+    with pytest.raises(ValueError, match="dimension"):
+        check_alignment([1, 2], [1, 2], 512, 1024)
+    with pytest.raises(ValueError, match="model differs"):
+        check_alignment([1, 2], [1, 2], 4, 4, {"model": "ViT-B-32"}, {"model": "marqo"})
+    with pytest.raises(ValueError, match="weights_sha256"):
+        check_alignment([1, 2], [1, 2], 4, 4, {"model": "m", "weights_sha256": "a"}, {"model": "m", "weights_sha256": "b"})
+
+
+def test_load_asymmetric_refuses_reordered_or_foreign_sets(tmp_path):
+    q = _emb_dir(tmp_path / "q", VECTORS)
+    with pytest.raises(ValueError, match="differ at row"):
+        load_asymmetric(q, _emb_dir(tmp_path / "rev", CROPPED, order=[4, 3, 2, 1]))
+    with pytest.raises(ValueError, match="model"):
+        load_asymmetric(q, _emb_dir(tmp_path / "other", CROPPED, meta={"model": "x", "pretrained": "p",
+                                                                         "weights_sha256": "s"}))
+    # ids.npy says one order, the index file holds another
+    bad = _emb_dir(tmp_path / "bad", CROPPED)
+    np.save(bad / "ids.npy", np.array([1, 2, 3, 4], dtype="int64"))
+    np.save(q / "ids.npy", np.array([1, 2, 3, 4], dtype="int64"))
+    faiss.write_index(_index({5: [1.0, 0, 0], 6: [0, 1.0, 0], 7: [0, 0, 1.0], 8: [1.0, 1.0, 0]}), str(bad / "index.faiss"))
+    with pytest.raises(ValueError, match="index.faiss ids"):
+        load_asymmetric(q, bad)
+
+
+def test_search_cli_asymmetric_writes_labelled_rows_and_needs_all_three_flags(tmp_path):
+    import csv
+    q = _emb_dir(tmp_path / "none", VECTORS)
+    x = _emb_dir(tmp_path / "crop", CROPPED)
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text("image_id,product_id\n" + "".join(f"{i},{p}\n" for i, p in MAPPING.items()))
+    queries = tmp_path / "queries.csv"
+    with queries.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(QUERY))
+        w.writeheader()
+        w.writerow(QUERY)
+    out = tmp_path / "hits.csv"
+    main(["search", "--manifest", str(manifest), "--queries", str(queries), "--query-emb", str(q),
+          "--index-emb", str(x), "--label", "C0-qnone-ibiref", "--aggregations", "max", "--out", str(out)])
+    rows = list(csv.DictReader(out.open()))
+    assert [r["mode"] for r in rows] == ["C0-qnone-ibiref-max"] and rows[0]["top5"].startswith("10")
+    with pytest.raises(SystemExit):
+        main(["search", "--manifest", str(manifest), "--queries", str(queries), "--query-emb", str(q),
+              "--out", str(out)])
+
+
+def test_retained_share():
+    assert retained_share(0.6, 0.4, 0.8)["share"] == pytest.approx(0.5)
+    assert retained_share(0.9, 0.4, 0.8)["share"] == pytest.approx(1.25)
+    assert retained_share(0.5, 0.4, 0.4)["share"] is None
+    assert retained_share(0.5, 0.4, 0.3)["share"] is None
+    assert retained_share(0.5, 0.40, 0.44, n=100)["unstable"] is True       # 4 queries
+    assert retained_share(0.5, 0.40, 0.45, n=100)["unstable"] is False      # 5 queries
+
+
+def test_compare_pairs_holm_per_family_and_markdown():
+    rows = [_row("q1", 0, 1, "A0-none-max", "2"), _row("q1", 1, 1, "B0-birefnet-max", "3"),
+            _row("q1", 1, 1, "C0-qnone-ibiref-max", "3")]
+    fam = {"primary": [("C0-qnone-ibiref-max", "A0-none-max"), ("C0-qnone-ibiref-max", "B0-birefnet-max")],
+           "secondary": [("C0-qnone-ibiref-max", "A0-none-max")]}
+    res = compare_pairs(rows, fam, QUERIES, PRODUCTS, [("C0-qnone-ibiref-max", "A0-none-max", "B0-birefnet-max")])
+    assert res["families"]["primary"]["holm_over"] == 4 and res["families"]["secondary"]["holm_over"] == 2
+    first = res["families"]["primary"]["pairs"][0]
+    assert first["top1"]["diff"] == 1.0 and "mcnemar_p_holm" in first["top5"]
+    assert res["retention"][0]["top1"]["share"] == pytest.approx(1.0)
+    assert res["retention"][0]["top5"]["share"] is None          # no top-5 gap to keep
+    assert set(res["configs"]) == {"A0-none-max", "B0-birefnet-max", "C0-qnone-ibiref-max"}
+    md = compare_pairs_markdown(res)
+    assert "Family `primary` (Holm over 4)" in md and "| C0-qnone-ibiref-max | A0-none-max | B0-birefnet-max | 100 % (gap < 5 queries) | — |" in md
+    with pytest.raises(ValueError, match="not in the hits"):
+        compare_pairs(rows, {"x": [("missing", "A0-none-max")]}, QUERIES, PRODUCTS)
