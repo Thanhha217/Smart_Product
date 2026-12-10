@@ -26,7 +26,7 @@ from evaluation.query_features import query_features
 
 log = logging.getLogger(__name__)
 
-MODES = ("faiss", "hybrid")
+MODES = ("faiss", "hybrid", "bge")      # bge: bge_retrieval.py (text queries only)
 DEFAULT_MODE = "faiss"
 HYBRID_POOL = 50                     # pool size used in the offline measurement
 PAGE_SIZE = 48                       # db-search maximum page size

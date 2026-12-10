@@ -13,6 +13,7 @@ from product_featurer import compute_features
 from product_searcher import _load_faiss, get_products_from_ids, get_similar_products_indices
 from explanation_generator import generate_ranking_explanations
 import hybrid_retrieval
+import bge_retrieval
 
 MAX_RELEVANT_PRODUCTS = 20
 from rrf import CARBON_RRF_WEIGHT, RRF_K, _ranks_from_scores, _rrf_fuse  # noqa: F401 (re-exported)
@@ -33,6 +34,19 @@ if RANKER_MODE == "hybrid":
     else:
         RANKER_MODE = "faiss"
         print(f"RANKER_MODE=hybrid but '{HYBRID_MODEL_PATH}' is missing: using the FAISS ranker")
+
+# RANKER_MODE=bge: bge-m3 + bge-reranker-v2-m3 first stage for text queries (bge_retrieval.py). Anything
+# missing at start (torch, a model, the index or its meta) leaves the FAISS ranker in place.
+BGE = None
+if RANKER_MODE == "bge":
+    try:
+        BGE = bge_retrieval.BgeRetriever(bge_retrieval.BgeConfig.from_env()).load()
+        print(f"RANKER_MODE=bge: {BGE.device} {BGE.dtype}, index {BGE.cfg.index_path} ({len(BGE.ids)} products), "
+              f"rerank top-{BGE.cfg.top_n}")
+    except Exception as exc:
+        RANKER_MODE = "faiss"
+        print(f"RANKER_MODE=bge but the bge first stage cannot start ({type(exc).__name__}: {exc}): "
+              "using the FAISS ranker")
 
 
 def _normalize_text(value):
@@ -97,6 +111,31 @@ def _query_hybrid(query, limit):
     return product_ids, reasons
 
 
+def _bge_documents(product_ids):
+    from product_searcher import engine
+    return bge_retrieval.documents_for(bge_retrieval.catalogue_rows(engine, product_ids))
+
+
+def _carbon_values(product_list):
+    """kg CO2e per candidate, read from product.co2e_kg (NaN when not estimated -> middle carbon rank)."""
+    return np.array([p.co2e_kg if p.co2e_kg is not None else np.nan for p in product_list], dtype=float)
+
+
+def _query_bge(query, limit, retriever=None):
+    """Text query, RANKER_MODE=bge: bge-m3 candidates reranked by bge-reranker-v2-m3; the first `limit`
+    in that order go through the CO2 RRF, as the first `limit` FAISS candidates do in the FAISS mode."""
+    retriever = retriever or BGE
+    product_list, relevance, info = bge_retrieval.rank_text_query(
+        retriever, query, limit, get_products_from_ids, _bge_documents)
+    print(f"bge: dense {info['dense']}, priced pool {info['pool']}, reranked {info['reranked']}")
+    if not product_list:
+        return [], []
+    fused_order = list(_rrf_fuse(relevance, _carbon_values(product_list)))
+    product_ids = [product_list[i].product_id for i in fused_order]
+    reasons = generate_ranking_explanations(query, [product_list[i] for i in fused_order[:4]])
+    return product_ids, reasons
+
+
 def _relevance(query, image_base64, product_list, query_distance):
     """Relevance score per candidate, before the CO2 RRF.
 
@@ -118,6 +157,12 @@ def query_ranking_system(query, limit, image_base64=None):
 
     if RANKER_MODE == "hybrid" and query and not image_base64:
         return _query_hybrid(query, limit)
+
+    if RANKER_MODE == "bge" and query and not image_base64:
+        try:
+            return _query_bge(query, limit)
+        except Exception as exc:   # model / index / database error: serve the FAISS ranking instead
+            print(f"bge first stage failed ({type(exc).__name__}: {exc}): FAISS ranker used for this query")
 
     text_embedding = None
     image_embedding = None

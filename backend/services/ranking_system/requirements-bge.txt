@@ -1,0 +1,5 @@
+# Only for RANKER_MODE=bge (bge_retrieval.py), installed when the image is built with WITH_BGE=1.
+# Versions of the offline evaluation (docs/research/text-embedding-eval.md §7) and of the GPU
+# measurement (docs/research/text-retrieval-integration.md). torch comes from TORCH_INDEX_URL.
+transformers==4.57.6
+sentence-transformers==5.7.0
