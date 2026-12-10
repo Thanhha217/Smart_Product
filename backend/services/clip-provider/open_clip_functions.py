@@ -8,6 +8,7 @@ import open_clip
 import requests
 import torch
 from PIL import Image
+from pathlib import Path
 
 import marqo_image
 
@@ -22,6 +23,37 @@ _load_lock = threading.Lock()
 torch.set_num_threads(int(os.environ.get("TORCH_NUM_THREADS", "4")))
 
 
+# ViT-B-32 laion2b_s34b_b79k weights, read from the read-only models mount when present, so a recreated
+# container does not download 605 MB from the HF Hub at startup (10/12/2026: 0.17 MB/s on the shared
+# link, /query and photo search down for ~3 min). sha256 = the HF blob of open_clip_model.safetensors in
+# laion/CLIP-ViT-B-32-laion2B-s34B-b79K. Missing file: fall back to the Hub tag (old behaviour).
+B32_WEIGHTS_SHA256 = "ac4f8c4b88af6d963118cbf40ad93176d092abbedfcb752601ae1866352656e6"
+B32_HUB_TAG = "laion2b_s34b_b79k"
+_b32_source = {"source": None}
+
+
+def b32_pretrained() -> str:
+    """Local weights path if OPENCLIP_B32_WEIGHTS points to a file with the pinned sha256, else the Hub tag.
+    A file with another sha256 is refused (logged), never loaded."""
+    path = os.environ.get("OPENCLIP_B32_WEIGHTS", "").strip()
+    if not path:
+        return B32_HUB_TAG
+    if not os.path.isfile(path):
+        print(f"OPENCLIP_B32_WEIGHTS {path} not found: ViT-B-32 from the HF Hub", flush=True)
+        return B32_HUB_TAG
+    got = marqo_image.sha256_file(Path(path))
+    if got != B32_WEIGHTS_SHA256:
+        print(f"OPENCLIP_B32_WEIGHTS {path} sha256 {got} != pinned {B32_WEIGHTS_SHA256}: "
+              f"ViT-B-32 from the HF Hub", flush=True)
+        return B32_HUB_TAG
+    return path
+
+
+def b32_source():
+    """'local' (models mount) or 'hub' once ViT-B-32 is loaded, None before."""
+    return _b32_source["source"]
+
+
 def _load_model():
     global _model, _preprocess, _tokenizer
     if _model is not None:
@@ -29,8 +61,10 @@ def _load_model():
     with _load_lock:
         if _model is not None:
             return
-        print("Loading OpenCLIP model...", flush=True)
-        model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
+        pretrained = b32_pretrained()
+        print(f"Loading OpenCLIP model ({'local file' if pretrained != B32_HUB_TAG else 'HF Hub'})...", flush=True)
+        model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained=pretrained)
+        _b32_source["source"] = "local" if pretrained != B32_HUB_TAG else "hub"
         model.eval()  # create_model_and_transforms returns the model in training mode
         _tokenizer = open_clip.get_tokenizer('ViT-B-32')
         _preprocess = preprocess
