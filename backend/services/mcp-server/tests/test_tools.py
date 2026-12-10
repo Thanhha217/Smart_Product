@@ -115,6 +115,55 @@ async def test_search_products_unknown_category_falls_back():
     assert out.structured["count"] == 2 and out.structured["notes"]
 
 
+def catalogue_card(pid, name, price, kg, slug="laptops", co2_category="laptop"):
+    return {"product_id": str(pid), "name": name, "category": slug, "co2_category": co2_category, "price_vnd": price,
+            "platform": "FPT Shop", "co2e_kg": kg, "co2e_source": "neighbor_average", "co2e_confidence": 0.5,
+            "green_score": 2.0, "product_url": f"https://shop/{pid}"}
+
+
+CATALOGUE_RESPONSE = {"total": 2, "items": [catalogue_card(40, "Laptop Acer Nitro 16", 44_990_000, 300.0),
+                                            catalogue_card(41, "MacBook Pro 14 M5", 52_990_000, 180.0)]}
+
+
+async def test_search_products_min_price_filters_without_catalogue_by_default():
+    rec = Recorder(DEFAULT_ROUTES)
+    out = await tools.search_products(make_api(rec), "laptop", category="laptop", min_price_vnd=15_000_000,
+                                      max_price_vnd=27_000_000)
+    assert [p["product_id"] for p in out.structured["products"]] == ["1", "2"]
+    assert out.structured["filters"]["min_price_vnd"] == 15_000_000
+    assert [c.url.path for c in rec.calls] == ["/query"]            # catalogue is opt-in: old behaviour kept
+
+
+async def test_search_products_catalogue_tops_up_with_db_filters():
+    rec = Recorder({**DEFAULT_ROUTES, ("GET", "/api/search"): CATALOGUE_RESPONSE})
+    out = await tools.search_products(make_api(rec), "laptop tầm 50 triệu", category="laptop",
+                                      min_price_vnd=40_000_000, max_price_vnd=60_000_000, catalogue=True)
+    products = out.structured["products"]
+    assert [p["product_id"] for p in products] == ["40", "41"]       # nothing of /query fits 40-60M
+    assert all(p["retrieval"] == "catalogue" and p["category"] == "laptop" for p in products)
+    search = rec.calls[1]
+    assert search.url.path == "/api/search"
+    assert search.url.params["category"] == "laptops" and search.url.params["has_price"] == "true"
+    assert float(search.url.params["min_price"]) == 40_000_000 and float(search.url.params["max_price"]) == 60_000_000
+    assert out.structured["notes"] and "52.990.000 đ" in out.text
+
+
+async def test_search_products_catalogue_not_needed_when_enough_results():
+    rec = Recorder({**DEFAULT_ROUTES, ("GET", "/api/search"): CATALOGUE_RESPONSE})
+    out = await tools.search_products(make_api(rec), "laptop", limit=2, catalogue=True)
+    assert out.structured["count"] == 2 and [c.url.path for c in rec.calls] == ["/query"]
+
+
+async def test_search_products_rejects_inverted_price_range():
+    with pytest.raises(ValueError):
+        await tools.search_products(make_api(Recorder(DEFAULT_ROUTES)), "laptop", min_price_vnd=9, max_price_vnd=5)
+
+
+def test_catalogue_slug():
+    assert tools.catalogue_slug("laptop") == "laptops" and tools.catalogue_slug("computer_monitor") == "monitors"
+    assert tools.catalogue_slug("Smartphone") == "smartphones" and tools.catalogue_slug("refrigerator") is None
+
+
 async def test_search_rejects_empty_query():
     with pytest.raises(ValueError):
         await tools.search_products(make_api(Recorder(DEFAULT_ROUTES)), "  ")
@@ -217,6 +266,19 @@ async def test_call_tool_over_protocol(mocked_gateway):
         assert not result.is_error
         assert result.structured_content["count"] == 2
         assert "kg CO₂e" in result.content[0].text
+
+
+async def test_search_products_new_parameters_over_protocol(mocked_gateway):
+    mocked_gateway.routes[("GET", "/api/search")] = CATALOGUE_RESPONSE
+    async with Client(main.build_server()) as client:
+        listed = {t.name: t for t in (await client.list_tools()).tools}
+        props = listed["search_products"].input_schema["properties"]
+        assert "min_price_vnd" in props and "catalogue" in props
+        assert set(listed["search_products"].input_schema.get("required", [])) == {"query"}
+        result = await client.call_tool("search_products", {"query": "laptop", "category": "laptop",
+                                                            "min_price_vnd": 40_000_000, "catalogue": True})
+        assert not result.is_error
+        assert [p["product_id"] for p in result.structured_content["products"]] == ["40", "41"]
 
 
 async def test_rate_limit_over_protocol(mocked_gateway, monkeypatch):

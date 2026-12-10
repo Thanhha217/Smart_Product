@@ -73,6 +73,32 @@ const S = {
     vi: "Hệ thống không tự bỏ điều kiện nào. Bạn có thể nới một điều kiện bên dưới, hoặc đổi từ khóa.",
   },
   "search.relax": { en: "Remove {what} → {n} products", vi: "Bỏ {what} → {n} sản phẩm" },
+  // db-search widened the typed words by itself (understood.relaxed)
+  "search.relaxed.noExact": { en: "No product name contains every word of “{q}”.", vi: "Không có tên sản phẩm nào chứa đủ mọi từ của “{q}”." },
+  "search.relaxed.fewExact": {
+    en: "Only {n} products contain every word of “{q}”; they come first.",
+    vi: "Chỉ {n} sản phẩm chứa đủ mọi từ của “{q}”; các sản phẩm này đứng đầu.",
+  },
+  "search.relaxed.fewExactOne": {
+    en: "Only 1 product contains every word of “{q}”; it comes first.",
+    vi: "Chỉ 1 sản phẩm chứa đủ mọi từ của “{q}”; sản phẩm này đứng đầu.",
+  },
+  "search.relaxed.someWords": {
+    en: "Showing results for {scope} that contain some of the words, the most words first.",
+    vi: "Đang hiện kết quả {scope} chứa một phần các từ, sản phẩm khớp nhiều từ nhất đứng trước.",
+  },
+  "search.relaxed.specRow": {
+    en: "Showing results for {scope} whose spec table from the shop has a line with {words}.",
+    vi: "Đang hiện kết quả {scope} có một dòng thông số của sàn chứa {words}.",
+  },
+  "search.relaxed.noWords": {
+    en: "None of these words is in a product name here: showing all results for {scope}.",
+    vi: "Không tên sản phẩm nào ở đây có các từ này: đang hiện mọi kết quả {scope}.",
+  },
+  "search.relaxed.found": { en: "Found: {words}.", vi: "Có: {words}." },
+  "search.relaxed.notFound": { en: "No exact match for {words}.", vi: "Không có kết quả khớp cho {words}." },
+  "search.relaxed.ignored": { en: "Not used as name words: {words}.", vi: "Không dùng làm từ trong tên: {words}." },
+  "search.relaxed.scopeAll": { en: "this search", vi: "cho câu tìm này" },
   "search.tryExamples": { en: "Try", vi: "Thử" },
   "search.loadError": { en: "Search is unavailable right now", vi: "Chức năng tìm kiếm đang tạm gián đoạn" },
   "search.loadErrorBody": {

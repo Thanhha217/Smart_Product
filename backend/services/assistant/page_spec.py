@@ -167,6 +167,8 @@ def fill_text(text: str, values: dict[str, str], allowed_literals: Iterable[str]
         # the percentage value already ends in "%": "{{stats.greener_than_pct}}%" must not print "49%%"
         filled = re.sub(r"%\s*%", "%", _PLACEHOLDER.sub(sub, sentence))
         filled = _CO2.sub(lambda m: "CO₂" + (m.group(1) or ""), filled)
+        if "{{" in filled or "}}" in filled:   # a placeholder of another shape ("{{understood.price.max_vnd}}")
+            unknown = True
         if unknown or re.search(r"[0-9]", low):
             failures += 1
             print(f"assistant: dropped a sentence ({'unknown placeholder' if unknown else 'hand-written number'}): "

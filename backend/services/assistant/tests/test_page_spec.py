@@ -20,6 +20,13 @@ def test_unknown_placeholder_is_dropped():
     assert text == "" and failures == 1
 
 
+def test_placeholder_of_another_shape_is_dropped_not_printed():
+    # gpt-4o on staging, 09/12/2026: "{{understood.price.max_vnd}}" (three parts) was printed as it was
+    text, failures = ps.fill_text("Dưới {{understood.price.max_vnd}} đ, {{p1.name}} tốt nhất. Nên chọn {{p1.name}}.",
+                                  {"p1.name": "Lenovo Tab One"})
+    assert text == "Nên chọn Lenovo Tab One." and failures == 1
+
+
 def test_digits_inside_product_names_and_question_are_allowed():
     text, failures = ps.fill_text("iPhone 15 là lựa chọn tốt.", {}, allowed_literals=["Điện thoại iPhone 15 128GB", "iPhone 15"])
     assert failures == 0 and text.startswith("iPhone 15")

@@ -1,0 +1,52 @@
+# Find page (GET /api/search) zero-result evaluation: the 39 in-scope + 9 out-of-scope T18 queries.
+# Copied unchanged from backend/services/ranking_system/evaluation/t18_query_categories.tsv
+# (branch feature/t18-text-search-eval, commit 204cbc3); intended category written before labelling.
+query	category
+máy tính xách tay giá rẻ	laptop
+điện thoại samsung chính hãng	phone
+máy tính bảng học sinh	tablet
+laptop đồ họa mỏng nhẹ	laptop
+điện thoại dung lượng lớn	phone
+máy tính bảng cũ thanh lý	tablet
+laptop văn phòng dell	laptop
+điện thoại chụp ảnh quay phim tốt	phone
+máy tính xách tay core i7	laptop
+tai nghe gaming có mic	headphones
+smartwatch đo huyết áp	watch
+iphone bản quốc tế	phone
+samsung s24 ultra trả góp	phone
+gaming phone cấu hình cao	phone
+laptop màn hình oled	laptop
+máy tính bảng pin trâu	tablet
+laptop gaming	laptop
+cheap gaming laptop	laptop
+iphone 16 pro max	phone
+ipad pro m4	tablet
+macbook air m3 16gb	laptop
+samsung galaxy tab	tablet
+nubia gaming phone	phone
+asus tuf gaming a15	laptop
+sony wireless headphones	headphones
+4k monitor for macbook	monitor
+refurbished ipad	tablet
+budget smartphone	phone
+laptop rtx 4060	laptop
+noise cancelling earbuds	headphones
+premium flagship smartphone	phone
+màn hình 27 inch 2K cho đồ họa	monitor
+màn hình gaming 144Hz giá rẻ	monitor
+đồng hồ thông minh theo dõi giấc ngủ	watch
+apple watch series 10	watch
+tai nghe chống ồn sony	headphones
+tai nghe bluetooth nhét tai dưới 1 triệu	headphones
+samsung galaxy tab s9	tablet
+điện thoại xiaomi dưới 5 triệu	phone
+phụ kiện điện thoại giá sỉ	out_of_scope
+loa bluetooth bass mạnh	out_of_scope
+bao da ipad air	out_of_scope
+gậy tripod chụp ảnh điện thoại	out_of_scope
+anker power bank	out_of_scope
+mechanical gaming keyboard	out_of_scope
+usb c hub for laptop	out_of_scope
+portable ssd 1tb	out_of_scope
+tempered glass screen protector	out_of_scope

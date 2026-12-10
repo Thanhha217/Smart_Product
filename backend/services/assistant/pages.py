@@ -16,7 +16,9 @@ import requests
 import data_client
 import intent
 import llm_provider
+import mcp_agent
 import page_spec as ps
+import price_intent
 from green import parse_specs
 from green.co2_formula import CATEGORY_PARAMS, estimate_savings
 from green.explain import explain
@@ -81,31 +83,81 @@ def _parent_price_cap(parent: dict | None) -> float | None:
     return min(prices) if prices else None
 
 
-def retrieve(question: str, plan, parent: dict | None = None) -> dict[str, Any]:
+def _search_card(item: dict) -> dict:
+    """db-search item (POST /products-from-ids) -> the search-card fields intent.rank reads."""
+    c = data_client.card(item)
+    slug = next((k for k, v in intent.CATEGORY_TO_CO2.items() if v == c.get("category")), None)
+    return {"product_id": c["product_id"], "name": c.get("name"), "price_vnd": c.get("price_vnd"),
+            "co2e_kg": c.get("co2e_kg"), "category": slug}
+
+
+def _distance_to(price: float, lo: float | None, hi: float | None) -> float:
+    if lo is not None and price < lo:
+        return lo - price
+    if hi is not None and price > hi:
+        return price - hi
+    return 0.0
+
+
+def _price_request(question: str, plan, understood: dict) -> price_intent.PriceIntent:
+    """Price bounds: the question's own words first (price_intent, deterministic), then db-search's parse,
+    then the plan (model or MCP tool arguments)."""
+    found = price_intent.parse_price(question)
+    order = found.order or getattr(plan, "price_order", None) or None
+    if found.kind:
+        found.order = order
+        return found
+    lo, hi = understood.get("min_price"), understood.get("max_price")
+    if lo is None and hi is None:
+        target = getattr(plan, "price_target_vnd", None)
+        if target:
+            return price_intent.PriceIntent(kind="around", target_vnd=float(target), order=order)
+        lo, hi = getattr(plan, "min_price_vnd", None), plan.budget_max_vnd
+    if lo is not None and hi is not None:
+        kind = "range"
+    else:
+        kind = "max" if hi is not None else "min" if lo is not None else None
+    return price_intent.PriceIntent(kind=kind, min_vnd=lo, max_vnd=hi, order=order)
+
+
+def retrieve(question: str, plan, parent: dict | None = None, extra_ids: list[str] | None = None) -> dict[str, Any]:
     """Candidates for the page, best first, and what was understood.
 
-    1. db-search reads category / brand / budget / low-CO2 intent from the question (GET /search
-       `understood`); the plan (model or keywords) only fills a missing category or budget.
+    1. db-search reads category / brand / low-CO2 intent from the question (GET /search `understood`); the
+       plan (model, MCP tool arguments or keywords) only fills a missing category. Price: price_intent reads
+       the question's words first ("tầm 50 triệu" = around, "dưới" = max, "trên" = min, "từ X đến Y" = range),
+       then db-search's parse, then the plan.
     2. A category the catalogue does not carry -> no product (`unsupported`), never another category.
     3. "so sánh A và B" -> each named product looked up by name; names not in the database are listed.
-    4. Otherwise every priced product of the category (and brand / budget) is ranked by intent.rank:
+    4. Otherwise every priced product of the category (and brand / price bounds) is ranked by intent.rank:
        hard needs from the spec table filter, soft needs reorder, lowest CO2 first otherwise.
-       Nothing within budget -> the same request without the budget, cheapest first (`relaxed`).
+       "Around X": products within X ± 20 % (then ± 35 %, ± 50 % when empty), ordered by closeness to X in
+       steps of 5 % of X, intent.rank's order (needs, then lowest CO2) inside a step; nothing within ± 50 %
+       -> the closest prices (`relaxed` = ["price"]). Max / min / range with nothing inside -> the same
+       request without the price, closest to the asked range first (`relaxed` = ["budget"] for a maximum
+       only, as before, ["price"] otherwise). "rẻ nhất" / "cao cấp nhất" order by price.
     5. No category at all (or db-search /search unreachable) -> the old free-text search (/query),
-       priced products within budget only.
+       priced products within the price bounds only.
+    `extra_ids`: products an MCP tool returned to the model; they join the pool and pass the same checks
+    (category, price, needs) before ranking. `mcp_matched` lists the final candidates the tools also returned.
     """
     needs = intent.parse_needs(question)
     out: dict[str, Any] = {"items": [], "specs": {}, "warnings": [], "mode": "structured", "category": None,
                            "brand": None, "max_price": None, "min_price": None, "needs": needs.labels(),
-                           "relaxed": [], "unsupported": None, "compare_missing": []}
+                           "relaxed": [], "unsupported": None, "compare_missing": [], "price": None,
+                           "price_band": None, "mcp_matched": []}
+    extra_ids = [str(i) for i in dict.fromkeys(extra_ids or []) if str(i).isdigit()]
     try:
         u = data_client.understand(question)
     except (requests.RequestException, ValueError) as error:
         print(f"assistant: db-search /search unavailable ({error.__class__.__name__}), free-text search", flush=True)
         u = {}
     category = u.get("category") or (plan.category_slug if plan.category_slug in intent.CATEGORY_TO_CO2 else None)
-    out.update(category=category, brand=u.get("brand"), min_price=u.get("min_price"),
-               max_price=u.get("max_price") or plan.budget_max_vnd)
+    price = _price_request(question, plan, u)
+    if price.order == "price_asc":
+        needs.cheapest = True
+    out.update(category=category, brand=u.get("brand"), min_price=price.min_vnd, max_price=price.max_vnd,
+               price=price.to_dict())
     if u.get("unsupported"):
         out.update(unsupported=u["unsupported"], mode="unsupported")
         out["warnings"].append("unsupported_category")
@@ -127,31 +179,81 @@ def retrieve(question: str, plan, parent: dict | None = None) -> dict[str, Any]:
         chosen.sort(key=lambda c: (c.get("co2e_kg") is None, c.get("co2e_kg") or 0))
         out["specs"] = data_client.specs_many([c["product_id"] for c in chosen])
         out["items"] = data_client.products([c["product_id"] for c in chosen])
+        out["mcp_matched"] = [c["product_id"] for c in chosen if c["product_id"] in extra_ids]
         return out
 
+    extra_items = data_client.products(extra_ids) if extra_ids else []
+
+    def price_ok(p, lo, hi):
+        return bool(p) and (lo is None or p >= lo) and (hi is None or p <= hi)
+
     if not category or not u:
-        items = data_client.search(plan.search_query)
-        budget = out["max_price"]
-        out["items"] = [i for i in items if ((i.get("product") or {}).get("final_price") or 0) > 0
-                        and (not budget or i["product"]["final_price"] <= budget)]
+        lo, hi = price.min_vnd, price.max_vnd
+        if price.kind == "around":
+            lo, hi = price.band(price_intent.AROUND_STEPS[-1])
+        items, seen = [], set()
+        for i in extra_items + data_client.search(plan.search_query):
+            pid = str((i.get("product") or {}).get("id"))
+            if pid not in seen and price_ok((i.get("product") or {}).get("final_price"), lo, hi):
+                seen.add(pid)
+                items.append(i)
+        if price.kind == "around":
+            items.sort(key=lambda i: price_intent.closeness(i["product"]["final_price"], price.target_vnd))
+        elif price.order:
+            items.sort(key=lambda i: i["product"]["final_price"], reverse=price.order == "price_desc")
+        out["items"] = items
+        out["mcp_matched"] = [pid for pid in (str(i["product"]["id"]) for i in items[:MAX_CANDIDATES]) if pid in extra_ids]
         out["mode"] = "semantic"
         return out
 
     cap = _parent_price_cap(parent) if needs.cheaper else None
+    extra_cards = [c for c in map(_search_card, extra_items) if c["category"] == category]
 
-    def ranked(max_price):
-        cards = data_client.browse(category, out["brand"], out["min_price"], max_price)
+    def ranked(lo, hi):
+        cards = data_client.browse(category, out["brand"], lo, hi)
+        have = {c["product_id"] for c in cards}
+        # MCP results must fit the same category and price; the brand filter is db-search's, applied by name there
+        cards += [c for c in extra_cards if c["product_id"] not in have and price_ok(c["price_vnd"], lo, hi)
+                  and not out["brand"]]
         specs = data_client.specs_many([c["product_id"] for c in cards]) if intent.spec_needed(needs) else {}
         result, info = intent.rank(cards, specs, needs, bool(u.get("eco")), cap)
         return result, specs, info
 
-    result, specs, info = ranked(out["max_price"])
-    if not result and out["max_price"]:
-        result, specs, info = ranked(None)
-        result.sort(key=lambda c: c["price_vnd"])
-        if result:
-            out["relaxed"].append("budget")
-            out["warnings"].append("over_budget_alternatives")
+    if price.kind == "around":
+        result = []
+        for step in price_intent.AROUND_STEPS:
+            lo, hi = price.band(step)
+            result, specs, info = ranked(lo, hi)
+            if result:
+                out["price_band"] = {"min_vnd": lo, "max_vnd": hi, "pct": round(step * 100),
+                                     "widened": step != price_intent.AROUND_STEPS[0], "count": len(result)}
+                out.update(min_price=lo, max_price=hi)
+                # closeness to X first (5 % steps), intent.rank's order (needs, lowest CO2) inside a step
+                result.sort(key=lambda c: price_intent.closeness(c["price_vnd"], price.target_vnd))
+                break
+        if not result:
+            result, specs, info = ranked(None, None)
+            result.sort(key=lambda c: abs(c["price_vnd"] - price.target_vnd))
+            lo, hi = price.band(price_intent.AROUND_STEPS[-1])
+            out["price_band"] = {"min_vnd": lo, "max_vnd": hi, "pct": round(price_intent.AROUND_STEPS[-1] * 100),
+                                 "widened": True, "count": 0}
+            if result:
+                out["relaxed"].append("price")
+                out["warnings"].append("outside_price_range")
+    else:
+        result, specs, info = ranked(price.min_vnd, price.max_vnd)
+        if not result and (price.min_vnd is not None or price.max_vnd is not None):
+            result, specs, info = ranked(None, None)
+            result.sort(key=lambda c: (_distance_to(c["price_vnd"], price.min_vnd, price.max_vnd), c["price_vnd"]))
+            if result:
+                if price.min_vnd is None:
+                    out["relaxed"].append("budget")
+                    out["warnings"].append("over_budget_alternatives")
+                else:
+                    out["relaxed"].append("price")
+                    out["warnings"].append("outside_price_range")
+    if price.order and not out["relaxed"]:
+        result.sort(key=lambda c: c["price_vnd"], reverse=price.order == "price_desc")
     for missing in info.get("no_spec_data", []):
         out["warnings"].append(f"no_spec_data:{missing}")
     top = [c["product_id"] for c in result[:MAX_CANDIDATES]]
@@ -160,6 +262,7 @@ def retrieve(question: str, plan, parent: dict | None = None) -> dict[str, Any]:
         specs = {**specs, **data_client.specs_many(extra)}
     out["specs"] = {pid: specs[pid] for pid in top if pid in specs}
     out["items"] = data_client.products(top)
+    out["mcp_matched"] = [pid for pid in top if pid in extra_ids]
     return out
 
 
@@ -176,6 +279,32 @@ def notice_text(found: dict, lang: str) -> str:
         names = ", ".join(f"“{n}”" for n in found["compare_missing"])
         return (f"Không tìm thấy {names} trong dữ liệu hiện có." if vi else
                 f"{names} could not be found in the current catalogue.")
+    price = found.get("price") or {}
+    band = found.get("price_band")
+    if price.get("kind") == "around" and band:
+        t = ps.fmt_price(price.get("target_vnd"), lang)
+        lo, hi = ps.fmt_price(band["min_vnd"], lang), ps.fmt_price(band["max_vnd"], lang)
+        first = round(price_intent.AROUND_STEPS[0] * 100)
+        if "price" in found.get("relaxed", []):
+            return (f"Không có {label} nào khớp yêu cầu với giá trong khoảng ±{band['pct']} % quanh {t} ({lo} – {hi}); "
+                    f"dưới đây là các lựa chọn có giá gần {t} nhất." if vi else
+                    f"No {label} matching the request costs within ±{band['pct']}% of {t} ({lo} – {hi}); "
+                    f"these are the closest in price.")
+        if band.get("widened"):
+            return (f"Không có {label} nào khớp yêu cầu với giá trong khoảng ±{first} % quanh {t}; đã nới khoảng giá thành "
+                    f"±{band['pct']} % ({lo} – {hi}): có {band['count']} lựa chọn." if vi else
+                    f"No {label} matching the request costs within ±{first}% of {t}; the price band was widened to "
+                    f"±{band['pct']}% ({lo} – {hi}): {band['count']} found.")
+        if found.get("items"):
+            return (f"Có {band['count']} {label} khớp yêu cầu với giá trong khoảng {lo} – {hi} (±{band['pct']} % quanh {t})."
+                    if vi else f"{band['count']} {label} matching the request cost {lo} – {hi} (±{band['pct']}% around {t}).")
+    if "price" in found.get("relaxed", []):
+        lo, hi = price.get("min_vnd"), price.get("max_vnd")
+        asked = (f"từ {ps.fmt_price(lo, lang)} đến {ps.fmt_price(hi, lang)}" if vi else
+                 f"between {ps.fmt_price(lo, lang)} and {ps.fmt_price(hi, lang)}") if hi is not None else \
+                (f"từ {ps.fmt_price(lo, lang)} trở lên" if vi else f"{ps.fmt_price(lo, lang)} or more")
+        return (f"Không có {label} nào khớp yêu cầu với giá {asked}; dưới đây là các lựa chọn có giá gần nhất." if vi else
+                f"No {label} matching the request costs {asked}; these are the closest in price.")
     if "budget" in found.get("relaxed", []):
         budget = ps.fmt_price(found.get("max_price"), lang)
         return (f"Không có {label} nào khớp yêu cầu với giá đến {budget}; dưới đây là các lựa chọn khớp yêu cầu có giá thấp nhất."
@@ -183,7 +312,18 @@ def notice_text(found: dict, lang: str) -> str:
     if found.get("mode") != "semantic" and not found.get("items"):
         return (f"Không tìm thấy {label} nào khớp với yêu cầu trong dữ liệu hiện có." if vi else
                 f"No {label} in the current catalogue matches the request.")
+    if price.get("order") == "price_desc" and found.get("items"):
+        return "Xếp theo giá, cao nhất trước." if vi else "Sorted by price, highest first."
     return ""
+
+
+def _agent_meta(run, mcp_error: str | None, found: dict) -> dict:
+    """page.meta: which MCP tools the model called, how many of the final candidates they returned, tokens."""
+    out: dict[str, Any] = {"tools": run.calls if run else [], "mcp_matched": found.get("mcp_matched", []),
+                           "llm_usage": llm_provider.usage()}
+    if mcp_error:
+        out["mcp_error"] = mcp_error
+    return out
 
 
 def build_page(message: str, lang: str, store: Store, parent_id: str | None = None,
@@ -199,11 +339,23 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
     parent_page = store.get_page(parent_id) if parent_id else None
     if parent_page:
         question = f"{parent_page['query']} — {message}"
-    plan, plan_model = plan_fn(question)
+    llm_provider.reset_usage()
+    agent_run, mcp_error = None, None
+    if mcp_agent.enabled():
+        # the model calls the MCP server's read-only tools; its plan comes from the question's words + tool arguments
+        try:
+            agent_run = mcp_agent.tool_round(question)
+            plan, plan_model = mcp_agent.plan_from(question, agent_run), llm_provider.model_label()
+        except Exception as error:  # MCP down, timeout, model error: the structured path below, as before
+            mcp_error = error.__class__.__name__
+            print(f"assistant: MCP tool round failed ({mcp_error}: {error})", flush=True)
+            agent_run = None
+    if agent_run is None:
+        plan, plan_model = plan_fn(question)
     if plan_model == "rule-based":
         warnings.append("llm_unavailable")
 
-    found = retrieve(question, plan, parent_page)
+    found = retrieve(question, plan, parent_page, agent_run.product_ids if agent_run else None)
     warnings += found["warnings"]
     items = found["items"]
     by_id = {data_client.card(i)["product_id"]: i for i in items}
@@ -227,13 +379,17 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
                      "budget_max_vnd": found["max_price"], "min_price_vnd": found["min_price"],
                      "brand": found["brand"], "needs": found["needs"], "retrieval": found["mode"],
                      "relaxed": found["relaxed"], "unsupported": found["unsupported"],
-                     "compare_missing": found["compare_missing"]}}
+                     "compare_missing": found["compare_missing"],
+                     "price_target_vnd": (found.get("price") or {}).get("target_vnd"),
+                     "price_kind": (found.get("price") or {}).get("kind"),
+                     "price_order": (found.get("price") or {}).get("order"),
+                     "price_band": found.get("price_band")}}
     notice = notice_text(found, lang)
     if not cards:
         page = {**base, "summary": notice or {"vi": "Không tìm thấy sản phẩm phù hợp."}.get(lang, "No matching product found."),
                 "products": {}, "sections": [], "warnings": warnings,
                 "meta": {"model": plan_model, "latency_ms": int((time.monotonic() - started) * 1000),
-                         "number_check_failures": 0}}
+                         "number_check_failures": 0, **_agent_meta(agent_run, mcp_error, found)}}
         store.save_page(page)
         return page
 
@@ -253,8 +409,15 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
                        "specs": cards[pid].get("key_specs") or {}}
                       for a, pid in alias_map.items()]
         # name -> printed text, so the model sees which placeholder stands for which figure
-        layout = compose_fn(message if not parent_id else question, lang, candidates, stats, savings,
-                            {k: values[k] for k in sorted(values)})
+        request = {"category": found["category"], "brand": found["brand"], "price": found.get("price"),
+                   "price_band": found.get("price_band"), "relaxed": found["relaxed"], "needs": found["needs"]}
+        shown = {k: values[k] for k in sorted(values)}
+        if agent_run is not None:
+            layout = mcp_agent.compose(agent_run, assistant_llm.compose_user(
+                message if not parent_id else question, lang, candidates, stats, savings, shown, request))
+        else:
+            layout = compose_fn(message if not parent_id else question, lang, candidates, stats, savings, shown,
+                                request=request)
         model_used = llm_provider.model_label()
     except Exception as error:
         print(f"assistant: layout via rules ({error.__class__.__name__}: {error})", flush=True)
@@ -295,6 +458,10 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
             text = ps.fill_text(raw, values, literals)[0]
             if text:
                 reasons[alias_map[alias]] = text
+    if (found.get("price") or {}).get("order") and cards:
+        # "cao cấp nhất" / "rẻ nhất": the order the shopper asked for is the server's, not the model's
+        recommended = list(cards)[:3]
+        focus = recommended[0]
     if failures:
         warnings.append("number_check_failed")
 
@@ -306,10 +473,17 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
     related_cards = [data_client.card(i) for i in (related or {}).get("items", [])]
     alt = (related or {}).get("greener_alternative")
     alt_card = data_client.card(alt) if alt else None
-    # the shopper's budget also holds for the "related" strip; a product without a price is never suggested
-    budget = found["max_price"]
-    related_cards = [c for c in related_cards if c.get("price_vnd") and (not budget or c["price_vnd"] <= budget)]
-    if alt_card and not (alt_card.get("price_vnd") and (not budget or alt_card["price_vnd"] <= budget)):
+    # the shopper's price bounds (budget, floor, "around" band) also hold for the "related" strip, unless the page
+    # already had to show products outside a floor / band (relaxed "price"); a product without a price is never suggested
+    budget, floor = found["max_price"], found["min_price"]
+    if "price" in found["relaxed"]:
+        budget = floor = None
+
+    def fits(c):
+        return bool(c.get("price_vnd")) and (not budget or c["price_vnd"] <= budget) and \
+            (floor is None or c["price_vnd"] >= floor)
+    related_cards = [c for c in related_cards if fits(c)]
+    if alt_card and not fits(alt_card):
         alt_card = None
 
     lifecycles = {pid: e["lifecycle"] for pid, e in explained.items()}
@@ -345,7 +519,7 @@ def build_page(message: str, lang: str, store: Store, parent_id: str | None = No
     page = {**base, "summary": summary, "products": products, "sections": sections,
             "warnings": sorted(set(warnings)),
             "meta": {"model": model_used if layout else "rule-based", "latency_ms": int((time.monotonic() - started) * 1000),
-                     "number_check_failures": failures}}
+                     "number_check_failures": failures, **_agent_meta(agent_run, mcp_error, found)}}
     store.save_page(page)
     print(f"assistant page {page_id}: q={message!r} latency={page['meta']['latency_ms']}ms "
           f"failures={failures} model={page['meta']['model']}", flush=True)

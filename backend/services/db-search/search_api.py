@@ -5,6 +5,16 @@ GET /search?q=&category=&brand=&platform=&min_price=&max_price=&has_co2=&co2_sou
 * q is parsed (search_query.parse_query): category / brand / budget / low-CO2 intent written in
   the text become filters and are returned in `understood`; the rest must ALL appear in the
   product name (accent- and case-insensitive, Postgres unaccent).
+* relax=true (the Find page sends it; the assistant and other callers do not, so their results are
+  unchanged): when fewer than MIN_EXACT products contain every word, the query has a category or a
+  brand and does not ask for an accessory, the search widens itself by one explainable rule and says
+  so in `understood.relaxed`:
+    - "some_words": products of that category / brand whose name contains at least one of the words
+      as a whole word; exact matches first, then the number of words found, then the usual order;
+    - "no_words": none of the words is in any name there -> every product of that category / brand,
+      in the usual order.
+  Budget, brand, category and the other filters are never dropped automatically. No product id is
+  boosted: the order is match quality, then the existing relevance / CO2 / price order.
 * A category the catalogue does not carry is returned in `unsupported` with zero items:
   it is never swapped for another category.
 * Missing data stays missing: a price of 0 in the database means "no price" (price_vnd = null,
@@ -47,6 +57,8 @@ SORTS = {
 }
 CO2_SOURCES = ("manufacturer", "neighbor_average", "category_model", "lifecycle_formula", "eeio_price", "llm_estimate")
 MAX_PAGE_SIZE = 48
+# fewer exact matches than this (the first row of results / the T18 top-10) and relax=true -> widen
+MIN_EXACT = 10
 # Shops file accessories under the device category (a screen protector under laptops), so the
 # CO2 computed for the category does not apply to them. Product titles start with the item type.
 ACCESSORY_RE = (r"^(dan man hinh|mieng dan|op lung|bao da|cap |sac |cu sac|adapter|hub |tui |balo|ba lo|phu kien|"
@@ -91,16 +103,103 @@ def _conditions(f: dict) -> tuple[list[str], dict]:
     if f.get("has_specs"):
         # the shop's spec table was read for it (T7); before T7 the table does not exist: nothing has specs
         where.append(HAS_SPECS_SQL if f.get("_spec_table") else "FALSE")
+    if f.get("_ids") is not None:
+        where.append("p.id = ANY(:only_ids)")
+        params["only_ids"] = list(f["_ids"])
     if f.get("co2_source"):
         where.append("p.co2e_source = :co2_source")
         params["co2_source"] = f["co2_source"]
     if not f.get("include_accessories"):
         where.append("unaccent(lower(btrim(p.name))) !~ :acc_re")
         params["acc_re"] = ACCESSORY_RE
-    for i, term in enumerate(f.get("terms") or []):
-        where.append(f"unaccent(lower(p.name)) LIKE :t{i}")
-        params[f"t{i}"] = f"%{term}%"
+    terms = f.get("terms") or []
+    mode = f.get("term_mode") or "all"
+    if terms and mode == "all":
+        for i, term in enumerate(terms):
+            where.append(f"unaccent(lower(p.name)) LIKE :t{i}")
+            params[f"t{i}"] = f"%{term}%"
+    elif terms and mode in ("any", "words"):
+        # "any": every exact match, plus products with at least one of the words as a whole word in
+        # the name, or with a shop spec row holding every word; "words": the last two only (used to
+        # report which words were found)
+        names, specs, p_extra = _word_sql(terms, f.get("spec_ids") or [])
+        parts = names + specs
+        if mode == "any":
+            exact, params_e = _exact_sql(terms)
+            parts = [exact] + parts
+            params.update(params_e)
+        where.append("(" + (" OR ".join(parts) or "FALSE") + ")")
+        params.update(p_extra)
+    # mode "none": the words are not required
     return where, params
+
+
+# A word used by the widening: 3+ characters or a digit. Shorter Vietnamese syllables collide once
+# accents are folded ("đo" measure / "đỏ" red / "đồ", "ồn" / "on") and say little alone.
+RELAX_WORD_MIN_LEN = 3
+
+
+def relax_word(term: str) -> bool:
+    return len(term) >= RELAX_WORD_MIN_LEN or any(ch.isdigit() for ch in term)
+
+
+def _word_re(term: str) -> str:
+    return r"(^|[^a-z0-9])" + re.escape(term) + r"([^a-z0-9]|$)"
+
+
+def _exact_sql(terms: list[str]) -> tuple[str, dict]:
+    """The strict rule (every word somewhere in the name) as one SQL expression."""
+    return ("(" + " AND ".join(f"unaccent(lower(p.name)) LIKE :t{i}" for i in range(len(terms))) + ")",
+            {f"t{i}": f"%{t}%" for i, t in enumerate(terms)})
+
+
+def _word_sql(terms: list[str], spec_ids) -> tuple[list[str], list[str], dict]:
+    """Whole-word tests on the name (one per usable word) and the spec-row test (spec_ids: ids of the
+    products whose spec table has one row containing every word, read once per request)."""
+    names, specs = [], []
+    params: dict[str, Any] = {}
+    for i, t in enumerate(terms):
+        if relax_word(t):
+            names.append(f"unaccent(lower(p.name)) ~ :w{i}")
+            params[f"w{i}"] = _word_re(t)
+    if spec_ids:
+        specs.append("p.id = ANY(:spec_ids)")
+        params["spec_ids"] = list(spec_ids)
+    return names, specs, params
+
+
+def _match_order(terms: list[str], spec_ids) -> str:
+    """Relaxed results: exact matches first, then the number of words found in the name, then a spec
+    row with every word. Match quality only: no product id is named."""
+    exact, _ = _exact_sql(terms)
+    names, specs, _ = _word_sql(terms, spec_ids)
+    order = f"CASE WHEN {exact} THEN 0 ELSE 1 END, "
+    if names:
+        order += "(" + " + ".join(f"CASE WHEN {w} THEN 1 ELSE 0 END" for w in names) + ") DESC, "
+    if specs:
+        order += f"CASE WHEN {specs[0]} THEN 0 ELSE 1 END, "
+    return order
+
+
+# One word alone counts in the spec table only when at most this share of the products in scope
+# has it: a lone word most spec tables contain ("camera", "wifi") tells nothing apart. Several words
+# must all be in the same spec row ("đo huyết áp", "noise cancelling"), which is specific already.
+SPEC_WORD_MAX_SHARE = 0.5
+
+
+def _spec_ids(session, f: dict, terms: list[str]) -> list[int]:
+    """Ids of the in-scope products whose shop spec table has ONE row containing every word."""
+    if not f.get("_spec_table") or not terms or (len(terms) == 1 and not relax_word(terms[0])):
+        return []
+    cond = " AND ".join(f"unaccent(lower(s.spec_value)) ~ :r{i}" for i in range(len(terms)))
+    ids = sorted(r[0] for r in session.exec(text(f"SELECT DISTINCT s.product_id FROM product_spec s WHERE {cond}"),
+                                            params={f"r{i}": _word_re(t) for i, t in enumerate(terms)}).all())
+    if not ids:
+        return []
+    n = _count(session, {**f, "term_mode": "none", "_ids": ids})
+    if n == 0 or (len(terms) == 1 and n > SPEC_WORD_MAX_SHARE * _count(session, {**f, "term_mode": "none"})):
+        return []
+    return ids
 
 
 FROM = """FROM product p
@@ -175,10 +274,11 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
            platform: str | None = None, min_price: float | None = None, max_price: float | None = None,
            has_co2: bool = False, has_price: bool = False, co2_source: str | None = None, sort: str = "relevance",
            page: int = 1, page_size: int = 24, include_accessories: bool = False, has_image: bool = False,
-           has_specs: bool = False) -> dict:
+           has_specs: bool = False, relax: bool = False) -> dict:
     parsed = parse_query(q)
     understood = {"category": parsed.category, "brand": parsed.brand, "min_price": parsed.min_price,
-                  "max_price": parsed.max_price, "eco": parsed.eco, "terms": parsed.terms}
+                  "max_price": parsed.max_price, "eco": parsed.eco, "terms": parsed.terms,
+                  "ignored": parsed.ignored, "accessory": parsed.accessory, "relaxed": None}
     f = {
         "category": category or parsed.category, "brand": brand or parsed.brand, "platform": platform,
         "min_price": min_price if min_price is not None else parsed.min_price,
@@ -204,8 +304,29 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
     with Session(engine) as session:
         f["_spec_table"] = bool(session.exec(text(SPEC_TABLE)).one()[0])
         has_specs_col = HAS_SPECS_SQL if f["_spec_table"] else "FALSE"
+        exact_total = _count(session, f)
+        total = exact_total
+        if relax and parsed.terms and exact_total < MIN_EXACT and (f["category"] or f["brand"]) \
+                and not parsed.accessory:
+            f["spec_ids"] = _spec_ids(session, f, parsed.terms)
+            some = _count(session, {**f, "term_mode": "any"})
+            if some > exact_total:
+                f["term_mode"], total = "any", some
+            elif exact_total == 0:
+                f["term_mode"], total = "none", _count(session, {**f, "term_mode": "none"})
+            if f.get("term_mode") and total:
+                in_names = [t for t in parsed.terms
+                            if _count(session, {**f, "terms": [t], "spec_ids": [], "term_mode": "words"}) > 0]
+                in_specs = bool(f["spec_ids"])
+                understood["relaxed"] = {"rule": "some_words" if f["term_mode"] == "any" else "no_words",
+                                         "exact_total": exact_total, "min_exact": MIN_EXACT,
+                                         "matched": parsed.terms if in_specs else in_names,
+                                         "matched_in_name": in_names, "spec_row": in_specs,
+                                         "unmatched": [] if in_specs else [t for t in parsed.terms if t not in in_names]}
+            else:
+                f.pop("term_mode", None)
+                total = exact_total
         where, params = _conditions(f)
-        total = session.exec(text(f"SELECT count(*) {FROM} WHERE {' AND '.join(where)}"), params=params).one()[0]
         order = SORTS[effective_sort]
         if order is None:   # relevance
             phrase = fold(" ".join(parsed.terms))
@@ -218,6 +339,8 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
                      "CASE WHEN p.final_price > 0 THEN 0 ELSE 1 END, "
                      "CASE WHEN p.co2e_kg IS NOT NULL THEN 0 ELSE 1 END, "
                      "p.review_count DESC NULLS LAST, length(p.name), p.id")
+        if f.get("term_mode") == "any":
+            order = _match_order(parsed.terms, f.get("spec_ids") or []) + order
         rows = session.exec(text(f"""
             SELECT p.id, p.name, p.display_name, p.product_url, p.final_price, p.original_price, p.product_rating, p.review_count,
                    p.co2e_kg, p.co2e_source, p.co2e_confidence, p.co2e_category, p.co2e_references,
@@ -239,7 +362,9 @@ def search(engine, q: str | None = None, category: str | None = None, brand: str
             "has_specs": _count(session, {**f, "has_specs": True}),
             "accessories_hidden": 0 if include_accessories else _count(session, {**f, "include_accessories": True}) - total,
         }
-        if total == 0:
+        if exact_total == 0:
+            # the buttons always undo a condition of the exact search (they work as before the widening)
+            f = {**f, "term_mode": None, "spec_ids": None}
             options = []
             for key in ("brand", "max_price", "min_price", "category", "platform", "co2_source", "has_co2", "has_price",
                         "has_specs"):
