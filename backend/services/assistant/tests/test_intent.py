@@ -114,6 +114,15 @@ def test_same_model_key_merges_shops_and_colours_not_configurations():
     assert k("Màn hình Dell 24 inch") != k("Màn hình Dell 27 inch")
 
 
+def test_part_numbers_of_one_configuration_merge():
+    # staging 09/12/2026: two part numbers of one Yoga Slim 7 configuration filled 2 of the 3 slots for "tầm 50 triệu"
+    k = intent.same_model_key
+    a = "Laptop Lenovo Yoga Slim 7 14IPH11 - 83QM002FVN (Ultra 7-355/ 32GB/ 1TB/ Windows 11 Home + Microsoft + Office)"
+    assert k(a) == k(a.replace("83QM002FVN", "83QM002EVN"))
+    assert k(a) != k("Laptop Lenovo Yoga Slim 7 14IPH11 - 83QM002GVN (Ultra 5-225/ 16GB/ 512GB/ Windows 11 Home)")
+    assert k("Honor 600s 5G 128GB - Đen") == "honor 600s 5g 128gb"      # a colour is not a part number
+
+
 def test_samsung_colour_names_merge():
     k = intent.same_model_key
     assert k("Điện thoại Samsung Galaxy A37 5G (8GB/128GB) (Awesome Lavender) (SM-A376BLVSXXV)") == \

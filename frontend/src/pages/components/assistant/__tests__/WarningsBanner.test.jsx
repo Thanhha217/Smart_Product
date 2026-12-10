@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The assistant's warning codes are shown as sentences, not as raw codes such as
 // "over_budget_alternatives" (seen in the chat on the live site, 09/12/2026). The codes are the ones
-// backend/services/assistant/pages.py emits.
+// backend/services/assistant/pages.py emits (outside_price_range: fix/chatbot-mcp-tools, 09/12/2026).
 import { afterEach, describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -23,7 +23,7 @@ const mount = async (warnings, lang = "en") => {
 afterEach(() => { act(() => root.unmount()); container.remove(); localStorage.clear(); });
 
 const CODES = ["llm_unavailable", "explanation_timeout", "number_check_failed", "over_budget_alternatives",
-  "unsupported_category", "compare_product_not_found", "no_spec_data:battery", "no_spec_data:water", "no_spec_data:design"];
+  "unsupported_category", "compare_product_not_found", "outside_price_range", "no_spec_data:battery", "no_spec_data:water", "no_spec_data:design"];
 
 describe("WarningsBanner", () => {
   it.each(["en", "vi"])("shows every warning code the assistant emits as a sentence (%s)", async (lang) => {

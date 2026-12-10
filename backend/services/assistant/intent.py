@@ -202,15 +202,19 @@ _COLOUR_WORDY = re.compile(rf"\((?=[^)0-9]*\b(?:{_COLOURS[3:-1]}|awesome|lavende
                            rf"orange|coral|cream)\b)[^)0-9]*\)")
 _COLOUR_TAIL = re.compile(rf"\s-\s*{_COLOURS}(?:\s+{_COLOURS})*\s*(?:\([^)]*\))?\s*$")
 _SKU_GROUP = re.compile(r"\((?=[^)]*\d)[a-z0-9]+-[a-z0-9\-]{5,}\)")     # (SM-A176BZBJXXV)
+# a shop part number after the model name: "Yoga Slim 7 14IPH11 - 83QM002FVN (Ultra 7...)", "ANV16-72-71T9 - NH.QUNSV.001 (...)"
+_PART_NO = re.compile(r"\s-\s(?=[a-z0-9.\-]*\d)(?=[a-z0-9.\-]*[a-z])[a-z0-9.\-]{6,}(?=\s*\(|\s*$)")
 _PREFIX = re.compile(r"^(dien thoai di dong|dien thoai|may tinh bang|laptop|man hinh|tai nghe|dong ho thong minh)\s+")
 
 
 def same_model_key(name: str | None) -> str:
     """One key for the listings of one model: the same name sold by two shops, or colour variants
-    ("Honor 600s 5G 128GB - Đen" / "- Tím", "(Xanh) (SM-A176BZBJXXV)"). Configurations stay apart."""
+    ("Honor 600s 5G 128GB - Đen" / "- Tím", "(Xanh) (SM-A176BZBJXXV)", "- 83QM002FVN (...)" / "- 83QM002EVN (...)").
+    Configurations (the bracket after the part number) stay apart."""
     key = _PREFIX.sub("", fold(name))
     key = _SKU_GROUP.sub(" ", _COLOUR_WORDY.sub(" ", _COLOUR_GROUP.sub(" ", key)))
     key = _COLOUR_TAIL.sub("", key)
+    key = _PART_NO.sub(" ", key)        # the same configuration under two part numbers (colour / shop SKU)
     return re.sub(r"[^a-z0-9]+", " ", key).strip()
 
 
