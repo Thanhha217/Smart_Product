@@ -323,6 +323,56 @@ def pairs_to_label(by_query: dict[str, list[dict]], labels: dict[str, int], quer
     return todo
 
 
+# ------------------------------------------------------------------------------------------- report tables
+
+def _cell(x: dict) -> str:
+    return f"{x['mean']:.3f} ({x['ci95'][0]:.2f}–{x['ci95'][1]:.2f})"
+
+
+def markdown_tables(results: dict) -> str:
+    """The report tables (results.md), straight from results.json."""
+    systems = list(results["systems"])
+    cols = ("judged@10", "lb_p@10", "lb_ndcg@10", "lb_mrr", "cond_p@10", "cond_ndcg@10", "cond_mrr", "cat_acc@10")
+    out = ["| System | " + " | ".join(cols) + " | queries with 0 known relevant in top-10 |",
+           "|---|" + "---|" * (len(cols) + 1)]
+    for s in systems:
+        m = results["systems"][s]["summary"]
+        out.append(f"| {s} | " + " | ".join(_cell(m[c]) for c in cols) + f" | {m['zero_known_relevant_in_top10']} |")
+    out += ["", "| Comparison | metric | mean diff (95 % CI) | p (paired permutation) | wins/losses/ties |",
+            "|---|---|---|---|---|"]
+    for name, by_metric in results["paired"].items():
+        for metric, x in by_metric.items():
+            out.append(f"| {name} | {metric} | {x['mean_diff']:+.3f} ({x['ci95'][0]:+.2f} to {x['ci95'][1]:+.2f}) "
+                       f"| {x['p_permutation']:.4f} | {x['wins']}/{x['losses']}/{x['ties']} |")
+    out += ["", "| System | category acc@10 per intended category |", "|---|---|"]
+    for s in systems:
+        by_cat: dict[str, list[float]] = defaultdict(list)
+        for q in results["systems"][s]["per_query"]:
+            if "cat_acc@10" in q:
+                by_cat[q["category"]].append(q["cat_acc@10"])
+        out.append(f"| {s} | " + ", ".join(f"{c} {sum(v) / len(v):.2f} (n={len(v)})" for c, v in sorted(by_cat.items()))
+                   + " |")
+    out += ["", "| System | new (query, name, price) pairs in top-10 | cost at the T18 rate (USD) |", "|---|---|---|"]
+    for name, v in results["pairs_to_label"].items():
+        if isinstance(v, dict):
+            out.append(f"| {name} | {v['distinct_pairs']} | {v['cost_usd_at_t18_rate']:.2f} |")
+    out += ["", "Failing T18 queries: right-category products in top-10 / in top-50 / rank of the first one",
+            "", "| Query | " + " | ".join(systems) + " |", "|---|" + "---|" * len(systems)]
+    for q in results["failing_queries_s0"]:
+        cells = []
+        for s in systems:
+            r = next(x for x in results["systems"][s]["per_query"] if x["query"] == q)
+            first = r.get("first_right_category_rank")
+            cells.append(f"{r.get('right_category_in_top10')}/10 · {r.get('right_category_in_top50')} · "
+                         f"#{first if first else '-'}")
+        out.append(f"| {q} | " + " | ".join(cells) + " |")
+    out += ["", "| System | query | budget@10 | budget and category@10 |", "|---|---|---|---|"]
+    for s in systems:
+        for q, v in results["systems"][s]["summary"].get("budget@10", {}).items():
+            out.append(f"| {s} | {q} | {v['budget@10']:.1f} | {v['budget_and_category@10']:.1f} |")
+    return "\n".join(out) + "\n"
+
+
 # ------------------------------------------------------------------------------------------- CLI
 
 def main() -> None:
@@ -392,6 +442,7 @@ def main() -> None:
                 for m in ("lb_p@10", "lb_ndcg@10", "lb_mrr", "cond_p@10", "cond_ndcg@10", "cond_mrr", "cat_acc@10")}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+    (args.out / "results.md").write_text(markdown_tables(results), encoding="utf-8")
     # results.json has no time stamp so two runs can be compared byte for byte (cmp); the time goes here
     (args.out / "score_meta.json").write_text(json.dumps({"run_utc": datetime.now(timezone.utc).isoformat(),
                                                           "runs": args.run}, indent=1), encoding="utf-8")

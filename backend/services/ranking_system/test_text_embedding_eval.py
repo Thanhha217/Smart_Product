@@ -176,3 +176,20 @@ def test_load_run_attaches_name_price_category(tmp_path):
 def test_pair_key_same_for_int_and_float_price():
     assert te.pair_key("q", {"name": "A", "final_price": 4990000}) == te.pair_key("q", {"name": "A", "final_price": 4990000.0})
     assert te.pair_key("q", {"name": "A", "final_price": None}) != te.pair_key("q", {"name": "A", "final_price": 0})
+
+
+def test_markdown_tables_from_a_tiny_result():
+    cell = {"mean": 0.5, "ci95": [0.4, 0.6]}
+    rec = {"query": "q", "category": "laptop", "cat_acc@10": 0.5, "right_category_in_top10": 5,
+           "right_category_in_top50": 9, "first_right_category_rank": 2}
+    res = {"systems": {"S": {"summary": {**{m: cell for m in te.SUMMARY_METRICS},
+                                         "zero_known_relevant_in_top10": 1},
+                             "per_query": [rec]}},
+           "paired": {"S_vs_S0": {"lb_p@10": {"mean_diff": 0.1, "ci95": [0.0, 0.2], "p_permutation": 0.04,
+                                              "wins": 3, "losses": 1, "ties": 0}}},
+           "pairs_to_label": {"S": {"distinct_pairs": 7, "cost_usd_at_t18_rate": 0.03}, "cost_per_pair_usd": 0.004},
+           "failing_queries_s0": ["q"]}
+    md = te.markdown_tables(res)
+    assert "| S | 0.500 (0.40–0.60)" in md
+    assert "| S_vs_S0 | lb_p@10 | +0.100 (+0.00 to +0.20) | 0.0400 | 3/1/0 |" in md
+    assert "laptop 0.50 (n=1)" in md and "| S | 7 | 0.03 |" in md and "| q | 5/10 · 9 · #2 |" in md
