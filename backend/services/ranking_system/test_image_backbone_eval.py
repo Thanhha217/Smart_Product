@@ -199,3 +199,17 @@ def test_download_range_writes_chunks_at_their_offsets(monkeypatch, tmp_path):
     assert dest.read_bytes() == source[100:900]
     assert not (tmp_path / "blob.parts").exists()
     assert len(calls) > 13                        # 13 chunks, the dropped ones asked again from byte 10
+
+
+def test_rate_limit_sleeps_when_ahead_of_the_budget(monkeypatch):
+    from evaluation import image_backbone_eval as ibe
+    clock = {"t": 100.0}
+    slept = []
+    monkeypatch.setattr(ibe.time, "monotonic", lambda: clock["t"])
+    monkeypatch.setattr(ibe.time, "sleep", lambda s: slept.append(s))
+    limit = ibe.RateLimit(1000)                    # 1000 bytes/s
+    assert limit.wait(500) == pytest.approx(0.5)   # 500 bytes at t=0 -> half a second early
+    clock["t"] += 2.0
+    assert limit.wait(500) == 0.0                  # 1000 bytes after 2 s: under the rate
+    assert slept == [pytest.approx(0.5)]
+    assert ibe.RateLimit(None).wait(10 ** 9) == 0.0

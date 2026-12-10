@@ -270,7 +270,31 @@ def _http_range(url: str, start: int, end: int) -> bytes:
     return data
 
 
-def download_range(url: str, start: int, end: int, dest: Path, workers: int = 12, chunk: int = 16 << 20) -> None:
+class RateLimit:
+    """Shared byte budget for all download threads (the GPU host's link also carries the live site)."""
+
+    def __init__(self, bytes_per_second: float | None):
+        import threading
+        self.rate = bytes_per_second
+        self.lock = threading.Lock()
+        self.t0 = time.monotonic()
+        self.total = 0
+
+    def wait(self, n: int) -> float:
+        """Count n bytes; sleep until the average since the start is back under the rate. Returns the sleep."""
+        if not self.rate:
+            return 0.0
+        with self.lock:
+            self.total += n
+            ahead = self.total / self.rate - (time.monotonic() - self.t0)
+        if ahead > 0:
+            time.sleep(ahead)
+            return ahead
+        return 0.0
+
+
+def download_range(url: str, start: int, end: int, dest: Path, workers: int = 2, chunk: int = 4 << 20,
+                   max_kbps: float | None = 400) -> None:
     """Bytes start..end (inclusive) of url into dest, in parallel chunks. Each chunk is streamed to its
     offset; a dropped connection resumes from the last byte written (the link of the GPU host is slow
     and drops). Finished chunks are listed in dest.parts, so a new run skips them."""
@@ -284,6 +308,7 @@ def download_range(url: str, start: int, end: int, dest: Path, workers: int = 12
         done = set()
     chunks = [(i, min(i + chunk, size) - 1) for i in range(0, size, chunk) if i not in done]
     fd = os.open(dest, os.O_RDWR)
+    limit = RateLimit(max_kbps * 1024 if max_kbps else None)
 
     def fetch(c):
         pos, failures = c[0], 0
@@ -291,11 +316,12 @@ def download_range(url: str, start: int, end: int, dest: Path, workers: int = 12
             try:
                 with _http_stream(url, start + pos, start + c[1]) as resp:
                     while pos <= c[1]:
-                        block = resp.read(min(1 << 20, c[1] - pos + 1))
+                        block = resp.read(min(64 << 10, c[1] - pos + 1))
                         if not block:
                             raise IOError("connection closed early")
                         os.pwrite(fd, block, pos)
                         pos += len(block)
+                        limit.wait(len(block))
             except Exception:                                     # resume this chunk where it stopped
                 failures += 1
                 if failures > 50:
@@ -339,7 +365,8 @@ def cmd_fetch_visual(args):
     args.out.parent.mkdir(parents=True, exist_ok=True)
     blob = args.out.with_suffix(".part")
     t0 = time.perf_counter()
-    download_range(url, 8 + n + lo, 8 + n + hi - 1, blob, workers=args.workers)
+    download_range(url, 8 + n + lo, 8 + n + hi - 1, blob, workers=args.workers, chunk=args.chunk_mib << 20,
+                   max_kbps=args.max_kbps)
     head = json.dumps(new, separators=(",", ":")).encode()
     head += b" " * (-len(head) % 8)
     with open(args.out, "wb") as out, open(blob, "rb") as src:
@@ -360,7 +387,8 @@ def cmd_fetch(args):
     with urllib.request.urlopen(req, timeout=60) as resp:
         size = int(resp.headers["Content-Length"])
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    download_range(args.url, 0, size - 1, args.out, workers=args.workers)
+    download_range(args.url, 0, size - 1, args.out, workers=args.workers, chunk=args.chunk_mib << 20,
+                   max_kbps=args.max_kbps)
     print(json.dumps({"url": args.url, "bytes": size, "sha256": _sha256(args.out)}, indent=2))
 
 
@@ -608,12 +636,16 @@ def main(argv=None):
     p.add_argument("--repo", required=True)
     p.add_argument("--revision", required=True, help="commit sha (pinned)")
     p.add_argument("--file", default="open_clip_model.safetensors")
-    p.add_argument("--workers", type=int, default=12)
+    p.add_argument("--workers", type=int, default=2, help="connections (keep 1-2: the link carries the live site)")
+    p.add_argument("--max-kbps", type=float, default=400, help="total rate cap in KiB/s (0 = none)")
+    p.add_argument("--chunk-mib", type=int, default=4, help="resume unit; keep it when resuming a download")
     p.add_argument("--out", required=True, type=Path)
     p.set_defaults(func=cmd_fetch_visual)
     p = sub.add_parser("fetch")
     p.add_argument("--url", required=True)
-    p.add_argument("--workers", type=int, default=12)
+    p.add_argument("--workers", type=int, default=2, help="connections (keep 1-2: the link carries the live site)")
+    p.add_argument("--max-kbps", type=float, default=400, help="total rate cap in KiB/s (0 = none)")
+    p.add_argument("--chunk-mib", type=int, default=4, help="resume unit; keep it when resuming a download")
     p.add_argument("--out", required=True, type=Path)
     p.set_defaults(func=cmd_fetch)
     p = sub.add_parser("embed")
