@@ -28,6 +28,8 @@ def test_concurrent_requests_share_one_download(monkeypatch):
 
 def test_preload_runs_in_the_background(monkeypatch):
     started = threading.Event()
-    monkeypatch.setattr(ocf, "_load_model", started.set)
+    # preload loads + warms up ViT-B-32 (then the Marqo tower, tests/test_marqo.py)
+    monkeypatch.setattr(ocf, "warm_up_b32", started.set)
+    monkeypatch.setattr(ocf.marqo_image, "warm_up", lambda: None)
     ocf.preload_in_background()
     assert started.wait(2)

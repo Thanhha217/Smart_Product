@@ -2,11 +2,14 @@ import base64
 import io
 import os
 import threading
+import time
 
 import open_clip
 import requests
 import torch
 from PIL import Image
+
+import marqo_image
 
 _model = None
 _preprocess = None
@@ -39,9 +42,41 @@ def model_loaded() -> bool:
     return _model is not None
 
 
+_warm = {"b32_ms": None}
+
+
+def warm_up_b32() -> None:
+    """Load ViT-B-32, then one text and one picture forward pass, so the first request after a restart
+    does not pay model loading and kernel set-up (a cold photo search took 4.7 s before 10/12/2026)."""
+    _load_model()
+    started = time.perf_counter()
+    encode_text("warm up")
+    with torch.inference_mode():
+        _model.encode_image(_preprocess(Image.new("RGB", (300, 300), (255, 255, 255))).unsqueeze(0))
+    _warm["b32_ms"] = 1000 * (time.perf_counter() - started)
+    print(f"OpenCLIP ViT-B-32 warm-up forward passes: {_warm['b32_ms']:.0f} ms", flush=True)
+
+
+def _warm_all() -> None:
+    try:
+        warm_up_b32()
+    except Exception as error:    # the request path still loads lazily
+        print(f"ViT-B-32 warm-up failed: {type(error).__name__}: {error}", flush=True)
+    try:
+        marqo_image.warm_up()
+    except Exception as error:
+        print(f"Marqo warm-up failed: {type(error).__name__}: {error}", flush=True)
+
+
+def b32_warmup_ms():
+    return _warm["b32_ms"]
+
+
 def preload_in_background() -> None:
-    """Start downloading/loading the model at startup instead of on the first request."""
-    threading.Thread(target=_load_model, daemon=True).start()
+    """Load and warm up both models at startup instead of on the first request: ViT-B-32 first (text
+    search and the default picture path), then the Marqo-Ecommerce-L picture tower when MARQO_MODEL_DIR
+    is set (marqo_image.py)."""
+    threading.Thread(target=_warm_all, daemon=True).start()
 
 
 @torch.inference_mode()
@@ -64,13 +99,27 @@ class BadImage(ValueError):
     """The bytes sent are not a picture PIL can open (answered with HTTP 400, not 500)."""
 
 
-def _image_input(raw: bytes):
+def open_picture(raw: bytes):
+    """PIL picture of the bytes (decoded now), or BadImage."""
     try:
         picture = Image.open(io.BytesIO(raw))
         picture.load()
     except Exception as error:
         raise BadImage(f"not a readable image ({type(error).__name__})") from error
-    return _preprocess(picture).unsqueeze(0)
+    return picture
+
+
+def _image_input(raw: bytes):
+    return _preprocess(open_picture(raw)).unsqueeze(0)
+
+
+def decode_base64(image_base64: str) -> bytes:
+    if "," in image_base64:
+        image_base64 = image_base64.split(",")[1]
+    try:
+        return base64.b64decode(image_base64, validate=False)
+    except Exception as error:
+        raise BadImage("not base64") from error
 
 
 @torch.inference_mode()
@@ -97,10 +146,10 @@ def encode_images_from_urls(image_urls: list[str]):
 @torch.inference_mode()
 def encode_image_from_base64(image_base64: str):
     _load_model()
-    if "," in image_base64:
-        image_base64 = image_base64.split(",")[1]
-    try:
-        raw = base64.b64decode(image_base64, validate=False)
-    except Exception as error:
-        raise BadImage("not base64") from error
-    return _model.encode_image(_image_input(raw)).squeeze().tolist()
+    return _model.encode_image(_image_input(decode_base64(image_base64))).squeeze().tolist()
+
+
+def encode_image_marqo_from_base64(image_base64: str) -> list[float]:
+    """Marqo-Ecommerce-L vector (1024, L2-normalised) of the uploaded picture, uncropped.
+    BadImage for unreadable bytes, marqo_image.MarqoUnavailable when the tower is off."""
+    return marqo_image.encode_picture(open_picture(decode_base64(image_base64)))
