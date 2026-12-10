@@ -100,6 +100,62 @@ def spec_number(api: str, pid: str, field: str) -> float | None:
     return item.get("value") if item and isinstance(item.get("value"), (int, float)) else None
 
 
+def price_extreme(api: str, category: str, order: str) -> float | None:
+    """Lowest / highest price the catalogue lists for a category (GET /api/search, priced products, accessories
+    excluded the way the web excludes them)."""
+    slug = {"laptop": "laptops", "computer_monitor": "monitors", "smartphone": "smartphones", "tablet": "tablets",
+            "smartwatch": "smartwatches", "headphone": "headphones"}.get(category)
+    if not slug:
+        return None
+    status, body, _ = http("GET", f"{api}/api/search?category={slug}&sort={order}&has_price=true&page_size=1", timeout=30)
+    items = (body or {}).get("items") or [] if status == 200 else []
+    return items[0].get("price_vnd") if items else None
+
+
+def price_check(check: str, recs: list[dict], plan: dict, api: str, category: str) -> tuple[list[str], list[str]]:
+    """price=around:X | max:X | min:X | range:A-B | cheapest | priciest -> (issues, notes)."""
+    issues, notes = [], []
+    spec = check.split("=", 1)[1]
+    kind, _, value = spec.partition(":")
+    relaxed = set(plan.get("relaxed") or [])
+    band = plan.get("price_band") or {}
+    if kind in ("cheapest", "priciest"):
+        ref = price_extreme(api, category, "price_asc" if kind == "cheapest" else "price_desc")
+        first = recs[0]["price"] if recs else None
+        if ref is None or first is None:
+            issues.append(f"{kind}: no recommended price / no catalogue reference")
+        elif first != ref:
+            issues.append(f"{kind}: first recommended {first:.0f} != catalogue {ref:.0f}")
+        return issues, notes
+    if kind == "around":
+        target = float(value)
+        lo, hi = 0.8 * target, 1.2 * target
+    elif kind == "max":
+        lo, hi = None, float(value)
+    elif kind == "min":
+        lo, hi = float(value), None
+    else:
+        a, b = value.split("-")
+        lo, hi = float(a), float(b)
+    for r in recs:
+        price = r["price"]
+        if price is None:
+            continue
+        inside = (lo is None or price >= lo) and (hi is None or price <= hi)
+        if inside:
+            continue
+        if kind == "around" and band.get("widened") and band.get("min_vnd") is not None \
+                and band["min_vnd"] <= price <= band["max_vnd"]:
+            r["disclosed"] = f"outside ±20 % but inside the widened band the page states ({band.get('pct')} %)"
+        elif relaxed & {"budget", "price"}:
+            r["disclosed"] = "outside the asked price, the page says nothing fits"
+        else:
+            r["problems"].append(f"price {price:.0f} outside {lo or 0:.0f}–{hi or float('inf'):.0f}")
+    if any(r.get("disclosed") for r in recs):
+        notes.append("price: some products outside the asked price, page says so")
+    return issues, notes
+
+
 def page_texts(page: dict) -> list[str]:
     texts = [page.get("summary") or ""]
     for s in page.get("sections", []):
@@ -164,6 +220,8 @@ def audit_one(q: dict, page: dict | None, db: dict[str, dict], api: str) -> dict
                     r["problems"].append("screen size unknown")
                 elif abs(got - want) > 0.6:
                     r["problems"].append(f"screen {got} != {want}")
+            elif check.startswith("price="):
+                pass   # whole-list check below
             elif check.startswith("ram>="):
                 want = float(check.split("=", 1)[1])
                 got = spec_number(api, pid, "ram_gb")
@@ -182,6 +240,11 @@ def audit_one(q: dict, page: dict | None, db: dict[str, dict], api: str) -> dict
                         notes.append(f"compare: '{want}' not in DB, page says so")
                     else:
                         issues.append(f"compare: no recommended product matches '{want}'")
+    for check in q["checks"]:
+        if check.startswith("price="):
+            i, n = price_check(check, recs, plan, api, q["category"])
+            issues += i
+            notes += n
     keys = [re.sub(r"\s-\s.*$|\(.*?\)", "", fold(r["name"])).strip() for r in recs]
     if len(set(keys)) < len(keys):
         issues.append("same model recommended twice (shop or colour variant)")
@@ -213,7 +276,8 @@ def audit_one(q: dict, page: dict | None, db: dict[str, dict], api: str) -> dict
     if "{{" in joined or "}}" in joined:
         issues.append("unfilled placeholder in text")
     low = joined.lower()
-    hits = [w for w in OUT_OF_SCOPE if w in low and w not in q["question"].lower()]
+    # whole words only ("tivi" is inside "productivity")
+    hits = [w for w in OUT_OF_SCOPE if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low) and w not in q["question"].lower()]
     if hits and q["category"] == "unsupported" and plan.get("unsupported"):
         notes.append(f"names the unsupported category to say it has no data: {hits}")
     elif hits:
@@ -268,7 +332,8 @@ def main(argv: list[str] | None = None) -> int:
                   "client_s": round(seconds, 2), "latency_ms": meta.get("latency_ms"), "model": meta.get("model"),
                   "number_check_failures": meta.get("number_check_failures"),
                   "warnings": (page or {}).get("warnings"), "plan": (page or {}).get("plan"),
-                  "summary": (page or {}).get("summary"), **checked}
+                  "summary": (page or {}).get("summary"), "retrieval": ((page or {}).get("plan") or {}).get("retrieval"),
+                  "tools": meta.get("tools"), "llm_usage": meta.get("llm_usage"), **checked}
         if "cheaper" in q["checks"] and parent:
             before = [x["price"] for r in run["results"] if r["id"] == parent for x in r["recommended"] if x["price"]]
             cap = min(before) if before else None
@@ -284,13 +349,15 @@ def main(argv: list[str] | None = None) -> int:
         models = [r["model"] for r in res if r["model"]]
         run["model"] = max(set(models), key=models.count) if models else None
     lines = [f"# Assistant audit {run['date']}", "", f"API {run['api']} · model `{run['model']}` · one run per question", "",
-             "| id | status | page s | failures | recommended (ok/total) | issues | disclosed by the page | question |",
-             "|---|---|---|---|---|---|---|---|"]
+             "| id | status | page s | failures | recommended (ok/total) | recommended prices | retrieval / tools | issues | disclosed by the page | question |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for r in res:
         recs = r["recommended"]
         ok = sum(1 for x in recs if not x["problems"])
+        prices = ", ".join(f"{x['price'] / 1e6:g}M" for x in recs if x.get("price")) or "—"
+        tools = ", ".join(t.get("name", "?") for t in (r.get("tools") or [])) or "—"
         lines.append(f"| {r['id']} | {r['status']} | {r['client_s']} | {r['number_check_failures']} | {ok}/{len(recs)} | "
-                     f"{'; '.join(r['issues']) or '—'} | {'; '.join(r.get('notes') or []) or '—'} | {r['question']} |")
+                     f"{prices} | {r.get('retrieval') or '—'} / {tools} | {'; '.join(r['issues']) or '—'} | {'; '.join(r.get('notes') or []) or '—'} | {r['question']} |")
     with_issue = sum(1 for r in res if r["issues"])
     recs_all = [x for r in res for x in r["recommended"]]
     lat = sorted(r["client_s"] for r in res if r["status"] == 200)
@@ -299,6 +366,19 @@ def main(argv: list[str] | None = None) -> int:
               "recommended_total": len(recs_all), "recommended_ok": sum(1 for x in recs_all if not x["problems"]),
               "number_check_failures": sum(r["number_check_failures"] or 0 for r in res),
               "latency_p50_s": lat[len(lat) // 2] if lat else None, "latency_max_s": lat[-1] if lat else None}
+    price = [r for r in res if any(c.startswith("price=") for c in r["checks"])]
+    price_recs = [x for r in price for x in r["recommended"]]
+    usage = [r["llm_usage"] for r in res if r.get("llm_usage")]
+    totals.update({
+        "price_questions": len(price), "price_questions_with_issue": sum(1 for r in price if r["issues"]),
+        "price_recommended_total": len(price_recs), "price_recommended_ok": sum(1 for x in price_recs if not x["problems"]),
+        "price_recommended_disclosed": sum(1 for x in price_recs if x.get("disclosed")),
+        "llm_input_tokens": sum(u.get("input_tokens", 0) for u in usage),
+        "llm_cached_input_tokens": sum(u.get("cached_input_tokens", 0) for u in usage),
+        "llm_output_tokens": sum(u.get("output_tokens", 0) for u in usage),
+        "llm_calls": sum(u.get("calls", 0) for u in usage),
+        "mcp_tool_calls": sum(len(r.get("tools") or []) for r in res),
+    })
     run["totals"] = totals
     (out / "results.json").write_text(json.dumps(run, ensure_ascii=False, indent=1))
     lines += ["", "Totals: " + json.dumps(totals)]

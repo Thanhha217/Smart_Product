@@ -324,6 +324,7 @@
   "find.all": "Tất cả sản phẩm",
   "nav.tradeIn": "Thu cũ đổi mới",
   "warning.over_budget_alternatives": "Không có sản phẩm phù hợp trong ngân sách: đây là các sản phẩm phù hợp có giá thấp nhất.",
+  "warning.outside_price_range": "Không có sản phẩm phù hợp ở mức giá đã hỏi: đây là các sản phẩm có giá gần nhất.",
   "warning.unsupported_category": "Loại sản phẩm này không có trong danh mục (chỉ có laptop, màn hình, máy tính bảng, điện thoại, đồng hồ và tai nghe).",
   "warning.compare_product_not_found": "Không tìm thấy một sản phẩm bạn nêu trong danh mục.",
   "warning.no_spec_data": "Bảng thông số của các sàn không ghi mục này nên không dùng để chọn được: {need}.",

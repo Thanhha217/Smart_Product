@@ -162,7 +162,7 @@ def test_model_gets_spec_placeholders(monkeypatch):
     import assistant_llm
     seen = {}
 
-    def fake_compose(message, lang, candidates, stats, savings, placeholders):
+    def fake_compose(message, lang, candidates, stats, savings, placeholders, request=None):
         seen.update(placeholders=placeholders, candidates=candidates)
         return {"summary": "{{p1.name}} có pin {{p1.battery_mah}} mAh.", "focus_ref": "p1", "recommended_refs": ["p1"],
                 "section_order": ["recommendations", "sources"], "charts": [], "why_bullets": [], "reasons": []}

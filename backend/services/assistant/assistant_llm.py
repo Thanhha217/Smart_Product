@@ -22,6 +22,9 @@ class Plan(BaseModel):
     search_query: str = Field(description="Short Vietnamese search query for the product search engine")
     category_slug: str
     budget_max_vnd: float | None = None
+    min_price_vnd: float | None = None       # page plan only (PAGE_PLAN_SCHEMA); the old endpoint leaves it empty
+    price_target_vnd: float | None = None    # "tầm / khoảng / around X"
+    price_order: str | None = None           # price_asc ("rẻ nhất") | price_desc ("cao cấp nhất")
     required_features: list[str] = []
     horizons_months: list[int] = [6, 12]
     chart_request: str = Field(description="What the user wants to see, e.g. 'compare CO2 saved over 1 year'")
@@ -145,34 +148,50 @@ _BUDGET = re.compile(r"(dưới|tối đa|không quá|<|under|below)?\s*(\d+(?:[
 
 
 def heuristic_plan(message: str) -> Plan:
+    import price_intent
+
     low = message.lower()
     category = next((slug for slug, words in _CATEGORY_WORDS if any(w in low for w in words)), "other")
-    budget = None
-    m = _BUDGET.search(low)
-    if m:
-        value = float(m.group(2).replace(",", "."))
-        unit = m.group(3).lower()
-        budget = value * (1_000 if unit in ("k", "nghìn", "ngàn") else 1_000_000)
+    price = price_intent.parse_price(message)
     query = _BUDGET.sub(" ", message)
     query = _ECO_WORDS.sub(" ", query)
-    query = re.sub(r"\b(tìm|giúp tôi|cho tôi|gợi ý|nên mua|chọn|rồi đặt mua|đặt mua|find|suggest)\b", " ", query, flags=re.I)
+    query = re.sub(r"\b(tìm|giúp tôi|cho tôi|gợi ý|nên mua|chọn|rồi đặt mua|đặt mua|find|suggest|"
+                   r"tầm|khoảng|cỡ|dưới|trên|từ|đến|under|over|around|about|between)\b", " ", query, flags=re.I)
     query = re.sub(r"\s+", " ", query).strip(" ,.?") or message
-    return Plan(search_query=query, category_slug=category, budget_max_vnd=budget, required_features=[],
+    return Plan(search_query=query, category_slug=category, budget_max_vnd=price.max_vnd, min_price_vnd=price.min_vnd,
+                price_target_vnd=price.target_vnd, price_order=price.order, required_features=[],
                 horizons_months=[6, 12], chart_request="compare CO2 of the candidates")
 
 
 PAGE_CATEGORIES = ["headphones", "laptops", "monitors", "other", "smartphones", "smartwatches", "tablets"]
-PAGE_PLAN_SCHEMA = {**PLAN_SCHEMA, "properties": {**PLAN_SCHEMA["properties"],
-                                                  "category_slug": {"type": "string", "enum": PAGE_CATEGORIES}}}
+PAGE_PLAN_SCHEMA = {**PLAN_SCHEMA,
+                    "properties": {**PLAN_SCHEMA["properties"],
+                                   "category_slug": {"type": "string", "enum": PAGE_CATEGORIES},
+                                   "min_price_vnd": {"type": ["number", "null"]},
+                                   "price_target_vnd": {"type": ["number", "null"]},
+                                   "price_order": {"type": ["string", "null"], "enum": ["price_asc", "price_desc", None]}},
+                    "required": PLAN_SCHEMA["required"] + ["min_price_vnd", "price_target_vnd", "price_order"]}
+
+# How a price is read (same rules as price_intent.py, which runs first and wins when it reads a price).
+PRICE_RULES = """Price words (Vietnamese or English; "10 triệu" / "10tr" / "10 củ" / "10 million" = 10000000, "500k" = 500000):
+- "tầm / khoảng / cỡ / chừng / xấp xỉ / around / about / roughly X", or a bare amount ("laptop 50 triệu"): a price
+  point, not a ceiling -> price_target_vnd = X, budget_max_vnd = null, min_price_vnd = null.
+- "dưới / tối đa / không quá / under / below / at most / up to X", "X trở xuống", "ngân sách / budget X"
+  -> budget_max_vnd = X.
+- "trên / từ / ít nhất / over / above / more than / at least X", "X trở lên" -> min_price_vnd = X.
+- "từ X đến Y", "X-Y triệu", "between X and Y" -> min_price_vnd = X, budget_max_vnd = Y.
+- "rẻ nhất / cheapest" -> price_order = "price_asc"; "đắt nhất / cao cấp (nhất) / most expensive / high-end /
+  premium / flagship" -> price_order = "price_desc". Otherwise null. No price words -> all price fields null."""
 PAGE_PLAN_SYSTEM = """You turn a shopper's request (Vietnamese or English, possibly transcribed from voice, may contain
 recognition errors) into a search plan for CarbonSense AI, a Vietnamese electronics comparison site. The catalogue holds
 six categories only: laptops, monitors, smartphones, tablets, smartwatches, headphones (no home appliances, TVs or PCs).
 - search_query: concise Vietnamese query for the product search engine (product type + key constraints).
 - category_slug: the matching category among the six, or "other" when the request names none of them.
-- budget_max_vnd: maximum price in VND if the user mentions one ("10 triệu" = 10000000), else null.
+- budget_max_vnd / min_price_vnd / price_target_vnd / price_order: see the price rules below.
 - required_features: short phrases for the needs (e.g. "gaming", "long battery", "water resistant", "16GB RAM").
 - horizons_months: [6, 12] unless the user asks otherwise.
-- chart_request: one sentence describing the comparison the user wants; default: price and lifecycle CO2."""
+- chart_request: one sentence describing the comparison the user wants; default: price and lifecycle CO2.
+""" + PRICE_RULES
 
 
 def make_page_plan(message: str) -> Plan:
@@ -236,16 +255,29 @@ Good: "{{p1.name}} emits {{p1.co2e_kg}} kg CO₂e, below the median of {{stats.m
 Bad (deleted): "It emits 278.2 kg, below the 277 kg median." / "one of the 3 best" / "under 20 million".
 Avoid other digits too (model numbers, budgets, counts): describe them in words or leave them out.
 A sentence containing a digit that is not a placeholder is deleted by the system. Use only placeholders that exist.
+Product names contain model numbers: name a product only as {{p1.name}} (or "it", "this laptop"), never by writing
+its name or model yourself, or the sentence is deleted.
 Products without a CO2 figure have no green score: say the figure is not available rather than guessing.
 Spec placeholders: {{p1.ram_gb}} GB, {{p1.storage_gb}} GB, {{p1.screen_inch}} inch, {{p1.battery_mah}} mAh,
 {{p1.battery_wh}} Wh -- only those listed in `placeholders`. Never claim a feature (water resistance, colour accuracy,
 gaming) the data does not show. Do not mention seller ratings, delivery or return policies.
-CO2 figures are estimates of different reliability (see source/confidence); do not overstate precision."""
+CO2 figures are estimates of different reliability (see source/confidence); do not overstate precision.
+`understood` is what the server read from the question (category, price bounds or the price point asked for, the
+band searched, needs). The candidates already fit it; when they do not (nothing in the band, over budget) the server
+prints its own sentence before your summary, so do not restate prices, budgets or bands yourself: answer about the
+products (fit, price placeholder, CO2). The candidates come in the server's order: p1 is the best match for the price
+asked (closest to the price point, or first in the price order asked: "cheapest" / "most expensive"); keep p1 as
+focus_ref and first recommendation unless a need in the question clearly favours another (never for a price order)."""
+
+
+def compose_user(message: str, lang: str, candidates: list[dict], stats: dict | None, savings: dict | None,
+                 placeholders, request: dict | None = None) -> str:
+    return json.dumps({"lang": lang, "question": message, "understood": request or {}, "candidates": candidates,
+                       "category_stats": stats, "savings_vs_category_median": savings, "placeholders": placeholders},
+                      ensure_ascii=False)
 
 
 def compose_page(message: str, lang: str, candidates: list[dict], stats: dict | None, savings: dict | None,
-                 placeholders: list[str]) -> dict:
-    user = json.dumps({"lang": lang, "question": message, "candidates": candidates, "category_stats": stats,
-                       "savings_vs_category_median": savings, "placeholders": placeholders},
-                      ensure_ascii=False)
+                 placeholders: list[str], request: dict | None = None) -> dict:
+    user = compose_user(message, lang, candidates, stats, savings, placeholders, request)
     return _call(PAGE_SYSTEM, user, PAGE_SCHEMA, effort="low")
