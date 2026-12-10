@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 
 from dto.encode_text_images_dto import EncodeTextDTO, EncodeTextsDTO, EncodeImageFromUrlDTO, EncodeImagesFromUrlsDTO, EncodeImageFromBase64DTO
-from open_clip_functions import BadImage, model_loaded, preload_in_background, encode_text, encode_texts, encode_image_from_url, encode_images_from_urls, encode_image_from_base64, encode_image_marqo_from_base64, b32_warmup_ms
+from open_clip_functions import BadImage, model_loaded, preload_in_background, encode_text, encode_texts, encode_image_from_url, encode_images_from_urls, encode_image_from_base64, encode_image_marqo_from_base64, b32_warmup_ms, b32_source
 import marqo_image
 
 app = FastAPI()
@@ -13,7 +13,7 @@ def _preload():
 
 @app.get("/")
 def root():
-    return {"status": "Ok", "model_loaded": model_loaded(), "b32_warmup_ms": b32_warmup_ms(),
+    return {"status": "Ok", "model_loaded": model_loaded(), "b32_warmup_ms": b32_warmup_ms(), "b32_source": b32_source(),
             "marqo": marqo_image.status()}
 
 
