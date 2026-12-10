@@ -5,6 +5,7 @@ from product_embeddings import create_text_embedding
 import numpy as np
 
 from image_hits import collapse_to_products, image_search_k, merge_text_and_image
+import marqo_search
 
 POSTGRES_URL = os.environ.get("POSTGRES_URL")
 FAISS_INDEX_PATH = os.environ.get("FAISS_INDEX_PATH")
@@ -78,6 +79,18 @@ def get_similar_products_indices(query_embedding, n, index_type='text'):
     indices = np.array([[p[0] for p in pairs]], dtype=np.int64)
     distances = np.array([[p[1] for p in pairs]], dtype=np.float32)
     return indices, (distances + 1) / 2
+
+def get_similar_products_marqo(image_base64, n):
+    """Photo-only query, IMAGE_BACKBONE=marqo: (product ids [[...]], scores in [0, 1] [[...]]) from the
+    uncropped picture's Marqo-Ecommerce-L vector in images_marqo.faiss (ids = image ids, mapped to
+    products like images.faiss). Raises marqo_search.MarqoUnavailable when this path cannot answer."""
+    from product_embeddings import OPEN_CLIP_PROVIDER, UnreadableImage, _session
+    index, query_embedding = marqo_search.query_vector(image_base64, _session.post, OPEN_CLIP_PROVIDER, UnreadableImage)
+    pairs = _image_hits(index, query_embedding, n)
+    indices = np.array([[p[0] for p in pairs]], dtype=np.int64)
+    distances = np.array([[p[1] for p in pairs]], dtype=np.float32)
+    return indices, (distances + 1) / 2
+
 
 def get_products_from_ids(product_ids):
     product_ids = [int(product_id) for product_id in product_ids if int(product_id) >= 0]
