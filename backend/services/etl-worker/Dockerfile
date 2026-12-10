@@ -20,6 +20,11 @@ RUN pip install --no-cache-dir --retries 5 --timeout 120 -r requirements.txt
 
 RUN python -c "from sentence_transformers import SentenceTransformer; import os; SentenceTransformer(os.environ['CATEGORY_EMBEDDING_MODEL'])"
 
+# Marqo picture index tool (BiRefNet crop, tools/build_marqo_image_index.py): own layer, so the
+# layers above stay cached (~25 MB: onnxruntime CPU + Pillow).
+COPY ./requirements-image-index.txt .
+RUN pip install --no-cache-dir -r requirements-image-index.txt
+
 COPY . .
 
 EXPOSE 8001

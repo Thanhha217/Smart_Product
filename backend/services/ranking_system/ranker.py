@@ -10,7 +10,9 @@ import unicodedata
 
 from product_embeddings import create_text_embedding, create_image_embedding
 from product_featurer import compute_features
-from product_searcher import _load_faiss, get_products_from_ids, get_similar_products_indices
+from product_searcher import _load_faiss, get_products_from_ids, get_similar_products_indices, get_similar_products_marqo
+from product_embeddings import UnreadableImage
+import marqo_search
 from explanation_generator import generate_ranking_explanations
 import hybrid_retrieval
 
@@ -111,13 +113,36 @@ def _relevance(query, image_base64, product_list, query_distance):
     return new_ranker.predict(features) + name_boosts
 
 
-def query_ranking_system(query, limit, image_base64=None):
+def _marqo_candidates(image_base64, limit):
+    """Photo-only query with IMAGE_BACKBONE=marqo: (indices, distances) from images_marqo.faiss, or None
+    after logging why the ViT-B-32 picture path answers instead (index/meta missing or mismatched,
+    clip-provider without the tower, any other error). An unreadable picture stays a 400."""
+    try:
+        return get_similar_products_marqo(image_base64, limit)
+    except UnreadableImage:
+        raise
+    except Exception as error:
+        print(f"IMAGE_BACKBONE=marqo fallback to ViT-B-32: {type(error).__name__}: {error}", flush=True)
+        return None
+
+
+def query_ranking_system(query, limit, image_base64=None, info=None):
+    """Ranked product ids and reasons. `info` (optional dict) receives "image_backbone": the picture
+    model used ("marqo" / "b32"; None for a text-only query)."""
+    info = info if info is not None else {}
+    info["image_backbone"] = None
 
     if not query and not image_base64:
         raise ValueError("Either query or image_base64 must be provided")
 
     if RANKER_MODE == "hybrid" and query and not image_base64:
         return _query_hybrid(query, limit)
+
+    # Photo only + IMAGE_BACKBONE=marqo: Marqo-Ecommerce-L candidates, then the same product mapping,
+    # price filter, similarity relevance and CO2 RRF as the ViT-B-32 photo path below.
+    marqo_hits = None
+    if image_base64 and not query and marqo_search.backbone() == "marqo":
+        marqo_hits = _marqo_candidates(image_base64, limit)
 
     text_embedding = None
     image_embedding = None
@@ -126,7 +151,7 @@ def query_ranking_system(query, limit, image_base64=None):
     if query:
         text_embedding = create_text_embedding(query)
 
-    if image_base64:
+    if image_base64 and marqo_hits is None:
         image_embedding = create_image_embedding(image_base64)
 
     if text_embedding is not None and image_embedding is not None:
@@ -145,8 +170,13 @@ def query_ranking_system(query, limit, image_base64=None):
     elif image_embedding is not None:
       query_embedding = image_embedding
       index_type = "image"
-    
-    indices, distances = get_similar_products_indices(query_embedding, limit, index_type=index_type)
+
+    if marqo_hits is not None:
+        indices, distances = marqo_hits
+        info["image_backbone"] = "marqo"
+    else:
+        indices, distances = get_similar_products_indices(query_embedding, limit, index_type=index_type)
+        info["image_backbone"] = "b32" if image_base64 else None
     print(f"Indices: {indices}, Distances: {distances}")
     ranked_pairs = [
         (int(product_id), similarity)

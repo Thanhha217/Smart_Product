@@ -435,6 +435,8 @@ services:
     volumes:
       - ./product_images:/opt/product_images
       - faiss-db-volume:/opt/faiss_index
+      # BiRefNet ONNX for tools.build_marqo_image_index (read-only; see docs/research/image-search-marqo.md)
+      - ${CARBONSENSE_MODELS_DIR:-./models}:/models:ro
     depends_on:
       kafka:
         condition: service_started
@@ -456,6 +458,13 @@ services:
     env_file:
       - ./backend/.env.dev
     restart: always
+    # Marqo-Ecommerce-L picture tower (MARQO_MODEL_DIR=/models/visual in .env.dev), read-only, never
+    # downloaded. Missing files: the tower stays off and photo search uses ViT-B-32.
+    volumes:
+      - ${CARBONSENSE_MODELS_DIR:-./models}:/models:ro
+    deploy:
+      resources:
+        limits: { memory: 4g }   # measured peak RSS with both models: see docs/research/image-search-marqo.md
 
   ranking-system:
     # Build context is backend/services so db-search/search_query.py is copied in (hybrid mode).
