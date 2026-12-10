@@ -61,6 +61,70 @@ class NotCached(Exception):
     """A pair has no cached judgement and paid calls are not allowed."""
 
 
+class CapReached(Exception):
+    """The next paid call could push the real spend over the hard cost cap (T18)."""
+
+
+class QuotaStop(Exception):
+    """The API refused with a quota / usage-limit / rate-limit error: stop, never retry in a loop."""
+
+
+# OpenAI price per token (gpt-5: $1.25 / 1M input, $0.125 / 1M cached input, $10 / 1M output incl. reasoning).
+# Source: https://developers.openai.com/api/docs/models/gpt-5 (accessed 09/12/2026; same as 05/12/2026).
+PRICE_PER_TOKEN = {"input": 1.25e-6, "cached_input": 0.125e-6, "output": 10e-6}
+
+
+def call_cost(usage: dict, price: dict = PRICE_PER_TOKEN) -> float:
+    """USD of one OpenAI call from its real token counts (reasoning tokens are part of output_tokens)."""
+    cached = int(usage.get("cached_input_tokens", 0) or 0)
+    fresh = int(usage.get("input_tokens", 0) or 0) - cached
+    return fresh * price["input"] + cached * price["cached_input"] + int(usage.get("output_tokens", 0) or 0) * price["output"]
+
+
+class CostCap:
+    """Hard stop on real spend. Before each call it reserves `reserve_usd` (worst single call seen in T2);
+    the call is refused if spent + in-flight reservations would exceed `cap_usd`. After the call the
+    reservation is replaced by the cost computed from the tokens the API actually billed."""
+
+    def __init__(self, cap_usd: float, reserve_usd: float, spent_usd: float = 0.0):
+        self.cap_usd, self.reserve_usd = cap_usd, reserve_usd
+        self.spent_usd, self.in_flight, self.calls, self.failed_calls = spent_usd, 0.0, 0, 0
+        self.tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0}
+        self._lock = threading.Lock()
+
+    def reserve(self) -> None:
+        with self._lock:
+            if self.spent_usd + self.in_flight + self.reserve_usd > self.cap_usd:
+                raise CapReached(f"spent ${self.spent_usd:.4f} + in flight ${self.in_flight:.4f} + next call "
+                                 f"${self.reserve_usd:.4f} > cap ${self.cap_usd:.2f}")
+            self.in_flight += self.reserve_usd
+
+    def release(self, usage: dict | None) -> None:
+        with self._lock:
+            self.in_flight -= self.reserve_usd
+            if usage:
+                self.calls += 1
+                self.spent_usd += call_cost(usage)
+                for k in self.tokens:
+                    self.tokens[k] += int(usage.get(k, 0) or 0)
+            else:   # failed call: it may still have been billed, so keep the reservation as spent
+                self.failed_calls += 1
+                self.spent_usd += self.reserve_usd
+
+    def summary(self) -> dict:
+        return {"cap_usd": self.cap_usd, "reserve_per_call_usd": self.reserve_usd, "calls": self.calls, "failed_calls": self.failed_calls,
+                "tokens": dict(self.tokens), "spent_usd": round(self.spent_usd, 6), "price_per_token": PRICE_PER_TOKEN}
+
+
+def is_quota_error(exc: Exception) -> bool:
+    """429 / insufficient_quota / usage-limit errors of the OpenAI SDK (checked by duck typing, no import)."""
+    status = getattr(exc, "status_code", None)
+    code = str(getattr(exc, "code", "") or "")
+    text = str(exc).lower()
+    return status == 429 or code in ("insufficient_quota", "rate_limit_exceeded") or "quota" in text \
+        or "usage limit" in text
+
+
 def _norm(name: str | None) -> str:
     return " ".join((name or "").lower().split())
 
@@ -130,8 +194,10 @@ def _call_anthropic(client, query: str, product: dict) -> tuple[Judgement, str, 
 
 
 class LLMJudge:
-    def __init__(self, cache_path: Path, client=None, paid: bool = True):
+    def __init__(self, cache_path: Path, client=None, paid: bool = True, cost_cap: CostCap | None = None):
         self.paid = paid
+        self.cost_cap = cost_cap
+        self.stopped: Exception | None = None
         self._client = client
         self.cache_path = cache_path
         self.cache: dict[str, dict] = {}
@@ -166,8 +232,22 @@ class LLMJudge:
         if not self.paid:
             raise NotCached(f"{query!r} / {product.get('product_id')}")
 
+        if self.stopped is not None:
+            raise self.stopped
         call = _call_anthropic if JUDGE_PROVIDER == "anthropic" else _call_openai
-        judgement, model, tokens = call(self.client, query, product)
+        if self.cost_cap is not None:
+            self.cost_cap.reserve()
+        tokens = None
+        try:
+            judgement, model, tokens = call(self.client, query, product)
+        except Exception as exc:
+            if is_quota_error(exc):
+                self.stopped = QuotaStop(f"{type(exc).__name__}: {exc}")
+                raise self.stopped from exc
+            raise
+        finally:
+            if self.cost_cap is not None:
+                self.cost_cap.release(tokens)
         row = {"key": key, "query": query, "product_id": product.get("product_id"),
                "name": product.get("name"), "final_price": product.get("final_price"),
                "label": judgement.label, "rationale": judgement.rationale,

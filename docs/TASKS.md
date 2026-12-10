@@ -107,9 +107,11 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
   - Thêm ô tải ảnh / chụp ảnh vào trang Find products; tìm qua `images.faiss` (sau T6).
   - Nghiệm thu: bộ ≥ 50 ảnh truy vấn có nhãn đúng; báo top-1 / top-5 accuracy. Đề bài yêu cầu > 90 %: báo đúng số đo, kể cả khi chưa đạt.
 
-- [ ] **T18. Đo độ chính xác tìm kiếm chữ**
-  - 40 truy vấn trong `evaluation/eval_queries.txt` (cộng truy vấn đồ điện tử hiện có) với nhãn từ T2.
-  - Nghiệm thu: P@5, P@10, NDCG@10, MRR, CI 95 % (bootstrap n=2000, seed 42).
+- [x] **T18. Đo độ chính xác tìm kiếm chữ** — xong 10/12/2026 (nhánh `feature/t18-text-search-eval`): [research/t18-text-search.md](research/t18-text-search.md)
+  - 48 câu (39 trong 6 danh mục + 9 phụ kiện ngoài phạm vi, báo riêng); `eval_queries.txt` (đồ gia dụng) không dùng vì ngoài phạm vi. Top-10 của web đang chạy (commit `52c83b4`, `RANKER_MODE=faiss`), nhãn GPT-5 như T2 (443 cặp, $1,64), CI bootstrap n=2000, seed 42.
+  - Trang Find (`GET /api/search`, không qua CatBoost): P@10 0,223 (0,11–0,35), NDCG@10 0,296, MRR 0,385; **trả 0 kết quả cho 23/39 câu** (mọi từ phải khớp tên, từ mô tả tiếng Việt, hiểu sai danh mục).
+  - `POST /query` (FAISS 12 + CatBoost + RRF; kệ sách CO₂, WebMCP): P@10 0,626 (0,52–0,73), NDCG@10 0,753 (so với bộ đã gán nhãn), MRR 0,774; 5/39 câu không có SP đúng.
+  - Train lại trên nhãn mới (top-10, 327 dòng, GroupKFold 5): 0,851 ± 0,065 so với mô hình hybrid hiện có 0,842 (p = 0,79), thứ tự web 0,826 (p = 0,44): không hơn có ý nghĩa. `models/catboost_ranker_hybrid_t18.txt`, **chưa bật**.
 
 - [ ] **T19. Gom giá nhiều sàn** — ✖ BỎ (quyết định của nhóm, 08/12/2026): không làm trong bản thi. Mục tiêu đề bài "cập nhật giá < 5 phút" không được đáp ứng; khi trình bày phải nói rõ là chưa làm.
   - Ghép sản phẩm giữa các sàn theo mã model; bảng `price_history`; trang sản phẩm / so sánh hiện giá từng sàn kèm thời điểm; tăng tần suất cào cho sản phẩm đang được xem.
