@@ -17,6 +17,7 @@ Sub-commands (run in a ranking-system container on the staging network; see the 
 evaluation/image_queries/):
   pairs    DB + rebuild manifest (sha256 per image id) -> pairs.csv, queries.csv
   offline  queries.csv + images.faiss/products.faiss -> per-query hits for index_type image and both
+           (--image-only: image only; evaluation/image_backbone_eval.py reuses offline_rows)
   api      queries.csv (or a team photo CSV) -> POST /query of the running stack, per-query hits
   summary  per-query hits CSV(s) -> summary JSON + Markdown table
 """
@@ -338,33 +339,48 @@ def cmd_pairs(args):
     print(json.dumps(counts, indent=2))
 
 
+def offline_rows(queries: list[dict], image_index, mapping: dict, text_index=None, collapse=None,
+                 mode_prefix: str = "offline") -> list[dict]:
+    """Per-query hit rows from stored vectors: the query vector is the indexed vector of the query
+    picture (`image_index.reconstruct(query_image_id)`), searched over the whole picture index and
+    collapsed to products (`collapse`, default image_hits.collapse_to_products = best picture per
+    product). With a text_index the mode "both" (higher of text / picture score) is added; without
+    one only "image" rows are written (--image-only, or a backbone whose dimension differs from
+    products.faiss). Truth / exclusion come from the query CSV, never from the embeddings."""
+    import faiss
+    from image_hits import collapse_to_products, merge_text_and_image
+    collapse = collapse or collapse_to_products
+    rows = []
+    for q in queries:
+        vec = image_index.reconstruct(int(q["query_image_id"])).reshape(1, -1).astype("float32")
+        faiss.normalize_L2(vec)
+        d_img, i_img = image_index.search(vec, image_index.ntotal)
+        img_hits = collapse(i_img[0].tolist(), d_img[0].tolist(), mapping)
+        modes = [("image", img_hits)]
+        if text_index is not None:
+            d_txt, i_txt = text_index.search(vec, text_index.ntotal)
+            txt_hits = [(int(i), float(d)) for i, d in zip(i_txt[0], d_txt[0]) if int(i) >= 0]
+            modes.append(("both", merge_text_and_image(txt_hits, img_hits, len(txt_hits) + len(img_hits))))
+        truth, exclude = set(parse_ids(q["truth_ids"])), set(parse_ids(q["exclude_ids"]))
+        for mode, ranked in modes:
+            h = hits([p for p, _ in ranked], truth, exclude)
+            top = [p for p, _ in ranked if p not in exclude][:5]
+            rows.append({"query_id": q["query_id"], "mode": f"{mode_prefix}_{mode}", "category": q["category"],
+                         "query_shop": q["query_shop"], **h, "top5": ";".join(map(str, top)), "truth_ids": q["truth_ids"]})
+    return rows
+
+
 def cmd_offline(args):
     import os
     import faiss
-    import numpy as np
     from sqlmodel import Session, create_engine, text
-    from image_hits import collapse_to_products, merge_text_and_image
 
     engine = create_engine(os.environ["POSTGRES_URL"])
     with Session(engine) as s:
         mapping = {int(r[0]): int(r[1]) for r in s.exec(text("SELECT id, product_id FROM image")).all()}
     image_index = faiss.read_index(os.environ["FAISS_IMAGE_INDEX_PATH"])
-    text_index = faiss.read_index(os.environ["FAISS_INDEX_PATH"])
-    rows = []
-    for q in _read_csv(args.queries):
-        vec = image_index.reconstruct(int(q["query_image_id"])).reshape(1, -1).astype("float32")
-        faiss.normalize_L2(vec)
-        d_img, i_img = image_index.search(vec, image_index.ntotal)
-        img_hits = collapse_to_products(i_img[0].tolist(), d_img[0].tolist(), mapping)
-        d_txt, i_txt = text_index.search(vec, text_index.ntotal)
-        txt_hits = [(int(i), float(d)) for i, d in zip(i_txt[0], d_txt[0]) if int(i) >= 0]
-        both = merge_text_and_image(txt_hits, img_hits, len(txt_hits) + len(img_hits))
-        truth, exclude = set(parse_ids(q["truth_ids"])), set(parse_ids(q["exclude_ids"]))
-        for mode, ranked in (("image", img_hits), ("both", both)):
-            h = hits([p for p, _ in ranked], truth, exclude)
-            top = [p for p, _ in ranked if p not in exclude][:5]
-            rows.append({"query_id": q["query_id"], "mode": f"offline_{mode}", "category": q["category"],
-                         "query_shop": q["query_shop"], **h, "top5": ";".join(map(str, top)), "truth_ids": q["truth_ids"]})
+    text_index = None if args.image_only else faiss.read_index(os.environ["FAISS_INDEX_PATH"])
+    rows = offline_rows(_read_csv(args.queries), image_index, mapping, text_index)
     _write_csv(args.out, rows)
     print(f"{len(rows)} rows -> {args.out}")
 
@@ -479,6 +495,8 @@ def main(argv=None):
     p = sub.add_parser("offline")
     p.add_argument("--queries", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--image-only", action="store_true",
+                   help="skip products.faiss (mode both); needed when the picture vectors have another dimension")
     p.set_defaults(func=cmd_offline)
     p = sub.add_parser("variants")
     p.add_argument("--queries", required=True, type=Path)
