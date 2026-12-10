@@ -381,10 +381,13 @@ def main() -> None:
     ap.add_argument("--t18", type=Path, required=True, help="T18 data dir (labels.jsonl, *_top10.jsonl, pool50)")
     ap.add_argument("--run", action="append", default=[], help="NAME=path of a run file (top-50 per query)")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--labels", type=Path, help="label cache to use instead of <t18>/labels.jsonl "
+                                                "(e.g. T18 labels merged with new ones)")
     args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
 
     products = {int(p["product_id"]): p for p in read_jsonl(args.products)}
-    labels = load_labels(args.t18 / "labels.jsonl")
+    labels = load_labels(args.labels or args.t18 / "labels.jsonl")
     cats = load_categories()
     queries = load_queries()
     missing = [q for q in queries if q not in cats]
@@ -445,7 +448,8 @@ def main() -> None:
     (args.out / "results.md").write_text(markdown_tables(results), encoding="utf-8")
     # results.json has no time stamp so two runs can be compared byte for byte (cmp); the time goes here
     (args.out / "score_meta.json").write_text(json.dumps({"run_utc": datetime.now(timezone.utc).isoformat(),
-                                                          "runs": args.run}, indent=1), encoding="utf-8")
+                                                          "runs": args.run, "labels": str(args.labels or args.t18 / "labels.jsonl")},
+                                                         indent=1), encoding="utf-8")
     print(json.dumps({"sanity": results["sanity_t18_query_with_t18_pool"],
                       "summary": {n: {m: v for m, v in s["summary"].items() if m != "budget@10"}
                                   for n, s in results["systems"].items()},

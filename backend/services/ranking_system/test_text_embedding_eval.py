@@ -193,3 +193,37 @@ def test_markdown_tables_from_a_tiny_result():
     assert "| S | 0.500 (0.40–0.60)" in md
     assert "| S_vs_S0 | lb_p@10 | +0.100 (+0.00 to +0.20) | 0.0400 | 3/1/0 |" in md
     assert "laptop 0.50 (n=1)" in md and "| S | 7 | 0.03 |" in md and "| q | 5/10 · 9 · #2 |" in md
+
+
+# ---- rows to judge, label merge ---------------------------------------------------------------
+
+from evaluation import text_embedding_judge_rows as jr  # noqa: E402
+
+
+def test_judge_rows_have_the_t18_judge_fields_and_dedupe():
+    details = {5: {"product_id": 5, "name": "Laptop A", "platform": "FPT Shop", "final_price": 9990000,
+                   "product_rating": 0.9, "review_count": 3, "description": "d" * 900, "category_name": "Laptops",
+                   "product_url": "u"}}
+    pairs = [{"query": "q", "product_id": 5, "name": "Laptop A", "final_price": 9990000},
+             {"query": "q", "product_id": 5, "name": "Laptop A", "final_price": 9990000.0}]
+    rows = jr.judge_rows(pairs, details)
+    assert len(rows) == 1
+    r = rows[0]
+    assert r["final_price"] == 9990000.0 and isinstance(r["final_price"], float)
+    assert len(r["description"]) == 600 and r["platform"] == "FPT Shop" and r["review_count"] == 3
+    assert te.pair_key("q", r) == te.pair_key("q", pairs[0])
+
+
+def test_judge_rows_refuse_a_changed_product():
+    details = {5: {"product_id": 5, "name": "Laptop B", "final_price": 1.0}}
+    with pytest.raises(ValueError):
+        jr.judge_rows([{"query": "q", "product_id": 5, "name": "Laptop A", "final_price": 1.0}], details)
+
+
+def test_merge_labels_keeps_the_first_file_on_duplicates(tmp_path):
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    a.write_text(json.dumps({"key": "k1", "label": 3}) + "\n", encoding="utf-8")
+    b.write_text("\n".join(json.dumps(r) for r in [{"key": "k1", "label": 0}, {"key": "k2", "label": 2}]),
+                 encoding="utf-8")
+    merged = jr.merge_labels([a, b])
+    assert [(r["key"], r["label"]) for r in merged] == [("k1", 3), ("k2", 2)]
