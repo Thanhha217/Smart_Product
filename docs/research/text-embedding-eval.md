@@ -2,13 +2,27 @@
 
 Chỉ đánh giá, không bật gì trên dịch vụ. **Không gọi API trả phí nào** (không OpenAI, không giám khảo LLM). Không đụng web thật. Chạy trên CPU, không dùng GPU.
 
-## 0. Kết luận ngắn
+## 0. Kết luận ngắn (cập nhật sau khi chấm thêm nhãn, 10/12/2026)
 
-1. **Chưa có câu trả lời cuối.** Các embedding mới trả về chủ yếu những sản phẩm **chưa có nhãn**: chỉ 33–36 % ô trong top-10 đã có nhãn T18 (judged@10). Vì vậy chỉ số cận dưới (P@10 0,27–0,31 so với 0,626 của `/query`) và chỉ số condensed đều **không phải kết quả cuối**. Muốn có số thật phải chấm thêm các cặp mới (mục 5).
-2. **Tầng mới chọn đúng loại sản phẩm hơn rõ.** Độ đúng danh mục @10: `/query` hiện tại 0,739; **bge-m3 + bge-reranker-v2-m3 (S3) 0,905**, chênh +0,167 (CI 95 % +0,05…+0,29, p = 0,012). Ba embedding một mình (bge-m3, Vietnamese_Embedding, Qwen3-Embedding) đạt 0,84–0,87, chênh +0,10…+0,13 nhưng p 0,05–0,13.
-3. **Bốn câu tiếng Việt thất bại có lại sản phẩm đúng loại.** Với "máy tính xách tay giá rẻ", "máy tính bảng học sinh", "máy tính bảng cũ thanh lý", "máy tính bảng pin trâu", `/query` có 0/10 sản phẩm đúng loại. bge-m3 có 7–10/10, S3 có 8–10/10. Đúng loại chưa chắc là liên quan: các sản phẩm này chưa được chấm. Câu thứ năm, "macbook air m3 16gb", không hệ thống nào sửa được vì **catalogue staging không có MacBook Air nào**.
-4. **Trên các ô đã có nhãn, hệ thống mới không tốt hơn.** P@10 condensed thấp hơn `/query` khoảng 0,13 (p 0,004–0,015). MRR condensed ngang nhau (p > 0,6).
-5. **Khuyến nghị:** chấm nhãn top-10 của **S2 (bge-m3) và S3 (bge-m3 + reranker)**: 365 cặp, ≈ $1,35 theo đơn giá T18. Người dùng quyết định có chi khoản này hay không. Chưa đề xuất bật gì cho đến khi có số đầy đủ.
+1. **Đã chấm thêm 328/365 cặp mới của S2 (bge-m3) và S3 (bge-m3 + bge-reranker-v2-m3)** theo đúng cách T18 (mục 10). Chi phí thật: **$1,472**. Script dừng ở trần cứng $1,50 nên còn **37 cặp chưa chấm**. judged@10 giờ là S2 0,928, S3 0,913.
+2. **S3 tốt hơn `/query` hiện tại ngay cả ở cận dưới** (37 cặp chưa chấm tính là không liên quan):
+   - NDCG@10: 0,755 so với 0,616, chênh +0,139 (CI +0,01…+0,27, p = 0,047);
+   - P@10: 0,761 so với 0,626, chênh +0,136 (CI −0,00…+0,27, p = 0,070);
+   - MRR: 0,855 so với 0,774, p = 0,27.
+3. **S2 một mình chưa khác biệt có ý nghĩa ở cận dưới:** P@10 0,733 (p = 0,13), NDCG@10 0,698 (p = 0,21).
+4. **Bốn câu tiếng Việt thất bại được sửa:** "máy tính xách tay giá rẻ", "máy tính bảng học sinh", "máy tính bảng cũ thanh lý", "máy tính bảng pin trâu".
+   - Ở S3, mỗi câu có 8–10/10 sản phẩm liên quan. `/query` có 0/10.
+   - "macbook air m3 16gb" vẫn 0 vì catalogue không có MacBook Air.
+   - S2/S3 có 2 câu mới bị 0: "samsung s24 ultra trả góp" (trả máy tính bảng Samsung) và "4k monitor for macbook".
+5. **Khuyến nghị:** S3 là ứng viên thay tầng lấy ứng viên chữ. Trước khi bật cần:
+   - chấm nốt 37 cặp (≈ $0,17);
+   - đo độ trễ trên GPU (reranker trên CPU ≈ 6,7 s/câu);
+   - thử ghép với CatBoost/RRF CO₂;
+   - giải quyết lỗi câu điện thoại Samsung.
+
+   Bật hay không, và lúc nào, là quyết định của người dùng, sau khi hết đóng băng.
+
+Các mục 4–6 là kết quả **trước khi chấm**, giữ lại để đối chiếu.
 
 ## 1. Dữ liệu và hệ thống
 
@@ -207,5 +221,75 @@ python -m evaluation.text_embedding_eval --products products.jsonl --t18 <t18 di
   - `evaluation/text_embed_run.py`: chạy mô hình offline và ghi file run kèm `.meta.json`;
   - `evaluation/text_embedding_eval.py`: chỉ số không cần nhãn, so cặp, đếm cặp cần chấm, xuất `results.md`;
   - `evaluation/text_embedding_products.sql`: xuất catalogue chỉ đọc.
-- Test: `test_text_embedding_eval.py`, 25 test, dữ liệu giả nhỏ, không cần mạng hay mô hình. Kiểm tra judged@10, cận dưới, condensed, bộ lý tưởng, đúng danh mục, đọc mức giá, budget, đếm cặp, so cặp, mẫu tài liệu, top-n hòa điểm, khóa giá int/float, bảng markdown.
+- Test: `test_text_embedding_eval.py`, 28 test, dữ liệu giả nhỏ, không cần mạng hay mô hình. Kiểm tra judged@10, cận dưới, condensed, bộ lý tưởng, đúng danh mục, đọc mức giá, budget, đếm cặp, so cặp, mẫu tài liệu, top-n hòa điểm, khóa giá int/float, bảng markdown, dòng gửi giám khảo và gộp nhãn.
+- `evaluation/text_embedding_judge_rows.py` + `text_embedding_judge_details.sql`: dựng dòng cho giám khảo T18 từ danh sách cặp chưa chấm, gộp file nhãn (mục 10).
 - Nhánh có merge `origin/feature/t18-text-search-eval`, để dùng `llm_judge.py` (khóa nhãn prompt v2) và `t18_query_categories.tsv`.
+
+## 10. Kết quả sau khi chấm thêm nhãn
+
+**Giám khảo:**
+- Giống hệt T18: `evaluation/llm_judge.py`, prompt `v2`, `gpt-5-2025-08-07` (OpenAI Responses API), reasoning effort `medium`, thang 0–3.
+- Giám khảo nhận đúng các trường như T18: tên, sàn, giá, rating, số đánh giá, mô tả ≤ 600 ký tự. Các trường lấy từ staging (`evaluation/text_embedding_judge_details.sql`) và giống từng ký tự với 480 dòng T18 đã ghi.
+- Nhãn đến từ cùng giám khảo tự động như T18 và chưa được người kiểm tra.
+
+**Lệnh** (container dùng một lần từ image `carbonsense-staging-assistant`, có gói `openai`; khóa chỉ đọc vào biến môi trường qua `--env-file`, không in, không ghi file):
+
+```
+python -m evaluation.text_embedding_judge_rows --pairs pairs_to_label_S2_bge_m3.jsonl --pairs pairs_to_label_S3_bge_m3_rerank.jsonl \
+    --details judge_details.jsonl --out judge/new_pairs_top10.jsonl          # 365 cặp
+python -m evaluation.t18_eval label --topk judge/new_pairs_top10.jsonl --out judge --usage-ref <t18>/labels.jsonl \
+    --paid --cap-usd 1.50 --env-file <.env>
+python -m evaluation.text_embedding_judge_rows merge --labels <t18>/labels.jsonl --labels judge/labels.jsonl --out judge/labels_merged.jsonl
+python -m evaluation.text_embedding_eval ... --labels judge/labels_merged.jsonl --run S2_bge_m3=... --run S3_bge_m3_rerank=... --out score_labelled_run1
+```
+
+**Chi phí** (`judge/label_run.log`, `judge/cost_log.jsonl`, chạy 10/12/2026 08:42–08:53 UTC):
+- 328 lần gọi, 0 lỗi.
+- Token tính tiền: input 133.712 (cached 0), output 130.512, trong đó reasoning 104.896.
+- **$1,472** theo giá trong `llm_judge.PRICE_PER_TOKEN` (giá gpt-5 như báo cáo T18), trung bình $0,00449/cặp.
+- Ước tính trước khi chạy là $0,00369/cặp theo T18, tức $1,35. Thực tế cao hơn do model suy luận nhiều hơn, nên chạm trần $1,50 và dừng (`CapReached`) khi còn 37 cặp.
+- Danh sách cặp còn thiếu: `score_labelled_run1/pairs_to_label_S2_bge_m3.jsonl` (22) và `..._S3_bge_m3_rerank.jsonl` (27). Hợp lại là 37 cặp, ≈ $0,17.
+- Phân bố 328 nhãn mới: 0 = 42, 1 = 27, 2 = 181, 3 = 78.
+
+**File:**
+- Nhãn gộp: `judge/labels_merged.jsonl`, 771 nhãn = 443 T18 + 328 mới.
+- File nhãn T18 gốc không bị sửa (sha256 `9803b15b…`).
+
+**Cách tính:**
+- Bộ lý tưởng NDCG dựng lại từ hợp toàn bộ nhãn: mọi sản phẩm có nhãn trong top-10 của bất kỳ danh sách nào.
+- **S0 được chấm lại theo bộ lý tưởng mới**, nên NDCG@10 của `/query` giảm từ 0,753 xuống 0,616. P@10 và MRR không phụ thuộc bộ lý tưởng nên không đổi.
+- Chấm hai lần (`score_labelled_run1/`, `score_labelled_run2/`), `cmp` cho kết quả giống hệt.
+
+| Hệ thống | judged@10 | P@10 (cận dưới) | NDCG@10 (cận dưới) | MRR (cận dưới) | P@10 condensed | NDCG@10 condensed | Đúng danh mục @10 | Câu 0 SP liên quan |
+|---|---|---|---|---|---|---|---|---|
+| S0 `/query` hiện tại | 1,000 | 0,626 (0,52–0,73) | 0,616 (0,52–0,71) | 0,774 (0,65–0,89) | 0,626 | 0,616 | 0,739 (0,63–0,84) | 5 |
+| S0 CLIP FAISS top-50 | 0,885 | 0,564 (0,46–0,67) | 0,556 (0,46–0,65) | 0,686 (0,56–0,81) | 0,636 | 0,606 | 0,728 (0,62–0,83) | 5 |
+| S2 bge-m3 | 0,928 | 0,733 (0,64–0,82) | 0,698 (0,61–0,78) | 0,787 (0,68–0,89) | 0,785 | 0,751 | 0,859 (0,78–0,93) | 3 |
+| S3 bge-m3 + reranker | 0,913 | **0,761 (0,66–0,85)** | **0,755 (0,68–0,83)** | **0,855 (0,75–0,95)** | 0,826 | 0,817 | 0,905 (0,83–0,96) | 3 |
+
+Cận trên đơn giản (mọi ô chưa chấm đều liên quan): P@10 S2 ≤ 0,805, S3 ≤ 0,848.
+
+**So cặp** (chênh trung bình, CI 95 % bootstrap 2000 lần seed 42, p hoán vị cặp 10.000 lần, thắng/thua/hòa theo câu):
+
+| So sánh | P@10 (cận dưới) | NDCG@10 (cận dưới) | MRR (cận dưới) |
+|---|---|---|---|
+| S2 − S0 `/query` | +0,108 (−0,03…+0,24), p 0,129, 17/13/9 | +0,082 (−0,04…+0,21), p 0,214 | +0,013, p 0,885 |
+| S3 − S0 `/query` | +0,136 (−0,00…+0,27), p 0,070, 18/12/9 | **+0,139 (+0,01…+0,27), p 0,047**, 24/13/2 | +0,081, p 0,272 |
+| S2 − S0 CLIP top-50 | **+0,169 (+0,04…+0,30), p 0,014** | **+0,142 (+0,03…+0,26), p 0,026** | +0,101, p 0,181 |
+| S3 − S0 CLIP top-50 | **+0,197 (+0,06…+0,33), p 0,007** | **+0,199 (+0,07…+0,33), p 0,004** | **+0,169 (+0,04…+0,30), p 0,021** |
+
+Ở chỉ số condensed (bỏ 37 ô chưa chấm), S3 − S0 `/query` đạt P@10 +0,200 (p 0,003) và NDCG@10 +0,201 (p 0,002).
+
+**Năm câu thất bại** (số sản phẩm liên quan, nhãn ≥ 2, trong top-10, S0 / S2 / S3):
+- máy tính xách tay giá rẻ: 0 / 10 / 8
+- máy tính bảng học sinh: 0 / 9 / 10
+- máy tính bảng cũ thanh lý: 0 / 9 / 9
+- máy tính bảng pin trâu: 0 / 7 / 10
+- macbook air m3 16gb: 0 / 0 / 0 (không có trong catalogue)
+
+Với "máy tính bảng cũ thanh lý", giám khảo vẫn cho nhãn ≥ 2 với máy tính bảng mới (prompt v2: nhãn 2 = đúng loại nhưng thiếu một ràng buộc phụ).
+
+**Câu S2/S3 kém hơn S0:**
+- "samsung s24 ultra trả góp": P@10 0,4 ở S0, 0 ở S3. S3 trả máy tính bảng Galaxy Tab vì catalogue không có S24 Ultra.
+- "4k monitor for macbook": 0,4 ở S0, 0 ở S3. Top-4 của S3 là màn hình MSI chưa chấm, rồi đến MacBook Pro (nhãn 0).
+- Các câu còn ô chưa chấm nhiều nhất: "samsung galaxy tab s9" (S3 9/10 ô chưa chấm) và "ipad pro m4" (5/10). Số cận dưới của hai câu này vì vậy rất thấp so với thực tế có thể.
