@@ -58,6 +58,13 @@ def test_volumes_are_not_the_live_ones():
                 assert source in STAGING["volumes"] and source not in live_volumes, v
 
 
+def test_model_weights_are_mounted_read_only():
+    """Marqo-Ecommerce-L / BiRefNet weights: one read-only directory, never a volume a service can write."""
+    for name in ("clip-provider", "etl-worker"):
+        mounts = [str(v) for v in SERVICES[name].get("volumes", []) if str(v).split(":")[1:2] == ["/models"]]
+        assert mounts == ["./models:/models:ro"], name
+
+
 def test_no_gpu_model_server_and_llm_calls_off():
     assert not any("ollama" in name or "ollama" in str(s.get("image", "")) for name, s in SERVICES.items())
     assert SERVICES["etl-worker"]["environment"]["CO2E_USE_LLM"] == "0"

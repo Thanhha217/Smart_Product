@@ -84,12 +84,15 @@ services:
       HF_HOME: /opt/hf-cache
     volumes:
       - staging-clip-cache:/opt/hf-cache
+      # Marqo-Ecommerce-L picture tower (MARQO_MODEL_DIR=/models/visual), read-only, never downloaded.
+      # ./models = the weights directory (on the GPU machine a link to ~/hf_cache_carbonsense)
+      - ./models:/models:ro
     networks:
       staging: { aliases: [smartproductfinder-backend-clip-provider] }
     restart: unless-stopped
     deploy:
       resources:
-        limits: { cpus: "4.0", memory: 3g }
+        limits: { cpus: "4.0", memory: 4g }   # ViT-B-32 + Marqo-L picture tower (docs/research/image-search-marqo.md)
 
   etl-worker:
     build: { context: ./backend/services/etl-worker, dockerfile: Dockerfile }
@@ -101,6 +104,7 @@ services:
     volumes:
       - ./product_images:/opt/product_images
       - staging-faiss:/opt/faiss_index
+      - ./models:/models:ro   # BiRefNet ONNX for tools.build_marqo_image_index
     networks:
       staging: { aliases: [smartproductfinder-backend-etl-worker] }
     depends_on:

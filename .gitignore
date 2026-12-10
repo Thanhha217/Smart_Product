@@ -15,3 +15,6 @@ docs/demo/
 data/backups/20*
 # crawler logs of the staging stack
 airflow/scrapers/logs/
+
+# model weights mounted read-only into clip-provider / etl-worker (CARBONSENSE_MODELS_DIR)
+/models/
