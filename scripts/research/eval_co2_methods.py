@@ -41,9 +41,11 @@ sys.path.insert(0, str(ETL))
 import green.fallback as fb  # noqa: E402
 from green.co2_formula import estimate_co2  # noqa: E402
 from green.matching import find_exact_reference, tokens  # noqa: E402
+from green.references import is_verified  # noqa: E402
 from green.spec_parser import parse_specs  # noqa: E402
 
 SEED = ETL / "data" / "seed" / "carbon_reference_seed_expanded.json"
+PARTNER_SEED = ETL / "data" / "seed" / "carbon_reference_partner.json"
 MIN_BRAND = fb.MIN_BRAND_REFS
 
 
@@ -268,9 +270,15 @@ def table(results: dict[str, list], methods: list[str]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", help="write raw metrics to this file")
+    ap.add_argument("--references", choices=("all", "verified"), default="all",
+                    help="all = the 1,450 seed rows (earlier reports); verified = only figures checked against the "
+                         "manufacturer document, plus the partner seed (green.references, same rule as the seeder)")
     args = ap.parse_args()
 
-    refs = [r for r in json.loads(SEED.read_text(encoding="utf-8")) if float(r.get("co2e_kg") or 0) > 0]
+    refs = json.loads(SEED.read_text(encoding="utf-8"))
+    if args.references == "verified":
+        refs = [r for r in refs + json.loads(PARTNER_SEED.read_text(encoding="utf-8")) if is_verified(r)]
+    refs = [r for r in refs if float(r.get("co2e_kg") or 0) > 0]
     families = len({family(r) for r in refs})
     print(f"# CO2 method evaluation — {len(refs)} reference products, {families} families\n")
 

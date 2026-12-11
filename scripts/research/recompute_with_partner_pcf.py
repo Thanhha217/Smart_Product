@@ -150,9 +150,12 @@ class Chain:
         self.refs = refs
         self.stats = CategoryStats.from_references(refs)
         self.index = faiss.IndexFlatIP(EMBED_DIM)
-        self.index.add(encode_texts([f"{r['brand'] or ''} {r['name']} {r['category']}".strip() for r in refs]))
+        if refs:
+            self.index.add(encode_texts([f"{r['brand'] or ''} {r['name']} {r['category']}".strip() for r in refs]))
 
     def neighbours(self, vec: np.ndarray, category: str | None):
+        if not self.refs:
+            return []
         pool = min(len(self.refs), max(TOP_K * 6, 30))
         scores, ids = self.index.search(vec[None, :], pool)
         scored = [(self.refs[i], float(s)) for i, s in zip(ids[0], scores[0]) if i >= 0]

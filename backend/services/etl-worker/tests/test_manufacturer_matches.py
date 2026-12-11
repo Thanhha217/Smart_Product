@@ -47,3 +47,16 @@ def test_shipped_partner_seed_is_consistent():
 
 def test_grid_factor_is_the_official_2024_value():
     assert EF_GRID == 0.6187
+
+
+def test_verified_mode_keeps_only_checked_references():
+    from data.seed import carbon_seeder as cs
+    checked = {"verification": "Đã mở link, số khớp"}
+    assert cs.is_verified(checked)
+    assert cs.is_verified({"verification": "Partner đối chiếu tay, đúng mẫu (truy cập 10/12/2026)"})
+    for label in ("Boavizta, chưa đối chiếu số", "EcoAmazon, chưa có link gốc",
+                  "Chỉ mục báo cáo Apple, chưa mở PDF", "Có tài liệu chính thức nhưng số khác", "", None):
+        assert not cs.is_verified({"verification": label}), label
+    verified, everything = cs.load_rows("verified"), cs.load_rows("all")
+    assert 0 < len(verified) < len(everything)
+    assert all(cs.is_verified(r) for r in verified)

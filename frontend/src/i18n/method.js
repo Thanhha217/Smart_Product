@@ -23,7 +23,7 @@ export const METHOD = {
       },
       {
         key: "neighbor_average", name: "Trung bình sản phẩm tương tự", label: "neighbor_average · 0,5",
-        when: "Có ít nhất 1 mẫu giống với cosine ≥ 0,66 trong 1.450 mẫu có số thật.",
+        when: "Có ít nhất 1 mẫu giống với cosine ≥ 0,66 trong 734 mẫu có số của hãng đã đối chiếu với tài liệu gốc.",
         formula: "CO₂ = trung bình CO₂ của ≤ 5 mẫu giống nhất (ưu tiên cùng loại, bỏ mẫu ngoài [trung vị ÷ 8; trung vị × 8])",
         example: "Dell Latitude 5450: (290 + 321 + 312 + 349 + 391) ÷ 5 = 332,6 kg.",
         accuracy: "Sai ~20%, Spearman 0,95 (16 sản phẩm thuộc loại đã có mẫu).",
@@ -59,7 +59,8 @@ export const METHOD = {
     resultsHead: ["Thử nghiệm", "Cách làm", "Kết quả chính"],
     results: [
       ["28 sản phẩm có số thật", "16 thuộc loại đã có mẫu, 12 thuộc loại chưa có", "Loại đã có mẫu: sai 20–22%, không lệch quá 2 lần, Spearman 0,95. Bỏ ngưỡng 0,66: 9/12 sản phẩm loại mới lệch quá 2 lần"],
-      ["Che từng dòng máy (1.450 mẫu)", "Đoán mỗi sản phẩm từ các mẫu còn lại, bỏ cả dòng máy", "Mức giữa của loại: sai 20,9% (chỉ lấy trung vị: 24,1%)"],
+      ["Che từng dòng máy (734 mẫu đã đối chiếu, 12/12/2026)", "Đoán mỗi sản phẩm từ các mẫu còn lại, bỏ cả dòng máy", "Mức giữa của loại: sai 22,2% (chỉ lấy trung vị: 23,6%)"],
+      ["Che từng dòng máy (kho cũ 1.450 mẫu, gồm số chưa đối chiếu)", "Như trên", "Mức giữa của loại: sai 20,9% (chỉ lấy trung vị: 24,1%)"],
       ["So với AI đoán số (Qwen)", "Cùng bộ thử", "AI sai TB 77,2 kg; trung bình mẫu giống 68,0 kg. AI đoán chuột ~76 kg, thật < 5 kg"],
       ["10.000 sản phẩm", "1.450 mẫu + 8.550 sản phẩm Amazon", "7.406 có số (74%); để trống 2.594"],
     ],
@@ -93,7 +94,7 @@ export const METHOD = {
       },
       {
         key: "neighbor_average", name: "Average of similar products", label: "neighbor_average · 0.5",
-        when: "At least one of the 1,450 references has cosine ≥ 0.66.",
+        when: "At least one of the 734 references checked against the manufacturer document has cosine ≥ 0.66.",
         formula: "CO₂ = mean of ≤ 5 most similar references (same category first, outside [median ÷ 8; median × 8] removed)",
         example: "Dell Latitude 5450: (290 + 321 + 312 + 349 + 391) ÷ 5 = 332.6 kg.",
         accuracy: "~20% error, Spearman 0.95 (16 products in covered categories).",
@@ -128,7 +129,8 @@ export const METHOD = {
     resultsHead: ["Experiment", "Setup", "Main result"],
     results: [
       ["28 products with real figures", "16 in covered categories, 12 in new ones", "Covered: 20–22% error, none off by > 2×, Spearman 0.95. Without the 0.66 gate 9/12 new-category products are off by > 2×"],
-      ["Leave one product family out (1,450 refs)", "Predict each product from the others, whole family removed", "Category model: 20.9% error (plain median: 24.1%)"],
+      ["Leave one product family out (734 checked refs, 12/12/2026)", "Predict each product from the others, whole family removed", "Category model: 22.2% error (plain median: 23.6%)"],
+      ["Leave one product family out (earlier 1,450 refs, incl. unchecked figures)", "Same", "Category model: 20.9% error (plain median: 24.1%)"],
       ["Versus an LLM guessing (Qwen)", "Same test set", "LLM mean error 77.2 kg vs 68.0 kg for the neighbour average; it guessed ~76 kg for a mouse (< 5 kg real)"],
       ["10,000 products", "1,450 refs + 8,550 Amazon products", "7,406 with a number (74%); 2,594 left empty"],
     ],
@@ -156,7 +158,7 @@ export const METHOD_EXTRA = {
     basics: [
       ["What does the number mean?", "Kilograms of CO₂-equivalent for one unit of the product over its whole life: materials and production, transport, use and end of life. A price-based estimate covers production and delivery only, and its badge says so."],
       ["Where does it come from?", "Each product shows one of three sources: a figure published by the manufacturer for this exact model; the average of the most similar products that have a manufacturer figure; or the typical level of the category, adjusted for brand and screen size. When none applies, no number is shown."],
-      ["How accurate is an estimate?", "In a test re-run in this repository (1,450 manufacturer figures, each product family left out in turn) the category estimate was off by 20.9 % at the median. Inside a category it ranks two products in the right order only about 55 % of the time, so it is used to break ties, not to decide between close products."],
+      ["How accurate is an estimate?", "In a test re-run in this repository (734 manufacturer figures checked against the report, each product family left out in turn) the category estimate was off by 22.2 % at the median. Inside a category it ranks two products in the right order only about 52 % of the time, so it is used to break ties, not to decide between close products."],
       ["What is the confidence percentage?", "An internal score fixed by the method (0.9 for a manufacturer figure, 0.5 for the similar-products average, 0.35 for the category level). It says how much evidence there is; it is not a measured accuracy."],
       ["What is the green score?", "A 0–5 score inside the category: 5 means at the low-CO₂ end of the category’s plausible range, 0 at the high end."],
       ["Does the AI make up numbers?", "No. AI is used to find similar products (OpenCLIP image-and-text similarity) and to word the explanations. The text is written with placeholders that are filled from the database; a sentence containing any other number is removed."],
@@ -176,7 +178,7 @@ export const METHOD_EXTRA = {
     basics: [
       ["Con số nghĩa là gì?", "Số kg CO₂ tương đương cho một sản phẩm trên cả vòng đời: vật liệu và sản xuất, vận chuyển, sử dụng và thải bỏ. Ước tính theo giá bán chỉ gồm sản xuất và giao hàng, và nhãn của nó ghi rõ điều đó."],
       ["Số lấy từ đâu?", "Mỗi sản phẩm hiện một trong ba nguồn: số hãng công bố cho đúng mẫu đó; trung bình của các sản phẩm giống nhất có số của hãng; hoặc mức điển hình của loại, điều chỉnh theo hãng và kích thước màn hình. Không có nguồn nào phù hợp thì không hiện số."],
-      ["Ước tính chính xác đến đâu?", "Trong phép thử chạy lại trong repo này (1.450 số của hãng, lần lượt bỏ ra từng dòng máy), ước tính theo loại sai 20,9 % ở trung vị. Trong cùng một loại, nó chỉ xếp đúng thứ tự hai sản phẩm khoảng 55 % số lần, nên chỉ dùng để phá thế hòa, không dùng để phân định hai sản phẩm gần nhau."],
+      ["Ước tính chính xác đến đâu?", "Trong phép thử chạy lại trong repo này (734 số của hãng đã đối chiếu với báo cáo, lần lượt bỏ ra từng dòng máy), ước tính theo loại sai 22,2 % ở trung vị. Trong cùng một loại, nó chỉ xếp đúng thứ tự hai sản phẩm khoảng 52 % số lần, nên chỉ dùng để phá thế hòa, không dùng để phân định hai sản phẩm gần nhau."],
       ["Phần trăm tin cậy là gì?", "Một điểm nội bộ do phương pháp đặt sẵn (0,9 cho số của hãng, 0,5 cho trung bình mẫu giống, 0,35 cho mức của loại). Nó cho biết có bao nhiêu căn cứ; đây không phải độ chính xác đo được."],
       ["Điểm xanh là gì?", "Điểm 0–5 trong danh mục: 5 là đầu CO₂ thấp của khoảng hợp lý của danh mục, 0 là đầu cao."],
       ["AI có bịa số không?", "Không. AI dùng để tìm sản phẩm giống nhau (độ giống ảnh-chữ OpenCLIP) và để viết lời giải thích. Câu chữ được viết bằng chỗ trống, điền số từ cơ sở dữ liệu; câu nào chứa số khác sẽ bị bỏ."],

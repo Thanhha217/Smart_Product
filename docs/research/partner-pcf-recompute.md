@@ -94,3 +94,49 @@ docker run --rm --network carbonsense-staging-net -v $PWD:/repo -w /repo -e CO2_
   - 1.049 mẫu lấy từ bộ dữ liệu Boavizta, chưa đối chiếu.
   - 172 mẫu ghi "EcoAmazon, chưa có link gốc".
   - Mẫu Surface Laptop Go (121 kg) đang được dùng làm số hãng cho 2 tin bán. Link PDF của Microsoft nay trả 404.
+
+## Phương án C: chỉ dùng số đã đối chiếu (12/12/2026)
+
+**Kiểm tự động mẫu cũ** (`scripts/research/verify_reference_pdfs.py`):
+- Cách làm: tải lần lượt PDF của hãng theo `source_url`, mỗi lần một tệp, tối đa 400 KB/s. Tìm đúng con số của mẫu, có chữ "kg" đứng ngay sau.
+- Mẫu "Chỉ mục Apple, chưa mở PDF", "Link chính thức, chưa đối chiếu số", "Chưa tìm được link riêng": 108 khớp số, 19 không thấy số, 23 không tải được.
+- 1.049 mẫu Boavizta: 433 khớp số, 15 không thấy số, 601 không tải được.
+  - delltechnologies.com chặn truy cập tự động (403).
+  - Link lenovo.com/medias trả 503.
+  - Link HP kiểu cũ (getpdf) chuyển sang trang không tồn tại.
+  - Một số link Microsoft trả 404.
+- Mẫu khớp số được ghi `verification = "Đã mở PDF, số có trong tài liệu (kiểm tự động 12/12/2026; trước đó: …)"`.
+- Giới hạn: script chỉ xác nhận con số có mặt trong tài liệu của hãng, chưa chắc đó là số tổng vòng đời. Đã đọc thử 14 đoạn trích chọn ngẫu nhiên, cả 14 đều là số tổng.
+
+**Kho đã đối chiếu (`CO2E_REFERENCES=verified`): 734 mẫu.**
+
+| Nguồn | Số mẫu |
+|---|---|
+| Partner | 118 |
+| Đã kiểm tay từ trước | 71 |
+| Kiểm tự động | 541 |
+| Boavizta đã đối chiếu | 4 |
+
+- Theo loại: laptop 228, màn hình 136, máy để bàn 101, điện thoại 97, máy tính bảng 62, đồng hồ 35, tai nghe 10.
+- Bị loại: 172 mẫu EcoAmazon, 1 mẫu "có tài liệu chính thức nhưng số khác" (Galaxy Tab S10 FE), và các mẫu chưa kiểm được.
+
+**796 tin bán, chạy `tools.recompute_co2` trên staging:**
+
+| Nguồn | Kho 1.450 (đang chạy trên web) | Kho 1.568 (A) | Kho 734 đã kiểm (C) |
+|---|---|---|---|
+| Số hãng | 37 | 110 | 98 |
+| Trung bình mẫu giống | 304 | 281 | 265 |
+| Mức giữa của loại | 455 | 405 | 433 |
+| Theo giá / để trống | 0 | 0 | 0 |
+
+- So với A, C mất 12 số hãng. Các số này dựa trên mẫu không kiểm được: EcoAmazon (Galaxy Watch, Lenovo Tab One), Galaxy Tab S10 FE (số khác tài liệu của hãng), Surface Laptop Go (link 404), Apple Watch chưa mở được PDF.
+
+**Che từng dòng máy** (`python3 scripts/research/eval_co2_methods.py --references all|verified`):
+
+| Kho | n | Mức giữa của loại: MdAPE | MAPE | Spearman | Đúng thứ tự cặp |
+|---|---|---|---|---|---|
+| 1.450 (cũ) | 1.435 | 20,9 % | 39,0 % | 0,738 | 55,4 % |
+| 734 đã kiểm | 721 | 22,2 % | 46,8 % | 0,857 | 52,0 % |
+
+- Hai kho cho sai số tương đương.
+- Spearman toàn bộ cao hơn ở kho đã kiểm, chủ yếu vì tỷ lệ các loại trong kho khác đi. Không nên coi đó là phương pháp tốt hơn.

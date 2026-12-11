@@ -32,7 +32,7 @@ METHOD_SUMMARY = {
     "principle": "Luôn ưu tiên số thật của hãng; AI chỉ tìm sản phẩm giống, không tự sinh số; không đủ căn cứ thì để trống.",
     "steps": [
         {"step": 1, "name": "manufacturer", "rule": "Tên sản phẩm chứa nguyên tên một mẫu (≥ 3 từ) → dùng số hãng công bố", "confidence": 0.9},
-        {"step": 2, "name": "neighbor_average", "rule": "OpenCLIP so tên với 1.450 mẫu; lấy 5 mẫu giống nhất, bỏ mẫu ngoài [trung vị ÷ 8; × 8], giữ cosine ≥ 0,66 → trung bình", "confidence": 0.5},
+        {"step": 2, "name": "neighbor_average", "rule": "OpenCLIP so tên với 734 mẫu số hãng đã đối chiếu; lấy 5 mẫu giống nhất, bỏ mẫu ngoài [trung vị ÷ 8; × 8], giữ cosine ≥ 0,66 → trung bình", "confidence": 0.5},
         {"step": "3a", "name": "lifecycle_formula", "rule": "Đồ gia dụng: sản xuất + số năm × (kWh/năm × 0,6187 + rò rỉ môi chất lạnh) + thải bỏ", "confidence": "0,25–0,35"},
         {"step": "3b", "name": "category_model", "rule": "Trung vị của loại (hoặc của hãng nếu ≥ 3 mẫu) × (inch ÷ inch chuẩn)^b; màn hình b = 0,81, laptop b = 0,53", "confidence": 0.35},
         {"step": "3c", "name": "eeio_price", "rule": "Giá ÷ 25.900 × (292,655 ÷ 336,940) × hệ số ngành US EPA (chỉ sản xuất + vận chuyển)", "confidence": 0.15},
