@@ -6,6 +6,8 @@ category_stats     n, median, quartiles, min/max and "greener than X %" of one p
 Only reads the numbers already stored by etl-worker (product.co2e_kg): nothing
 is recomputed here, so every page shows the same figure (YC-5).
 """
+import os
+
 from sqlmodel import Session, text
 
 from fitness import fits_instead_of
@@ -165,7 +167,7 @@ def overview(engine, suggestion_categories=4, sample=20):
             suggestions.append({"category": category, "from_id": best[0], "to_id": best[1], "saved_kg": round(best[2], 1)})
     num = lambda v: round(float(v), 2) if v is not None else None  # noqa: E731
     return {
-        "total_products": totals["total"], "with_co2": totals["with_co2"], "references": refs, "grid_ef": 0.681,
+        "total_products": totals["total"], "with_co2": totals["with_co2"], "references": refs, "grid_ef": float(os.environ.get("CO2_GRID_EF", "0.6187")),
         "by_category": [{**{k: num(v) if k not in ("category", "n") else v for k, v in dict(r).items()}} for r in by_category],
         "by_source": [dict(r) for r in by_source], "platforms": [dict(r) for r in platforms],
         "greenest_ids": [{"category": r["category"], "id": r["id"]} for r in greenest],

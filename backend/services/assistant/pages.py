@@ -570,7 +570,7 @@ METHOD = {
     "chain": [
         {"step": 1, "method": "manufacturer", "rule": "Tên sản phẩm chứa nguyên tên một mẫu (≥ 3 từ) → số của hãng", "confidence": 0.9},
         {"step": 2, "method": "neighbor_average", "rule": "OpenCLIP: 5 mẫu giống nhất, bỏ ngoài [trung vị ÷ 8; × 8], giữ cosine ≥ 0,66 → trung bình", "confidence": 0.5},
-        {"step": "3a", "method": "lifecycle_formula", "rule": "Điện gia dụng: E_sx + L × (kWh/năm × 0,681 + rò rỉ ga) + E_thải bỏ", "confidence": "0,25–0,35"},
+        {"step": "3a", "method": "lifecycle_formula", "rule": "Điện gia dụng: E_sx + L × (kWh/năm × 0,6187 + rò rỉ ga) + E_thải bỏ", "confidence": "0,25–0,35"},
         {"step": "3b", "method": "category_model", "rule": "Trung vị loại (hoặc hãng nếu ≥ 3 mẫu) × (inch ÷ inch chuẩn)^b; màn hình b = 0,81 (23,8\"), laptop b = 0,53 (14\")", "confidence": 0.35},
         {"step": "3c", "method": "eeio_price", "rule": "Giá ÷ 25.900 × (292,655 ÷ 336,940) × hệ số ngành US EPA", "confidence": 0.15},
         {"step": 4, "method": "none", "rule": "Không đủ căn cứ → để trống, không đoán"},

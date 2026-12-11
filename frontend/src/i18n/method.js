@@ -31,9 +31,9 @@ export const METHOD = {
       {
         key: "lifecycle_formula", name: "Công thức điện năng vòng đời", label: "lifecycle_formula · 0,25–0,35",
         when: "Đồ điện gia dụng (máy lạnh, tủ lạnh, máy giặt, tivi, quạt, nồi cơm…).",
-        formula: "CO₂ = sản xuất + năm × (kWh/năm × 0,681 + rò rỉ ga) + thải bỏ",
+        formula: "CO₂ = sản xuất + năm × (kWh/năm × 0,6187 + rò rỉ ga) + thải bỏ",
         example:
-          "Máy lạnh Daikin Inverter 1,5 HP, nhãn 820 kWh/năm: 450 + 10 × 820 × 0,681 + 121,5 + 141,5 ≈ 6.297 kg (≈ 6.118 kg với hệ số lưới cũ 0,6592).",
+          "Máy lạnh Daikin Inverter 1,5 HP, nhãn 820 kWh/năm: 450 + 10 × 820 × 0,6187 + 121,5 + 141,5 ≈ 5.786 kg (≈ 6.297 kg nếu dùng 0,681 của nghiên cứu ĐH Bách khoa).",
         accuracy: "Chưa đủ số thật để kiểm định; tivi 75\" ra 1.972 kg, Samsung công bố 982–2.388 kg.",
       },
       {
@@ -70,7 +70,7 @@ export const METHOD = {
       "Công thức đồ gia dụng chưa đủ số thật để kiểm định; tham số vẫn là giả định.",
       "Tỷ lệ theo giai đoạn (khi hãng không tách) và tuyến vận chuyển là giả định minh họa.",
     ],
-    gridNote: "Lưới điện Việt Nam: 0,681 kg CO₂e/kWh (2024, ĐH Bách khoa Hà Nội và Bộ Nông nghiệp và Môi trường).",
+    gridNote: "Lưới điện Việt Nam: 0,6187 kg CO₂/kWh (năm 2024, Công văn 11232/BNNMT-BĐKH ngày 30/09/2026 của Bộ Nông nghiệp và Môi trường; năm 2023: 0,6592). Nghiên cứu của ĐH Bách khoa Hà Nội (Vietnam News, 4/2025) cho 0,681, chỉ dùng để thử độ nhạy.",
   },
   en: {
     title: "How CarbonSense AI computes CO₂",
@@ -101,8 +101,8 @@ export const METHOD = {
       {
         key: "lifecycle_formula", name: "Electricity lifecycle formula", label: "lifecycle_formula · 0.25–0.35",
         when: "Home appliances (air conditioners, fridges, washing machines, TVs, fans, rice cookers…).",
-        formula: "CO₂ = manufacturing + years × (kWh/year × 0.681 + refrigerant leakage) + end of life",
-        example: "Daikin Inverter 1.5 HP AC, label 820 kWh/year: 450 + 10 × 820 × 0.681 + 121.5 + 141.5 ≈ 6,297 kg (≈ 6,118 kg with the older 0.6592 grid factor).",
+        formula: "CO₂ = manufacturing + years × (kWh/year × 0.6187 + refrigerant leakage) + end of life",
+        example: "Daikin Inverter 1.5 HP AC, label 820 kWh/year: 450 + 10 × 820 × 0.6187 + 121.5 + 141.5 ≈ 5,786 kg (≈ 6,297 kg with the 0.681 study figure).",
         accuracy: "Not yet validated; a 75\" TV gives 1,972 kg vs Samsung's 982–2,388 kg.",
       },
       {
@@ -139,7 +139,7 @@ export const METHOD = {
       "The appliance formula is not yet validated against enough real figures; its parameters are assumptions.",
       "Stage shares (when the manufacturer gives no split) and transport routes are illustrative assumptions.",
     ],
-    gridNote: "Vietnamese grid: 0.681 kg CO₂e/kWh (2024, Hanoi University of Science and Technology with the Ministry of Agriculture and Environment).",
+    gridNote: "Vietnamese grid: 0.6187 kg CO₂/kWh (2024, Official Letter 11232/BNNMT-BĐKH of 30/09/2026, Ministry of Agriculture and Environment; 2023: 0.6592). A Hanoi University of Science and Technology study (Vietnam News, 04/2025) gives 0.681, used only as a sensitivity check.",
   },
 };
 

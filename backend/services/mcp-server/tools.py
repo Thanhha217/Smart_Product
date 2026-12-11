@@ -33,14 +33,14 @@ METHOD_SUMMARY = {
     "steps": [
         {"step": 1, "name": "manufacturer", "rule": "Tên sản phẩm chứa nguyên tên một mẫu (≥ 3 từ) → dùng số hãng công bố", "confidence": 0.9},
         {"step": 2, "name": "neighbor_average", "rule": "OpenCLIP so tên với 1.450 mẫu; lấy 5 mẫu giống nhất, bỏ mẫu ngoài [trung vị ÷ 8; × 8], giữ cosine ≥ 0,66 → trung bình", "confidence": 0.5},
-        {"step": "3a", "name": "lifecycle_formula", "rule": "Đồ gia dụng: sản xuất + số năm × (kWh/năm × 0,681 + rò rỉ môi chất lạnh) + thải bỏ", "confidence": "0,25–0,35"},
+        {"step": "3a", "name": "lifecycle_formula", "rule": "Đồ gia dụng: sản xuất + số năm × (kWh/năm × 0,6187 + rò rỉ môi chất lạnh) + thải bỏ", "confidence": "0,25–0,35"},
         {"step": "3b", "name": "category_model", "rule": "Trung vị của loại (hoặc của hãng nếu ≥ 3 mẫu) × (inch ÷ inch chuẩn)^b; màn hình b = 0,81, laptop b = 0,53", "confidence": 0.35},
         {"step": "3c", "name": "eeio_price", "rule": "Giá ÷ 25.900 × (292,655 ÷ 336,940) × hệ số ngành US EPA (chỉ sản xuất + vận chuyển)", "confidence": 0.15},
         {"step": 4, "name": "none", "rule": "Không cách nào áp dụng được → để trống"},
     ],
     "green_score": "5 × ln(U ÷ CO₂) ÷ ln(U ÷ L), kẹp trong 0–5, so trong cùng loại (Kalisvaart 2025)",
     "ranking": "1 ÷ (60 + hạng nhu cầu) + 0,2 × 1 ÷ (60 + hạng CO₂); sản phẩm chưa có số nhận hạng CO₂ ở giữa (Vestrum 2026)",
-    "grid_factor": "Lưới điện Việt Nam 0,681 kg CO₂e/kWh (2024)",
+    "grid_factor": "Lưới điện Việt Nam 0,6187 kg CO₂/kWh (2024, Công văn 11232/BNNMT-BĐKH)",
     "results": "Loại đã có mẫu: sai ~20 %, Spearman 0,95; mức giữa của loại sai ~21 % (chạy lại trong repo); 7.406/10.000 sản phẩm có số (74 %)",
 }
 

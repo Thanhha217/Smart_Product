@@ -45,7 +45,7 @@ Thứ tự, dừng ở bước đầu ra số (`co2e_source` · `co2e_confidence
 1. **Trùng đúng mẫu** `green/matching.py` (tên mẫu ≥ 3 từ nằm nguyên trong tên SP; dấu "+" giữ trong token) → `manufacturer` · 0,9.
 2. **Mẫu giống** CLIP top-5 (ưu tiên cùng loại), bỏ ngoài [trung vị÷8; ×8], giữ cosine ≥ `CO2E_SIM_THRESHOLD`=0,66 → trung bình → `neighbor_average` · 0,5.
 3. Không có mẫu giống → `green/fallback.py::estimate_without_neighbours` (`CO2E_FALLBACK=1`):
-   - 3a `lifecycle_formula` (điện gia dụng): E_emb + L·(AEC·EF_VN + R_leak) + E_eol; EF_VN = `CO2_GRID_EF` 0,681; AEC: nhãn → công suất → mặc định loại (`green/co2_formula.py::CATEGORY_PARAMS`) · 0,25–0,35.
+   - 3a `lifecycle_formula` (điện gia dụng): E_emb + L·(AEC·EF_VN + R_leak) + E_eol; EF_VN = `CO2_GRID_EF` 0,6187 (năm 2024, Công văn 11232/BNNMT-BĐKH ngày 30/09/2026; 0,681 của nghiên cứu ĐHBK chỉ để thử độ nhạy); AEC: nhãn → công suất → mặc định loại (`green/co2_formula.py::CATEGORY_PARAMS`) · 0,25–0,35.
    - 3b `category_model`: trung vị loại (hoặc hãng nếu ≥3 mẫu) × (inch/ref)^b; màn hình b=0,81 ref 23,8"; laptop b=0,53 ref 14" · 0,35.
    - 3c `eeio_price`: giá ÷ 25.900 × (292,655/336,940) × hệ số US EPA (`green/data/eeio_factors.json`) · 0,15.
 4. Không gì áp dụng → NULL (không đoán).
@@ -64,7 +64,7 @@ Thứ tự, dừng ở bước đầu ra số (`co2e_source` · `co2e_confidence
 | LLM đoán số vs trung bình mẫu giống | MAE 77,2 vs 68,0 kg |
 | Leave-one-family-out 1.450 mẫu (**chạy lại trong repo**, `scripts/research/eval_co2_methods.py`) | category model MdAPE **20,9 %** (màn hình 13,8, phone 13,7, laptop 22,6, desktop 22,2); trung vị loại 24,1 %; đúng thứ tự cặp trong loại chỉ ~55 % → CO₂ chỉ nên phá thế hòa. Số cũ 18,5 % (script ngoài repo) không tái lập được |
 | Độ phủ 10.000 SP | 7.406 (74 %) có số |
-| Daikin 1,5 HP 820 kWh/năm | 6.297 kg (lưới 0,681) / 6.118 kg (0,6592) |
+| Daikin 1,5 HP 820 kWh/năm | 5.786 kg (lưới 0,6187) / 6.297 kg (0,681) |
 Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ liệu thô `research/data/co2-eval-2026-11-23.*`.
 
 ## 5. API demo (đầy đủ: [demo/api-contract.md](demo/api-contract.md))
@@ -304,7 +304,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 ## 9. Test (không cần Docker)
 | Lệnh | Số test |
 |---|---|
-| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py tests/test_display_name.py tests/test_fresh_stack.py tests/test_drop_products.py tests/test_product_spec.py tests/test_rebuild_image_index.py tests/test_build_marqo_image_index.py` (công cụ Marqo cần Pillow) | 133 |
+| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py tests/test_display_name.py tests/test_fresh_stack.py tests/test_drop_products.py tests/test_product_spec.py tests/test_rebuild_image_index.py tests/test_build_marqo_image_index.py tests/test_manufacturer_matches.py` (công cụ Marqo cần Pillow) | 138 |
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
 | `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py test_image_search.py test_image_eval.py test_image_backbone_eval.py test_t18_eval.py test_text_embedding_eval.py test_marqo_search.py` (đánh giá ngoại tuyến + chế độ hybrid + tìm bằng ảnh + so sánh backbone ảnh + đo tìm chữ T18 + đánh giá embedding chữ + tìm ảnh Marqo, không cần catboost/khóa API; cần `search_query.py` của db-search trên PYTHONPATH, scikit-learn, faiss, Pillow) | 150 |
 | Stack staging tách biệt web thật: `python -m pytest -q scripts/tests` (cần pyyaml) | 33 |
@@ -317,6 +317,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 148 |
 | `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 204 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
+- Số hãng do partner thu (12/2026): `etl-worker/data/seed/carbon_reference_partner.json` (118 mẫu, dựng bằng `scripts/research/build_partner_reference_seed.py`), được seeder nạp cùng 1.450 mẫu. Mẫu `exact_model_match` mang `product_urls` → bước B1 theo đúng tin bán (`green/manufacturer_matches.py`), trước luật trùng tên. Tính lại CO₂ không đụng FAISS: `python -m tools.recompute_co2` (chỉ báo cáo) / `--apply` (cần `pg_dump` trước). Kết quả và kiểm định ngoài mẫu: [research/partner-pcf-recompute.md](research/partner-pcf-recompute.md).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
 - Đã chạy thật bằng Docker 23/11: dump 55.409 dòng → khử trùng còn 14.130, 7.389 có giá → backfill (`etl-worker/tools/backfill.py`) → 7.389/7.389 có CO₂ + FAISS. `scripts/demo/smoke_e2e.py`: 18/18 bước đạt (search, CO₂, related, stats, compare, trang AI, đơn thử, MCP).
 - `npm run lint` hỏng sẵn vì repo không có `eslint.config.js`.

@@ -9,6 +9,10 @@ from data.schemes.carbon_reference import CarbonReference
 
 # 1,450 products with manufacturer figures (121 original + Boavizta + EcoAmazon EPD + hand-collected reports)
 SEED_FILE = Path(__file__).parent / "carbon_reference_seed_expanded.json"
+# Manufacturer figures collected by hand for the crawled catalogue (partner sheet, 12/2026);
+# built by scripts/research/build_partner_reference_seed.py. Extra keys (product_urls, notes)
+# are not stored in the table; green.manufacturer_matches reads product_urls from the file.
+PARTNER_SEED_FILE = Path(__file__).parent / "carbon_reference_partner.json"
 
 
 FIELDS = ("name", "category", "brand", "co2e_kg", "scope", "source", "source_url", "verification")
@@ -23,8 +27,11 @@ def _fingerprint(rows) -> str:
 
 def seed_carbon_reference() -> None:
     """Load the reference catalog; reload it when the seed file content differs from the table."""
-    with open(SEED_FILE, encoding="utf-8") as file:
-        rows = json.load(file)
+    rows = []
+    for path in (SEED_FILE, PARTNER_SEED_FILE):
+        if path.exists():
+            with open(path, encoding="utf-8") as file:
+                rows.extend(json.load(file))
     rows = [{**row, "co2e_kg": float(row["co2e_kg"])} for row in rows]
     with Session(engine) as session:
         existing = session.exec(select(CarbonReference)).all()

@@ -13,6 +13,7 @@ from data.schemes.product import Product
 from data.process.data_transformer import encode_text, encode_texts
 from green.fallback import CategoryStats, canonical_category, estimate_without_neighbours
 from green.lifecycle import decompose
+from green.manufacturer_matches import match_listing
 from green.matching import find_exact_reference
 
 EMBED_DIM = 512          # Dimensionality of the CLIP text embedding vectors
@@ -794,7 +795,7 @@ def estimate_product_co2e(product, product_embedding, category=None):
             _log_estimate(product, f"already_estimated:{product.co2e_source or 'unknown'}")
             return
 
-        exact = _exact_reference(product.name)
+        exact = match_listing(getattr(product, "product_url", None)) or _exact_reference(product.name)
         if exact is not None:
             product.co2e_kg = _round_kg(exact["co2e_kg"])
             product.co2e_source = "manufacturer"

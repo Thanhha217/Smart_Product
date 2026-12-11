@@ -12,6 +12,7 @@ Answers are cached in memory: the same click costs one call.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import OrderedDict
 from typing import Any
@@ -21,7 +22,7 @@ from page_spec import fmt_kg, fmt_number, fmt_price
 
 TOPICS = ("co2e_total", "green_score", "confidence", "materials", "factory", "transport", "use", "grid",
           "end_of_life", "formula", "category", "greener_alternative", "wefe", "what_if", "insight", "free")
-GRID_EF = 0.681
+GRID_EF = float(os.environ.get("CO2_GRID_EF", "0.6187"))  # Official Letter 11232/BNNMT-BĐKH (2024 factor)
 TREE_KG = 21.8
 CAR_KM_PER_KG = 4.1
 _CACHE: OrderedDict[str, dict] = OrderedDict()
