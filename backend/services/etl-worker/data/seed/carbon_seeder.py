@@ -7,7 +7,7 @@ from sqlmodel import Session, delete, select
 
 from data import engine
 from data.schemes.carbon_reference import CarbonReference
-from green.references import VERIFIED_PREFIXES, is_verified  # noqa: F401
+from green.references import keep
 
 # 1,450 products with manufacturer figures (121 original + Boavizta + EcoAmazon EPD + hand-collected reports)
 SEED_FILE = Path(__file__).parent / "carbon_reference_seed_expanded.json"
@@ -19,21 +19,20 @@ PARTNER_SEED_FILE = Path(__file__).parent / "carbon_reference_partner.json"
 
 FIELDS = ("name", "category", "brand", "co2e_kg", "scope", "source", "source_url", "verification")
 
-# CO2E_REFERENCES=verified (default) keeps only references whose figure someone checked
-# against the manufacturer's own document (green.references); "all" also loads the
-# unchecked ones (Boavizta / EcoAmazon / index-only entries).
+# CO2E_REFERENCES: verified (default) = figure checked against the manufacturer document
+# and one of the six crawled categories; verified_all = checked, any category; all = every
+# row. Rule in green.references. References are lookup data only, never listed for sale.
 
 
 def load_rows(mode: str | None = None) -> list[dict]:
-    """Seed rows from every file, filtered by CO2E_REFERENCES (verified | all)."""
+    """Seed rows from every file, filtered by CO2E_REFERENCES (verified | verified_all | all)."""
     mode = (mode or os.environ.get("CO2E_REFERENCES", "verified")).strip().lower()
     rows = []
     for path in (SEED_FILE, PARTNER_SEED_FILE):
         if path.exists():
             with open(path, encoding="utf-8") as file:
                 rows.extend(json.load(file))
-    if mode != "all":
-        rows = [r for r in rows if is_verified(r)]
+    rows = [r for r in rows if keep(r, mode)]
     return [{**row, "co2e_kg": float(row["co2e_kg"])} for row in rows]
 
 

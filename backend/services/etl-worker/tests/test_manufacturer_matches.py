@@ -51,12 +51,16 @@ def test_grid_factor_is_the_official_2024_value():
 
 def test_verified_mode_keeps_only_checked_references():
     from data.seed import carbon_seeder as cs
-    checked = {"verification": "Đã mở link, số khớp"}
-    assert cs.is_verified(checked)
-    assert cs.is_verified({"verification": "Partner đối chiếu tay, đúng mẫu (truy cập 10/12/2026)"})
+    from green.references import in_scope, is_verified, keep
+    checked = {"verification": "Đã mở link, số khớp", "category": "laptop"}
+    assert is_verified(checked) and keep(checked)
+    assert is_verified({"verification": "Partner đối chiếu tay, đúng mẫu (truy cập 10/12/2026)"})
     for label in ("Boavizta, chưa đối chiếu số", "EcoAmazon, chưa có link gốc",
                   "Chỉ mục báo cáo Apple, chưa mở PDF", "Có tài liệu chính thức nhưng số khác", "", None):
-        assert not cs.is_verified({"verification": label}), label
-    verified, everything = cs.load_rows("verified"), cs.load_rows("all")
-    assert 0 < len(verified) < len(everything)
-    assert all(cs.is_verified(r) for r in verified)
+        assert not is_verified({"verification": label}), label
+    desktop = {"verification": "Đã mở link, số khớp", "category": "desktop"}
+    assert not keep(desktop) and keep(desktop, "verified_all") and keep(desktop, "all")
+    assert in_scope({"category": "gaming_laptop"}) and in_scope({"category": "earphone"})
+    verified, checked_all, everything = cs.load_rows("verified"), cs.load_rows("verified_all"), cs.load_rows("all")
+    assert 0 < len(verified) < len(checked_all) < len(everything)
+    assert all(is_verified(r) and in_scope(r) for r in verified)

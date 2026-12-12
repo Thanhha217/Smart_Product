@@ -140,3 +140,30 @@ docker run --rm --network carbonsense-staging-net -v $PWD:/repo -w /repo -e CO2_
 
 - Hai kho cho sai số tương đương.
 - Spearman toàn bộ cao hơn ở kho đã kiểm, chủ yếu vì tỷ lệ các loại trong kho khác đi. Không nên coi đó là phương pháp tốt hơn.
+
+## Quyết định (12/12/2026): kho mẫu tham chiếu = 118 partner + 450 mẫu cũ đã kiểm, chỉ 6 loại hàng
+
+- **Kho mẫu chỉ dùng để tra cứu cho chuỗi tính CO₂:** B1 (đúng mẫu), B2 (trung bình mẫu giống), B3b (mức giữa của loại).
+  - Mẫu không hiện trên web như hàng bán, vì không có giá, ảnh, thông số hay tin bán.
+  - Trên web, mẫu chỉ xuất hiện trong phần giải thích CO₂ của từng sản phẩm: tên mẫu, số kg, link báo cáo của hãng.
+- **`CO2E_REFERENCES=verified` (mặc định)** chỉ giữ mẫu thỏa cả hai điều kiện:
+  - số đã đối chiếu với tài liệu của hãng;
+  - thuộc 6 loại hàng: laptop, màn hình, máy tính bảng, điện thoại, đồng hồ, tai nghe.
+- **Kết quả: 568 mẫu.**
+
+| Loại | Số mẫu |
+|---|---|
+| Laptop | 228 |
+| Màn hình | 136 |
+| Điện thoại | 97 |
+| Máy tính bảng | 62 |
+| Đồng hồ | 35 |
+| Tai nghe | 10 |
+
+- **Các mẫu đã kiểm nhưng ngoài 6 loại bị bỏ ra (166 mẫu):** máy để bàn, nhà thông minh, phụ kiện, loa, máy chơi game, thiết bị mạng, tivi, wearable.
+  - Bỏ ra **không đổi số của sản phẩm nào**: `tools.recompute_co2` trên staging báo 0/796 thay đổi.
+  - Lý do: B2 ưu tiên mẫu cùng loại, còn B3b chỉ dùng mẫu cùng loại.
+- **796 tin bán:** số hãng 98, trung bình mẫu giống 265, mức giữa của loại 433. Không tin nào bị để trống hay phải tính theo giá.
+- **Che từng dòng máy** (`eval_co2_methods.py --references verified`, n = 568):
+  - mức giữa của loại: MdAPE 20,7 %, MAPE 30,3 %, Spearman 0,879, đúng thứ tự cặp 52,2 %;
+  - chỉ dùng trung vị của loại: MdAPE 19,4 %.
