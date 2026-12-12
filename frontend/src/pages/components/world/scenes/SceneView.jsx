@@ -158,7 +158,7 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
   const artData = { category: d.product.category, mode: sc.mode, local, originLabel: c.origin, solar: sc.grid === "solar", meter: c.kwh };
   // kilograms when the split belongs to this product: computed for it or printed in its own report
   const measuredSplit = ["formula", "manufacturer_report"].includes(d.lifecycle?.basis);
-  const splitNote = d.lifecycle?.basis === "manufacturer_report" ? S.reportSplit(d.lifecycle?.report?.page)
+  const splitNote = d.lifecycle?.basis === "manufacturer_report" ? S.reportSplit
     : d.lifecycle?.basis === "category_reports" ? S.medianSplit(d.lifecycle?.reports_n) : S.assumedSplit;
   const stageColor = { materials_production: "#2E7D4F", transport: "#3B8FD9", use: "#E0812A", end_of_life: "#7AA725" }[stageKey] || "#2E7D4F";
   const st = storyTxt(lang);

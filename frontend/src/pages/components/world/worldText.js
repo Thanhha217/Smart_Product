@@ -91,8 +91,8 @@ export function sceneText(lang) {
     assumedSplit: T("Tỷ lệ giai đoạn là mức điển hình của loại (giả định).", "Stage shares are typical for the category (assumption)."),
     medianSplit: (n) => T(`Tỷ lệ giai đoạn là trung vị của ${n} báo cáo hãng cùng loại (ước tính cho sản phẩm này).`,
                           `Stage shares are the median of ${n} manufacturer reports of this category (an estimate for this product).`),
-    reportSplit: (page) => T(`Tỷ lệ giai đoạn theo báo cáo của hãng cho đúng mẫu này${page ? ` (trang ${page})` : ""}.`,
-                             `Stage shares as printed in the manufacturer's report for this exact model${page ? ` (page ${page})` : ""}.`),
+    reportSplit: T("Tỷ lệ giai đoạn theo báo cáo của hãng cho đúng mẫu này.",
+                   "Stage shares as printed in the manufacturer's report for this exact model."),
     noSplit,
     names: {
       materials: T("Nguyên liệu", "Materials"), production: T("Nhà máy", "Factory"), transport: T("Vận chuyển", "Transport"),

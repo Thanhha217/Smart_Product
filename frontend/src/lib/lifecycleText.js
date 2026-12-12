@@ -78,10 +78,9 @@ export function splitBasis(lc, lang) {
              note: L3("Số của từng giai đoạn được tính riêng cho sản phẩm này.", "Each stage was computed for this product.") };
   }
   if (lc?.basis === "manufacturer_report") {
-    const page = lc.page ? L3(` (trang ${lc.page})`, ` (page ${lc.page})`) : "";
     return { own: true, badge: L3("Theo báo cáo hãng", "From the maker's report"), short: L3("theo báo cáo hãng", "from the maker's report"),
-             note: L3(`Tỷ lệ từng giai đoạn lấy từ báo cáo của hãng cho đúng mẫu này${page}. Phần sử dụng do hãng tính theo điện và số năm dùng của hãng.`,
-                      `The stage shares are those printed in the manufacturer's report for this exact model${page}. The use stage follows the manufacturer's own grid and lifetime.`) };
+             note: L3(`Tỷ lệ từng giai đoạn lấy từ báo cáo của hãng cho đúng mẫu này. Phần sử dụng do hãng tính theo điện và số năm dùng của hãng.`,
+                      `The stage shares are those printed in the manufacturer's report for this exact model. The use stage follows the manufacturer's own grid and lifetime.`) };
   }
   if (lc?.basis === "category_reports") {
     return { own: false, badge: L3("Ước tính", "Estimate"),
