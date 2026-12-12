@@ -241,7 +241,12 @@ export function lifecycle(lc) {
     .map((key) => stages.find((s) => s.key === key))
     .filter((s) => s && isNum(s.pct))
     .map((s) => ({ key: s.key, kg: isNum(s.kg) ? s.kg : null, pct: s.pct }));
-  return { basis: lc?.basis || "none", measured: lc?.basis === "formula", reported: lc?.basis === "manufacturer_report",
+  const measured = lc?.basis === "formula";
+  const reported = lc?.basis === "manufacturer_report";
+  return { basis: lc?.basis || "none", measured, reported,
+           // the stage kilograms belong to this product: computed for it, or split as its own report prints
+           own: measured || reported,
+           reportsN: lc?.reports_n ?? null, page: lc?.report?.page ?? null, reportUrl: lc?.report?.source_url ?? null,
            parts, route: lc?.route || null };
 }
 

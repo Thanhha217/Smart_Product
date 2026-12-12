@@ -46,8 +46,8 @@ export function worldText(lang) {
     // simulator
     sim: T("🎛 Thử thay đổi", "🎛 What if"),
     simTitle: T("Thử thay đổi để xem CO₂ đổi thế nào", "Change things and watch the CO₂"),
-    simOnShares: T("Mô phỏng chạy trên tỷ lệ giai đoạn điển hình của loại, không phải số đo riêng của sản phẩm này.",
-                   "The simulation runs on the category's typical stage shares, not on measurements of this product."),
+    simOnShares: T("Mô phỏng chạy trên tỷ lệ giai đoạn ước tính của loại (trung vị báo cáo hãng cùng loại), không phải số riêng của sản phẩm này.",
+                   "The simulation runs on the category's estimated stage shares (median of manufacturer reports), not on this product's own split."),
     origin: T("Sản xuất ở", "Made in"),
     mode: T("Vận chuyển bằng", "Shipped by"),
     ship: T("🚢 Tàu biển", "🚢 Ship"), plane: T("✈️ Máy bay", "✈️ Plane"),
@@ -89,6 +89,10 @@ export function sceneText(lang) {
     inProduction: T("tính chung trong chặng sản xuất", "counted within production"),
     scenario: T("Kịch bản mô phỏng", "Simulation"),
     assumedSplit: T("Tỷ lệ giai đoạn là mức điển hình của loại (giả định).", "Stage shares are typical for the category (assumption)."),
+    medianSplit: (n) => T(`Tỷ lệ giai đoạn là trung vị của ${n} báo cáo hãng cùng loại (ước tính cho sản phẩm này).`,
+                          `Stage shares are the median of ${n} manufacturer reports of this category (an estimate for this product).`),
+    reportSplit: (page) => T(`Tỷ lệ giai đoạn theo báo cáo của hãng cho đúng mẫu này${page ? ` (trang ${page})` : ""}.`,
+                             `Stage shares as printed in the manufacturer's report for this exact model${page ? ` (page ${page})` : ""}.`),
     noSplit,
     names: {
       materials: T("Nguyên liệu", "Materials"), production: T("Nhà máy", "Factory"), transport: T("Vận chuyển", "Transport"),
@@ -126,7 +130,9 @@ export function sceneText(lang) {
       ],
       use: (c) => [
         T(`Bạn dùng sản phẩm khoảng ${c.years} năm, tốn khoảng ${c.kwh} kWh điện.`, `You use it about ${c.years} years, about ${c.kwh} kWh of electricity.`),
-        c.measured
+        c.reported
+          ? T(`Theo báo cáo của hãng, phần sử dụng là ${c.kg} kg CO₂e (${c.pct}%), tính theo điện và số năm dùng do hãng giả định; điện Việt Nam thải ${c.ef} kg CO₂e mỗi kWh.`, `Per the manufacturer's report, use is ${c.kg} kg CO₂e (${c.pct}%), on the manufacturer's own grid and lifetime; Vietnam's grid emits ${c.ef} kg CO₂e per kWh.`)
+          : c.measured
           ? T(`Mỗi kWh ở Việt Nam thải ${c.ef} kg CO₂e vì lưới điện còn nhiều nhiệt điện than: tổng ${c.kg} kg (${c.pct}%).`, `Each kWh in Vietnam emits ${c.ef} kg CO₂e because of coal power: ${c.kg} kg in all (${c.pct}%).`)
           : T(`Mỗi kWh ở Việt Nam thải ${c.ef} kg CO₂e vì lưới điện còn nhiều nhiệt điện than; với loại này, phần sử dụng thường chiếm khoảng ${c.pct}%.`, `Each kWh in Vietnam emits ${c.ef} kg CO₂e because of coal power; for this kind of product, use is usually about ${c.pct}%.`),
         T("Tắt hẳn máy khi không dùng và chọn máy tiết kiệm điện giúp giảm phần này.", "Switch it fully off and pick efficient devices to cut this part."),

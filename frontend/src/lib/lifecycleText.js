@@ -64,14 +64,46 @@ export function stageText(key, lang, route = null) {
 }
 
 /**
- * How to word a stage's size.
- *  - measured: this product's own kilograms;
- *  - otherwise: the share a product of this category typically has, said as such.
+ * Where a product's stage split comes from, in words (lc = lib/co2Formula lifecycle()).
+ *  - formula: computed for this product;
+ *  - manufacturer_report: printed in the manufacturer's report for this exact model;
+ *  - category_reports: median of N manufacturer reports of the category (an estimate);
+ *  - typical_share: typical shares of the category (an assumption).
  */
-export function stageShareLine(key, { measured, kgText, pctText }, lang) {
+export function splitBasis(lc, lang) {
+  const L3 = tri(lang);
+  const n = lc?.reportsN;
+  if (lc?.basis === "formula") {
+    return { own: true, badge: null, short: null,
+             note: L3("Số của từng giai đoạn được tính riêng cho sản phẩm này.", "Each stage was computed for this product.") };
+  }
+  if (lc?.basis === "manufacturer_report") {
+    const page = lc.page ? L3(` (trang ${lc.page})`, ` (page ${lc.page})`) : "";
+    return { own: true, badge: L3("Theo báo cáo hãng", "From the maker's report"), short: L3("theo báo cáo hãng", "from the maker's report"),
+             note: L3(`Tỷ lệ từng giai đoạn lấy từ báo cáo của hãng cho đúng mẫu này${page}. Phần sử dụng do hãng tính theo điện và số năm dùng của hãng.`,
+                      `The stage shares are those printed in the manufacturer's report for this exact model${page}. The use stage follows the manufacturer's own grid and lifetime.`) };
+  }
+  if (lc?.basis === "category_reports") {
+    return { own: false, badge: L3("Ước tính", "Estimate"),
+             short: L3(`trung vị ${n} báo cáo hãng cùng loại`, `median of ${n} manufacturer reports of this category`),
+             note: L3(`Dữ liệu chỉ có một con số tổng cho sản phẩm này. Tỷ lệ dưới đây là trung vị của ${n} báo cáo hãng cùng loại — ước tính, không phải số đo của chính sản phẩm này.`,
+                      `The catalogue holds one total for this product. The shares below are the median of ${n} manufacturer reports of its category — an estimate, not measurements of this product.`) };
+  }
+  return { own: false, badge: L3("Minh họa vòng đời", "Lifecycle illustration"), short: L3("điển hình của loại (giả định)", "typical for the category (assumption)"),
+           note: L3("Dữ liệu chỉ có một con số tổng cho sản phẩm này. Tỷ lệ dưới đây là mức điển hình của loại, dùng để hình dung đâu là khâu nặng nhất — không phải số đo của chính sản phẩm này.",
+                    "The catalogue holds one total for this product. The shares below are typical for its category and are here to show which stage usually weighs most — they are not measurements of this product.") };
+}
+
+/**
+ * How to word a stage's size.
+ *  - measured (the split belongs to this product: formula or its own report): its kilograms;
+ *  - otherwise: the share for this kind of product, with where that share comes from (`source`).
+ */
+export function stageShareLine(key, { measured, kgText, pctText, source }, lang) {
   const L3 = tri(lang);
   if (measured && kgText) return `${kgText} kg CO₂e${pctText ? ` · ${pctText}` : ""}`;
   if (!pctText) return null;
+  if (source) return L3(`khoảng ${pctText} (${source})`, `about ${pctText} (${source})`);
   return L3(`thường chiếm khoảng ${pctText} với loại này`,
             `usually about ${pctText} for this kind of product`);
 }

@@ -5,7 +5,7 @@ import { formatKg, formatNum } from "../../../lib/format";
 import { derive, methodText, GRID_EF_VN, TREE_KG_PER_YEAR } from "../story/storyText";
 import { tri } from "../../../i18n/LanguageContext";
 import { lifecycle as readLifecycle } from "../../../lib/co2Formula";
-import { stageShareLine, stageText } from "../../../lib/lifecycleText";
+import { splitBasis, stageShareLine, stageText } from "../../../lib/lifecycleText";
 
 export const STAGES = ["materials", "materials_production", "transport", "use", "end_of_life"];
 
@@ -103,9 +103,10 @@ export function presetExplain(topic, d, sim, sc, lang) {
   const sizeOf = (key) => {
     const part = lc.parts.find((x) => x.key === key);
     const line = stageShareLine(key, {
-      measured: lc.measured,
-      kgText: lc.measured && sim?.stages?.[key] !== undefined ? k(sim.stages[key], lang) : null,
+      measured: lc.own,
+      kgText: lc.own && sim?.stages?.[key] !== undefined ? k(sim.stages[key], lang) : null,
       pctText: part ? `${n(part.pct, lang, 0)}%` : null,
+      source: lc.basis === "category_reports" ? splitBasis(lc, lang).short : null,
     }, lang);
     return line ? `${line.charAt(0).toUpperCase()}${line.slice(1)}.` : "";
   };
