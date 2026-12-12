@@ -1,7 +1,7 @@
 // The places of the CO2 world you can "walk into". A key is a path: "production", "production/chip".
 // Top-level scenes are siblings (swipe / ← → between them); sub-scenes dive from hotspots.
 
-export const TOP = ["materials", "production", "transport", "use", "end_of_life", "formula", "category"];
+export const TOP = ["materials", "production", "transport", "use", "end_of_life", "category"];
 export const JOURNEY = ["materials", "production", "transport", "use", "end_of_life"];
 
 // Stored lifecycle stage behind each scene (materials are counted inside production).
@@ -13,16 +13,15 @@ export const STAGE_OF = {
 // World/explain topic -> scene (clicking that object on the overview walks into the scene).
 export const SCENE_OF_TOPIC = {
   materials: "materials", factory: "production", transport: "transport", use: "use", grid: "use/grid",
-  end_of_life: "end_of_life", formula: "formula", category: "category", greener_alternative: "category",
+  end_of_life: "end_of_life", category: "category", greener_alternative: "category",
 };
 export const SCENE_OF_STAGE = {
   materials: "materials", materials_production: "production", transport: "transport", use: "use", end_of_life: "end_of_life",
-  formula: "formula",
 };
 // explain topic used by "Hỏi AI về chỗ này" in each scene
 export const TOPIC_OF_SCENE = {
   materials: "materials", production: "factory", transport: "transport", use: "use", end_of_life: "end_of_life",
-  formula: "formula", category: "category",
+  category: "category",
   "materials/ore": "materials", "materials/refining": "materials",
   "production/chip": "factory", "production/screen": "factory", "production/battery": "factory", "production/assembly": "factory",
   "transport/mode": "transport", "transport/route": "transport",

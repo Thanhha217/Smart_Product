@@ -341,7 +341,7 @@ function WorldView({ productId }) {
 
         <div className="mt-4">
           <WorldStats d={d} lc={lc} lang={lang} t={t} stages={T.stages}
-                      onFormula={(e) => enter("formula", e)} onCategory={(e) => enter("category", e)} />
+                      onCategory={(e) => enter("category", e)} />
         </div>
       </section>
 

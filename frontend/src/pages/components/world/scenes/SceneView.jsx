@@ -1,8 +1,6 @@
 // One walk-in scene: full-bleed animated art + an info card with the real numbers, plain
 // explanations, the sub-places you can dive into, controls that move the world, and "ask AI".
 import { formatKg, formatNum, greenColor } from "../../../../lib/format";
-import { txt as storyTxt } from "../../story/storyText";
-import { FormulaReveal } from "../Tour";
 import { GRIDS, ORIGINS, simulate } from "../worldModel";
 import SceneArt from "./SceneArt";
 import { HOTSPOTS, STAGE_OF, TOPIC_OF_SCENE, topOf } from "./sceneGraph";
@@ -161,21 +159,13 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
   const splitNote = d.lifecycle?.basis === "manufacturer_report" ? S.reportSplit
     : d.lifecycle?.basis === "category_reports" ? S.medianSplit(d.lifecycle?.reports_n) : S.assumedSplit;
   const stageColor = { materials_production: "#2E7D4F", transport: "#3B8FD9", use: "#E0812A", end_of_life: "#7AA725" }[stageKey] || "#2E7D4F";
-  const st = storyTxt(lang);
-  const chainIdx = { manufacturer: 0, neighbor_average: 1, llm_estimate: 1, lifecycle_formula: 2, category_model: 2, eeio_price: 2 }[d.formula?.method] ?? 3;
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: "#f6f1e6" }}>
       {/* art (with a parallax hook for slides and drags): its own region beside / above the card */}
-      <div data-parallax className={`absolute will-change-transform ${top === "formula" || top === "category" ? "inset-0" : "left-0 right-0 top-14 bottom-[46%] md:bottom-0 md:left-[470px] md:top-14"}`}
+      <div data-parallax className={`absolute will-change-transform ${top === "category" ? "inset-0" : "left-0 right-0 top-14 bottom-[46%] md:bottom-0 md:left-[470px] md:top-14"}`}
            style={{ background: BG[top] }}>
-        {top === "formula" ? (
-          <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 70% 30%, #23463a, #16324a 70%)" }}>
-            <div className="absolute right-[4%] top-[12%] w-[46%] hidden md:block text-emerald-100/15 font-mono text-[64px] leading-tight select-none" aria-hidden>
-              CO₂ = Σ … × ( ÷ )^b
-            </div>
-          </div>
-        ) : top === "category" ? (
+        {top === "category" ? (
           <CategoryPanel d={d} lang={lang} S={S} onOpenProduct={onOpenProduct} />
         ) : (
           <SceneArt sceneKey={sceneKey} labels={S.names} onDive={onDive} data={artData} painting={painting ? art?.[painting] : null} />
@@ -216,16 +206,6 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
           {lines.map((line) => <p key={line} className="text-[17px] leading-relaxed text-gray-800">{line}</p>)}
         </div>
         {sceneKey === "use/grid" && <GridBars S={S} lang={lang} />}
-        {top === "formula" && (
-          <div className="mt-3">
-            <ol className="space-y-1">
-              {st.chain.map((label, i) => (
-                <li key={label} className={`rounded-xl px-3 py-2 text-[16px] ${i === chainIdx ? "bg-emerald-600 text-white font-bold" : i < chainIdx ? "bg-gray-100 text-gray-400 line-through" : "bg-gray-50 text-gray-500"}`}>{i + 1}. {label}{i === chainIdx ? " ✓" : ""}</li>
-              ))}
-            </ol>
-            <FormulaReveal steps={(d.formula?.steps || []).slice(-4)} total={d.product.co2e_kg} greenScore={d.product.green_score} lang={lang} />
-          </div>
-        )}
         <div className="mt-4"><Controls sceneKey={sceneKey} sc={sc} setSc={setSc} base={base} S={S} lang={lang} /></div>
         {kids.length > 0 && (
           <div className="mt-4">

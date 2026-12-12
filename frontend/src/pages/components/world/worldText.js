@@ -96,7 +96,7 @@ export function sceneText(lang) {
     noSplit,
     names: {
       materials: T("Nguyên liệu", "Materials"), production: T("Nhà máy", "Factory"), transport: T("Vận chuyển", "Transport"),
-      use: T("Sử dụng", "Use"), end_of_life: T("Thải bỏ", "End of life"), formula: T("Công thức", "Formula"),
+      use: T("Sử dụng", "Use"), end_of_life: T("Thải bỏ", "End of life"),
       category: T("So với cùng loại", "Its category"),
       vietnam: T("Việt Nam", "Vietnam"), plastic: T("Nhựa", "Plastic"),
       "materials/ore": T("Quặng & kim loại", "Ore & metals"), "materials/refining": T("Tinh luyện", "Refining"),
@@ -142,9 +142,6 @@ export function sceneText(lang) {
         c.measured
           ? T(`Phần này nhỏ: ${c.kg} kg CO₂e (${c.pct}%), nhưng vứt sai chỗ làm kim loại nặng ngấm vào đất và nước.`, `It is small: ${c.kg} kg CO₂e (${c.pct}%), but dumping it leaks heavy metals into soil and water.`)
           : T(`Phần này thường nhỏ, khoảng ${c.pct}%, nhưng vứt sai chỗ làm kim loại nặng ngấm vào đất và nước.`, `It is usually small, about ${c.pct}%, but dumping it leaks heavy metals into soil and water.`),
-      ],
-      formula: () => [
-        T("Hệ thống thử 4 cách theo thứ tự và dừng ở cách đầu tiên ra số; AI chỉ tìm sản phẩm giống, không tự bịa số.", "The system tries four methods in order and stops at the first that works; AI only finds similar products, it never invents the number."),
       ],
       category: (c) => [
         c.n ? T(`Trong ${c.n} sản phẩm cùng loại, mức giữa là ${c.median} kg. Sản phẩm này xanh hơn ${c.greener}% số còn lại.`,

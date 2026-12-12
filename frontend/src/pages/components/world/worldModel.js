@@ -162,12 +162,6 @@ export function presetExplain(topic, d, sim, sc, lang) {
       bullets: [],
     },
     end_of_life: threeQ("end_of_life"),
-    formula: {
-      title: T("Công thức đã dùng", "The formula used"),
-      answer: T(`Hệ thống thử 4 cách theo thứ tự và dừng ở cách đầu tiên ra số: trùng đúng mẫu của hãng → trung bình mẫu giống (≥ 66%) → công thức / mức của loại / theo giá → để trống. Sản phẩm này dùng: ${methodText(d?.formula?.method, lang)}.`,
-                `Four methods in order, stopping at the first that gives a number: exact model → similar products (≥ 66%) → formula / category / price → empty. This product uses: ${methodText(d?.formula?.method, lang)}.`),
-      bullets: (d?.formula?.steps || []).slice(-3).map((s) => `${label(s)}: ${s.expr}`),
-    },
     category: {
       title: T("So với sản phẩm cùng loại", "Compared with its category"),
       answer: d?.stats?.greener_than_pct !== null && d?.stats?.greener_than_pct !== undefined
@@ -209,7 +203,6 @@ const FOLLOW_UPS = {
   use: { vi: ["Dùng điện mặt trời thì giảm bao nhiêu?", "Dùng lâu hơn có lợi không?"], en: ["How much does solar save?", "Is using it longer better?"] },
   grid: { vi: ["Vì sao điện Việt Nam nhiều CO₂?", "Điện mặt trời áp mái giúp gì?"], en: ["Why is Vietnam's power carbon-heavy?", "What does rooftop solar change?"] },
   end_of_life: { vi: ["Tái chế điện tử ở đâu?", "Rác điện tử gây hại gì?"], en: ["Where to recycle e-waste?", "What harm does e-waste do?"] },
-  formula: { vi: ["Vì sao không để AI đoán số?", "Ngưỡng 66% là gì?"], en: ["Why not let AI guess?", "What is the 66% threshold?"] },
   what_if: { vi: ["Lựa chọn nào giảm nhiều nhất?", "Vì sao máy bay tăng mạnh?"], en: ["Which choice cuts the most?", "Why does flying add so much?"] },
 };
 

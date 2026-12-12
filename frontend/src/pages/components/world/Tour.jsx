@@ -4,7 +4,7 @@ import { ORIGINS } from "./worldModel";
 import { useTween } from "./useCamera";
 import { tri } from "../../../i18n/LanguageContext";
 
-// The tour walks the four lifecycle stages and ends at end of life; the formula has its own scene.
+// The tour walks the lifecycle and ends at end of life.
 export const TOUR_STEPS = ["materials", "materials_production", "transport", "use", "end_of_life"];
 const STEP_MS = 8000;
 
@@ -48,40 +48,6 @@ function tourText(stage, ctx, lang) {
 function Counter({ value, lang, digits }) {
   const v = useTween(value, 900);
   return <>{digits !== undefined ? formatNum(v, lang, digits) : formatKg(v, lang)}</>;
-}
-
-export function FormulaReveal({ steps, total, greenScore, lang }) {
-  const [shown, setShown] = useState(0);
-  const n = steps.length + 2;
-  useEffect(() => {
-    setShown(0);
-    const id = setInterval(() => setShown((i) => (i >= n ? i : i + 1)), 1300);
-    return () => clearInterval(id);
-  }, [steps, n]);
-  const L3 = tri(lang);
-  return (
-    <div className="mt-2 space-y-1.5">
-      {steps.map((s, i) => i < shown && (
-        <div key={i} className="rounded-xl bg-[#16324a] text-emerald-50 px-3 py-2" style={{ animation: "wx-panel-in .4s ease-out" }}>
-          <p className="text-[13.5px] text-emerald-200">{lang === "vi" ? s.label_vi : s.label_en}</p>
-          <p className="font-mono text-[16px] font-semibold">{s.expr}</p>
-        </div>
-      ))}
-      {shown > steps.length && total !== null && (
-        <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-400 px-4 py-3 text-center" style={{ animation: "wx-panel-in .4s ease-out" }}>
-          <p className="text-xs font-semibold text-emerald-800">{L3("Tổng cả vòng đời", "Lifecycle total")}</p>
-          <p className="text-4xl font-black text-[#16324a]"><Counter value={total} lang={lang} /> <span className="text-base text-gray-500">kg CO₂e</span></p>
-        </div>
-      )}
-      {shown > steps.length + 1 && greenScore !== null && greenScore !== undefined && (
-        <p className="text-center" style={{ animation: "wx-panel-in .4s ease-out" }}>
-          <span className="inline-block rounded-full px-4 py-1.5 text-white font-bold" style={{ background: greenColor(greenScore) }}>
-            {L3("Điểm xanh", "Green score")} <Counter value={greenScore} lang={lang} digits={1} />/5
-          </span>
-        </p>
-      )}
-    </div>
-  );
 }
 
 /** Guided tour panel; drives the camera through onStep(stage). */
