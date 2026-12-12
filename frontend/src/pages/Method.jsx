@@ -11,40 +11,16 @@ import { explore } from "../i18n/explore";
 import { api } from "../api/client";
 import { searchCategory } from "../lib/categories";
 import { normalizeList } from "../lib/data";
-import { formatKg } from "../lib/format";
 import { useRecent } from "../lib/recent";
 import { shortName } from "../lib/shortName";
 import Co2Explainer from "./components/co2/Co2Explainer";
 import MethodLadder, { FBadge } from "./components/co2/MethodLadder";
 import LifecycleJourney from "./components/co2/LifecycleJourney";
 import DeviceIcon from "./components/ui/DeviceIcon";
-import ProductThumb from "./components/common/ProductThumb";
-import { ErrorState, InlineSpinner } from "./components/common/States";
+import MethodProductSearch from "./components/co2/MethodProductSearch";
+import { ErrorState } from "./components/common/States";
 
 const CASES = ["formula", "example", "published", "similar", "none"];
-
-/** Pick which real product the page walks through. */
-function ProductPicker({ options, current, onPick, lang }) {
-  const L3 = tri(lang);
-  if (!options.length) return null;
-  return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={L3("Chọn sản phẩm làm ví dụ", "Choose the example product")}>
-      {options.map((p) => {
-        const on = p.product_id === current;
-        return (
-          <button key={p.product_id} type="button" onClick={() => onPick(p.product_id)} aria-pressed={on}
-                  className={`flex max-w-[260px] items-center gap-2 rounded-2xl border px-2.5 py-2 text-left transition ${on ? "border-[#2E7D4F] bg-[#F7FBF6] shadow-sm" : "border-[#EFEBDF] bg-white hover:border-[#2E7D4F]"}`}>
-            <ProductThumb product={p} size={36} standIn={false} />
-            <span className="min-w-0">
-              <span className="line-clamp-1 block text-[14px] font-semibold text-[#1E2B22]">{p.name}</span>
-              <span className="block text-[13px] text-[#6B7468]">{p.co2e_kg !== null ? `${formatKg(p.co2e_kg, lang)} kg CO₂e` : L3("chưa có số", "no figure")}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /** A real product whose figure came from `source`, preferably in the same category as the example. */
 async function sampleOf(source, category) {
@@ -73,7 +49,8 @@ export default function Method() {
   const [own, setOwn] = useState({ pub: "", refs: "", med: "" });
   const [custom, setCustom] = useState(null);
 
-  // the example choices: what the visitor just looked at, plus the greenest product of each category
+  // the suggestions before typing: what the visitor just looked at, plus the greenest product of each
+  // category (all six); the Change panel searches every product with a CO2 figure (MethodProductSearch)
   useEffect(() => {
     let alive = true;
     api.getOverview()
@@ -81,7 +58,7 @@ export default function Method() {
         if (!alive) return;
         const all = [...recent.slice(0, 2), ...normalizeList((o?.greenest || []).map((g) => g.product))];
         const seen = new Set();
-        setOptions(all.filter((p) => p && !seen.has(p.product_id) && seen.add(p.product_id)).slice(0, 5));
+        setOptions(all.filter((p) => p && !seen.has(p.product_id) && seen.add(p.product_id)).slice(0, 8));
       })
       .catch(() => alive && setOptions(recent.slice(0, 3)));
     return () => { alive = false; };
@@ -168,10 +145,7 @@ export default function Method() {
           </div>
           {picking && (
             <div className="absolute right-0 z-30 mt-2 w-[min(92vw,560px)] rounded-2xl border border-[#E8E4D8] bg-white p-3 shadow-xl">
-              <p className="px-1 pb-2 text-[14px] text-[#6B7468]">{L3("Sản phẩm thật trong dữ liệu.", "Real products from the catalogue.")}</p>
-              {options.length === 0
-                ? <InlineSpinner label={L3("Đang tải sản phẩm", "Loading products")} />
-                : <ProductPicker options={options} current={chosen} onPick={(id) => { pick(id); setPicking(false); }} lang={lang} />}
+              <MethodProductSearch suggestions={options} current={chosen} onPick={(id) => { pick(id); setPicking(false); }} lang={lang} />
             </div>
           )}
         </div>
