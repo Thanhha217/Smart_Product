@@ -69,7 +69,7 @@ Làm theo thứ tự giai đoạn. Mỗi nhiệm vụ một nhánh riêng tách 
 ## GIAI ĐOẠN 3 — CO₂: thay giả định bằng số có nguồn
 
 - [ ] **T9. Tỷ lệ theo chặng vòng đời của hãng** (hiện trạng: toàn catalogue `lifecycle.basis = "typical_share"`)
-  - Bổ sung stage_share và lifetime_years từ báo cáo PCF/EPD cho các mẫu trong `carbon_reference_seed_expanded.json`; sản phẩm khớp mẫu dùng tỷ lệ của hãng; tính lại phần dùng điện theo lưới điện Việt Nam 0,681.
+  - Bổ sung stage_share và lifetime_years từ báo cáo PCF/EPD cho các mẫu trong `carbon_reference.json`; sản phẩm khớp mẫu dùng tỷ lệ của hãng; tính lại phần dùng điện theo lưới điện Việt Nam 0,6187.
   - Nghiệm thu: số sản phẩm có basis "manufacturer_share"; phần còn lại vẫn ghi "tỷ lệ điển hình — giả định".
 
 - [ ] **T10. Kiểm định công thức đồ gia dụng** — ⏸ TẠM HOÃN cùng T8 (không có sản phẩm gia dụng trong database)

@@ -1,6 +1,6 @@
 # Kết quả kiểm định các cách tính CO₂ (chạy lại ngày 23/11/2026)
 
-Tài liệu này ghi kết quả một lần chạy lại thử nghiệm. Thử nghiệm dùng danh sách **1.450 sản phẩm có số CO₂ do hãng công bố** (`backend/services/etl-worker/data/seed/carbon_reference_seed_expanded.json`). Phần code được kiểm là code hiện tại của gói `green/` trên nhánh này.
+Tài liệu này ghi kết quả một lần chạy lại thử nghiệm. Thử nghiệm dùng danh sách **1.450 sản phẩm có số CO₂ do hãng công bố** (kho cũ, đã bỏ ngày 12/12/2026; tái lập ở commit 428a96b: `backend/services/etl-worker/data/seed/carbon_reference_seed_expanded.json`). Phần code được kiểm là code hiện tại của gói `green/` trên nhánh này.
 
 ## Cách chạy lại
 

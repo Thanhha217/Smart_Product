@@ -156,8 +156,8 @@ export function presetExplain(topic, d, sim, sc, lang) {
     use: threeQ("use"),
     grid: {
       title: T("Lưới điện Việt Nam", "Vietnam's grid"),
-      answer: T(`Mỗi kWh điện lưới Việt Nam phát thải khoảng ${n(GRID_EF_VN, lang, 3)} kg CO₂e (năm 2024) vì còn nhiều nhiệt điện than. Điện mặt trời chỉ khoảng ${n(GRIDS.solar, lang, 3)} kg/kWh (số xấp xỉ).`,
-                `Each kWh on Vietnam's grid emits about ${n(GRID_EF_VN, lang, 3)} kg CO₂e (2024) because of coal. Solar is only about ${n(GRIDS.solar, lang, 3)} kg/kWh (approximate).`),
+      answer: T(`Mỗi kWh điện lưới Việt Nam phát thải khoảng ${n(GRID_EF_VN, lang, 4)} kg CO₂e (năm 2024) vì còn nhiều nhiệt điện than. Điện mặt trời chỉ khoảng ${n(GRIDS.solar, lang, 3)} kg/kWh (số xấp xỉ).`,
+                `Each kWh on Vietnam's grid emits about ${n(GRID_EF_VN, lang, 4)} kg CO₂e (2024) because of coal. Solar is only about ${n(GRIDS.solar, lang, 3)} kg/kWh (approximate).`),
       bullets: [],
     },
     end_of_life: threeQ("end_of_life"),

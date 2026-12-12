@@ -33,11 +33,13 @@ from dataclasses import asdict, dataclass, field
 
 from green.spec_parser import ProductSpecs
 
-# Vietnam grid emission factor (kg CO2e / kWh). Default = 2024 factor (0.681),
-# Hanoi University of Science and Technology with the Ministry of Agriculture and
-# Environment (vietnamnews.vn/environment/1716087). The earlier default was the
-# 2023 MONRE factor 0.6592; override with CO2_GRID_EF.
-EF_GRID = float(os.environ.get("CO2_GRID_EF", "0.681"))
+# Vietnam grid emission factor (kg CO2 / kWh). Default = official 2024 factor 0.6187 tCO2/MWh,
+# Ministry of Agriculture and Environment, Official Letter 11232/BNNMT-BĐKH (30/09/2026),
+# published for greenhouse-gas inventories (thuvienphapluat.vn, accessed 11/12/2026).
+# 2023: 0.6592 (Official Letter 1726/BĐKH-PTCBT). 0.681 is a Hanoi University of Science
+# and Technology study reported by Vietnam News (04/2025), kept only as a sensitivity value.
+# Override with CO2_GRID_EF.
+EF_GRID = float(os.environ.get("CO2_GRID_EF", "0.6187"))
 # Average household electricity price (VND/kWh), EVN tiered tariff -- assumption.
 ELECTRICITY_PRICE_VND = float(os.environ.get("ELECTRICITY_PRICE_VND", "2700"))
 # CO2 absorbed by one mature tree per year (kg) -- used only for a friendly equivalent.

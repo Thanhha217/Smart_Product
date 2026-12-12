@@ -12,6 +12,7 @@
 | EcoAmazon (tiêu đề Amazon) + mô hình CO₂ của hệ thống | 8.550 | **Không** — số do chính mô hình tính, dùng làm mẫu sẽ thành ước tính từ ước tính |
 
 - 7.406/10.000 dòng có số CO₂ (74 %), 2.594 dòng để trống.
-- 1.450 dòng số của hãng = đúng 1.450 dòng trong `backend/services/etl-worker/data/seed/carbon_reference_seed_expanded.json`.
+- 1.450 dòng số của hãng = 1.450 dòng của kho mẫu cũ `carbon_reference_seed_expanded.json` (đã bỏ ngày 12/12/2026, xem ở commit 428a96b).
+- Kho đang dùng: `backend/services/etl-worker/data/seed/carbon_reference.json`, 568 dòng: 450 dòng trong số 1.450 (thuộc 6 loại hàng, số đã đối chiếu với báo cáo hãng) + 118 dòng partner thu.
 - `scripts/research/enrich_seed_from_dataset.py` chép cột **Link** (báo cáo gốc) và **Đã kiểm tra chưa** vào seed
   (`source_url`, `verification`): 1.450/1.450 dòng khớp, 1.449 có link. Nhờ vậy mỗi số trên web dẫn được tới báo cáo của hãng.

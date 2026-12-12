@@ -4,8 +4,9 @@ Usage (from the repo root, no Docker, no database):
     python scripts/research/eval_co2_methods.py            # prints tables (Markdown)
     python scripts/research/eval_co2_methods.py --json out.json
 
-Data: backend/services/etl-worker/data/seed/carbon_reference_seed_expanded.json
-(1,450 products with a manufacturer-published cradle-to-grave figure).
+Data: backend/services/etl-worker/data/seed/carbon_reference.json (568 manufacturer figures in the six
+crawled categories, each checked against the manufacturer document). Results on the earlier 1,450-row
+catalogue are reproducible from commit 428a96b (carbon_reference_seed_expanded.json).
 
 Protocol (as docs/research/co2-fallback.md §3.1): every product is predicted from the
 other products, after removing its whole *family* (brand + first word of the model name
@@ -43,7 +44,7 @@ from green.co2_formula import estimate_co2  # noqa: E402
 from green.matching import find_exact_reference, tokens  # noqa: E402
 from green.spec_parser import parse_specs  # noqa: E402
 
-SEED = ETL / "data" / "seed" / "carbon_reference_seed_expanded.json"
+SEED = ETL / "data" / "seed" / "carbon_reference.json"
 MIN_BRAND = fb.MIN_BRAND_REFS
 
 

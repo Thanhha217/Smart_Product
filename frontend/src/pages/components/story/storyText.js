@@ -6,7 +6,7 @@ import { tri } from "../../../i18n/LanguageContext";
 export const TREE_KG_PER_YEAR = 21.8;   // CO2 one mature tree absorbs per year (same constant as the backend)
 export const CAR_KM_PER_KG = 4.1;       // ~0.244 kg CO2e per km for a petrol car (same as the product page)
 export const PHONE_CHARGES_PER_KG = 121;
-export const GRID_EF_VN = 0.681;        // kg CO2e per kWh, Vietnam 2024
+export const GRID_EF_VN = 0.6187;       // kg CO2 per kWh, Vietnam 2024, Official Letter 11232/BNNMT-BĐKH
 export const CITY_HOUSEHOLDS = 10000;   // scenario size for the smart-city page
 
 const METHOD = {
@@ -141,8 +141,8 @@ export function txt(lang) {
     tips: T(["Ưu tiên món có điểm xanh cao trong cùng tầm giá.", "Dùng lâu hơn, sửa thay vì thay mới.", "Tắt hẳn thiết bị khi không dùng.", "Thu gom rác điện tử đúng nơi."],
             ["Prefer a higher green score in the same price range.", "Use it longer; repair before replacing.", "Switch devices fully off.", "Recycle e-waste properly."]),
     backTitle: T("Nguồn và giới hạn", "Sources and limits"),
-    backBody: T(["Số CO₂ lấy từ cột co2e_kg của hệ thống: cùng một số trên mọi trang.", "Hệ số lưới điện Việt Nam 0,681 kg CO₂e/kWh (2024).", "1.450 sản phẩm mẫu có số do hãng công bố (báo cáo EPD/PCF).", "Tỷ lệ theo giai đoạn và tuyến vận chuyển là giả định khi hãng chỉ công bố tổng.", "Hình minh họa: SVG do AI vẽ, chuyển động theo dữ liệu thật."],
-                ["CO₂ comes from the system's co2e_kg column: the same number on every page.", "Vietnam grid factor 0.681 kg CO₂e/kWh (2024).", "1,450 reference products with manufacturer figures (EPD/PCF reports).", "Stage shares and shipping route are assumptions when only a total is published.", "Illustrations: AI-drawn SVG, animated from real data."]),
+    backBody: T(["Số CO₂ lấy từ cột co2e_kg của hệ thống: cùng một số trên mọi trang.", "Hệ số lưới điện Việt Nam 0,6187 kg CO₂/kWh (2024, Công văn 11232/BNNMT-BĐKH).", "568 mẫu tham chiếu (6 loại hàng) có số do hãng công bố, đã đối chiếu với báo cáo EPD/PCF; dùng để tính, không phải hàng bán.", "Tỷ lệ theo giai đoạn và tuyến vận chuyển là giả định khi hãng chỉ công bố tổng.", "Hình minh họa: SVG do AI vẽ, chuyển động theo dữ liệu thật."],
+                ["CO₂ comes from the system's co2e_kg column: the same number on every page.", "Vietnam grid factor 0.6187 kg CO₂/kWh (2024, Official Letter 11232/BNNMT-BĐKH).", "568 reference products (six categories) with manufacturer figures checked against the EPD/PCF report; used for the calculation, not sold here.", "Stage shares and shipping route are assumptions when only a total is published.", "Illustrations: AI-drawn SVG, animated from real data."]),
     prev: T("Trang trước", "Previous"), next: T("Trang sau", "Next"),
     autoplay: T("Tự lật", "Autoplay"), stop: T("Dừng", "Stop"),
     loading: T("Đang dựng cuốn sách…", "Building the book…"),
