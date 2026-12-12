@@ -1,14 +1,13 @@
 // The journey of one product: materials and manufacturing, transport, use, end of life.
 //
-// Honesty rule: the catalogue stores ONE total per product, not a measured split. When the
-// backend says `basis: "typical_share"` the shares are what a product of this category
-// typically looks like, so this component shows them as an illustration of the category and
-// never prints "this product emitted X kg at the factory". Only `basis: "formula"` — where
-// the stages really were computed for this product — gets per-stage kilograms.
+// Honesty rule: per-stage kilograms only when the split belongs to this product — computed for it
+// (`basis: "formula"`) or printed in its own manufacturer report (`"manufacturer_report"`). A
+// category median (`"category_reports"`) or typical share (`"typical_share"`) is shown as shares,
+// with where they come from, never as "this product emitted X kg at the factory".
 import { useState } from "react";
 import { tri, useI18n } from "../../../i18n/LanguageContext";
 import { lifecycle as readLifecycle, stagePct } from "../../../lib/co2Formula";
-import { STAGE_COLOR, STAGE_ICON, stageShareLine, stageText } from "../../../lib/lifecycleText";
+import { STAGE_COLOR, STAGE_ICON, splitBasis, stageShareLine, stageText } from "../../../lib/lifecycleText";
 import { formatKg, formatNum } from "../../../lib/format";
 import DeviceIcon from "../ui/DeviceIcon";
 
@@ -31,7 +30,8 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
     );
   }
 
-  const measured = lc.measured;
+  const measured = lc.own;
+  const why = splitBasis(lc, lang);
 
   return (
     <section className={`rounded-3xl bg-white border border-[#EFEBDF] p-4 sm:p-5 ${className}`} aria-labelledby="journey-title">
@@ -41,24 +41,24 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
             {L3("Hành trình của sản phẩm", "The product's journey")}
           </h2>
           <p className="text-[14.5px] text-[#6B7468]">
-            {measured
-              ? L3("Số của từng giai đoạn được tính riêng cho sản phẩm này.",
-                   "Each stage was computed for this product.")
+            {lc.measured ? why.note
               : L3("Bấm từng giai đoạn để xem đó là gì và bạn làm được gì.",
                    "Tap a stage to see what it is and what you can do.")}
           </p>
         </div>
-        {!measured && (
-          <span className="rounded-full bg-[#FBEFD3] px-2.5 py-1 text-[12.5px] font-semibold text-[#8A5A00]">
-            {L3("Minh họa vòng đời", "Lifecycle illustration")}
+        {why.badge && (
+          <span className={`rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${lc.reported ? "bg-[#E4F1E6] text-[#1F5D3A]" : "bg-[#FBEFD3] text-[#8A5A00]"}`}>
+            {why.badge}
           </span>
         )}
       </div>
 
-      {!measured && (
+      {!lc.measured && (
         <p className="mt-2 rounded-xl bg-[#FBFAF5] border border-[#EFEBDF] px-3 py-2 text-[14px] leading-snug text-[#55604F]">
-          {L3("Dữ liệu chỉ có một con số tổng cho sản phẩm này. Tỷ lệ dưới đây là mức điển hình của loại, dùng để hình dung đâu là khâu nặng nhất — không phải số đo của chính sản phẩm này.",
-              "The catalogue holds one total for this product. The shares below are typical for its category and are here to show which stage usually weighs most — they are not measurements of this product.")}
+          {why.note}
+          {lc.reported && lc.reportUrl && (
+            <> <a href={lc.reportUrl} target="_blank" rel="noreferrer" className="underline text-[#1F5D3A]">{L3("Xem báo cáo", "Open the report")}</a></>
+          )}
         </p>
       )}
 
@@ -82,7 +82,7 @@ export default function LifecycleJourney({ lifecycle, className = "", compact = 
                       <span className="text-[#6B7468] font-semibold">{i + 1}. </span>{txt.name}
                     </span>
                     <span className="block text-[13.5px] text-[#6B7468]">
-                      {stageShareLine(part.key, { measured, kgText: part.kg !== null ? formatKg(part.kg, lang) : null, pctText: pct }, lang)}
+                      {stageShareLine(part.key, { measured, kgText: part.kg !== null ? formatKg(part.kg, lang) : null, pctText: pct, source: lc.basis === "category_reports" ? why.short : null }, lang)}
                     </span>
                   </span>
                   <span aria-hidden="true" className={`text-[#2E7D4F] transition-transform ${on ? "rotate-90" : ""}`}>›</span>

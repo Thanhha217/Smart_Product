@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { stageShareLine, stageText } from "../lib/lifecycleText";
+import { splitBasis, stageShareLine, stageText } from "../lib/lifecycleText";
+import { lifecycle as readLifecycle } from "../lib/co2Formula";
 import { Co2FormulaLine } from "./components/co2/Co2Explainer";
 import { LOCALES, tri, useI18n } from "../i18n/LanguageContext";
 import { api } from "../api/client";
@@ -38,7 +39,7 @@ function Tip({ children }) {
 
 /** A stage's size: its own kilograms when the backend really split them, otherwise the share a
  * product of this category typically has — never presented as this product's measurement. */
-function StagePill({ stage, lang, measured }) {
+function StagePill({ stage, lang, measured, label }) {
   if (!stage) return null;
   return (
     <div className="flex items-center gap-3 my-2">
@@ -50,7 +51,7 @@ function StagePill({ stage, lang, measured }) {
       ) : (
         <>
           <span className="text-3xl font-black text-[#1f3b4d]">{formatNum(stage.pct, lang, 0)}%</span>
-          <span className="text-sm text-amber-700">{tri(lang)("điển hình của loại", "typical for the category")}</span>
+          <span className="text-sm text-amber-700">{label || tri(lang)("điển hình của loại", "typical for the category")}</span>
         </>
       )}
       <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">
@@ -117,14 +118,17 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
   const origin = x.route ? (lang === "vi" ? x.route.origin_vi : x.route.origin_en) : null;
   const st = x.stages;
   const prodStage = st.materials_production;
-  // the catalogue stores one total; only basis "formula" is a real per-stage split
-  const measured = d.lifecycle?.basis === "formula";
+  // kilograms when the split belongs to this product: computed for it ("formula") or printed in its own
+  // manufacturer report ("manufacturer_report"); otherwise shares, with where they come from
+  const why = splitBasis(readLifecycle(d.lifecycle), lang);
+  const measured = why.own;
   const size = (s) => (!s ? null : measured ? `${formatKg(s.kg, lang)} kg` : `${formatNum(s.pct, lang, 0)}%`);
   /** stage wording shared with the CO2 world when the split is only typical */
   const shared = (key, s, fallback) => {
     if (measured || !s) return fallback;
     const txt = stageText(key, lang, x.route);
-    const share = stageShareLine(key, { measured: false, pctText: `${formatNum(s.pct, lang, 0)}%` }, lang);
+    const share = stageShareLine(key, { measured: false, pctText: `${formatNum(s.pct, lang, 0)}%`,
+                                        source: d.lifecycle?.basis === "category_reports" ? why.short : null }, lang);
     return `${txt.what} ${txt.why} ${share ? share.charAt(0).toUpperCase() + share.slice(1) + "." : ""}`.trim();
   };
   const stations = [
@@ -187,7 +191,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
     <div key="prod">
       <H kicker={T.stages[0] + " · " + T.stages[1]}>{T.prodTitle}</H>
       <FactoryScene intensity={intensity} />
-      <StagePill stage={prodStage} lang={lang} measured={measured} />
+      <StagePill stage={prodStage} lang={lang} measured={measured} label={why.short} />
       <p className="text-gray-700">{shared("materials_production", prodStage, T.prodBody(prodStage, origin))}</p>
       <Tip>{T.prodTip}</Tip>
     </div>,
@@ -196,7 +200,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
     <div key="trans">
       <H kicker={T.stages[2]}>{T.transTitle}</H>
       <ShipScene originCode={x.route?.origin_code} distanceKm={x.route?.distance_km} mode={x.route?.mode} />
-      <StagePill stage={st.transport} lang={lang} measured={measured} />
+      <StagePill stage={st.transport} lang={lang} measured={measured} label={why.short} />
       <p className="text-gray-700">{shared("transport", st.transport, T.transBody(st.transport, x.route))}</p>
       {x.route?.assumed && <p className="text-[13.5px] text-amber-700 mt-2">⚠ {T.assumedRoute}</p>}
     </div>,
@@ -205,7 +209,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
     <div key="use">
       <H kicker={T.stages[3]}>{T.useTitle}</H>
       <GridScene category={p.category} />
-      <StagePill stage={st.use} lang={lang} measured={measured} />
+      <StagePill stage={st.use} lang={lang} measured={measured} label={why.short} />
       <p className="text-gray-700">{shared("use", st.use, T.useBody(st.use, x.kwhLife, x.usePhase))}</p>
       <Tip>{T.useTip}</Tip>
     </div>,
@@ -214,7 +218,7 @@ function buildPages({ d, T, lang, go, navigate, openBook }) {
     <div key="eol">
       <H kicker={T.stages[4]}>{T.eolTitle}</H>
       <RecycleScene />
-      <StagePill stage={st.end_of_life} lang={lang} measured={measured} />
+      <StagePill stage={st.end_of_life} lang={lang} measured={measured} label={why.short} />
       <p className="text-gray-700">{shared("end_of_life", st.end_of_life, T.eolBody(st.end_of_life))}</p>
       <Tip>{T.eolTip}</Tip>
     </div>,

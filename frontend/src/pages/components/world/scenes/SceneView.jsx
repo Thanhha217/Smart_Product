@@ -143,7 +143,7 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
   const local = sc.origin === "VN";
   const o = ORIGINS[sc.origin] || ORIGINS.CN;
   const c = {
-    measured: d.lifecycle?.basis === "formula", kg: k(kg), pct: formatNum(pct, lang, 0), prodKg: k(stages.materials_production), origin: o[lang] ?? o.en,
+    measured: ["formula", "manufacturer_report"].includes(d.lifecycle?.basis), reported: d.lifecycle?.basis === "manufacturer_report", kg: k(kg), pct: formatNum(pct, lang, 0), prodKg: k(stages.materials_production), origin: o[lang] ?? o.en,
     sea: formatNum(o.sea, lang, 0), road: formatNum(o.road, lang, 0), local, years: sc.years,
     kwh: formatNum(stages.use ? stages.use / GRIDS[sc.grid] : null, lang, 0), ef: formatNum(GRIDS.vn, lang, 3),
     shipKg: base?.ok ? k(simulate(base, { ...sc, mode: "sea" }).stages.transport) : "—",
@@ -156,7 +156,10 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
   const kids = sceneKey.includes("/") ? [] : (HOTSPOTS[top] || []);
   const painting = { materials: "mine", production: "factory", transport: sc.mode === "air" && !local ? "plane" : "ship", use: sc.grid === "solar" ? "solar" : "home", end_of_life: "recycle" }[top];
   const artData = { category: d.product.category, mode: sc.mode, local, originLabel: c.origin, solar: sc.grid === "solar", meter: c.kwh };
-  const measuredSplit = d.lifecycle?.basis === "formula";
+  // kilograms when the split belongs to this product: computed for it or printed in its own report
+  const measuredSplit = ["formula", "manufacturer_report"].includes(d.lifecycle?.basis);
+  const splitNote = d.lifecycle?.basis === "manufacturer_report" ? S.reportSplit(d.lifecycle?.report?.page)
+    : d.lifecycle?.basis === "category_reports" ? S.medianSplit(d.lifecycle?.reports_n) : S.assumedSplit;
   const stageColor = { materials_production: "#2E7D4F", transport: "#3B8FD9", use: "#E0812A", end_of_life: "#7AA725" }[stageKey] || "#2E7D4F";
   const st = storyTxt(lang);
   const chainIdx = { manufacturer: 0, neighbor_average: 1, llm_estimate: 1, lifecycle_formula: 2, category_model: 2, eeio_price: 2 }[d.formula?.method] ?? 3;
@@ -195,6 +198,7 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
                 <>
                   <p className="text-[30px] font-black text-[#16324a] leading-none">{c.kg} <span className="text-[16px] font-semibold text-gray-500">kg CO₂e</span></p>
                   <p className="text-[15px] text-gray-600 mt-1">{top === "materials" ? S.inProduction : `${c.pct}% ${S.ofTotal}`}</p>
+                  {c.reported && <p className="text-[13.5px] text-emerald-700 mt-1">✓ {splitNote}</p>}
                 </>
               ) : (
                 <>
@@ -202,7 +206,7 @@ export default function SceneView({ sceneKey, d, base, sim, sc, setSc, lang, S, 
                   <p className="text-[15px] text-gray-600 mt-1">
                     {top === "materials" ? S.inProduction : S.typicalShare}
                   </p>
-                  <p className="text-[13.5px] text-amber-700 mt-1">⚠ {S.assumedSplit}</p>
+                  <p className="text-[13.5px] text-amber-700 mt-1">⚠ {splitNote}</p>
                 </>
               )}
             </div>

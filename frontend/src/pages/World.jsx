@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import { formatKg, formatNum } from "../lib/format";
 import { useRecent } from "../lib/recent";
 import { useCatalogue } from "./overviewData";
+import { splitBasis } from "../lib/lifecycleText";
 import { lifecycle as readLifecycle } from "../lib/co2Formula";
 import { ErrorState } from "./components/common/States";
 import { explore } from "../i18n/explore";
@@ -317,7 +318,8 @@ function WorldView({ productId }) {
   const stageValue = (key) => (simStages[key] === null || simStages[key] === undefined
     ? (share[key] === undefined ? null : `${formatNum(share[key], lang, 0)}%`)
     : `${formatKg(simStages[key], lang)} kg`);
-  const stageNote = lc.measured ? null : lc.reported ? L3("theo báo cáo hãng", "from the maker's report") : L3("ước tính", "estimate");
+  const why = splitBasis(lc, lang);
+  const stageNote = lc.measured ? null : lc.reported ? L3("báo cáo hãng", "maker's report") : L3("ước tính", "estimate");
   const TOPIC_SCENE = { materials: "mine", factory: "factory", transport: sceneFor("transport", sc), use: "home", grid: sceneFor("grid", sc), end_of_life: "recycle", wefe: "city_wefe" };
   const imageFor = (t) => (TOPIC_SCENE[t] ? art[TOPIC_SCENE[t]] || null : null);
 
@@ -393,7 +395,7 @@ function WorldView({ productId }) {
             )} />
 
           {sc && base && !scene && (
-            <SimPanel open={simOpen && !tour} hideToggle onToggle={() => setSimOpen(!simOpen)} sc={sc} setSc={setSc} base={base} sim={sim} lang={lang} T={T} measured={lc.measured}
+            <SimPanel open={simOpen && !tour} hideToggle onToggle={() => setSimOpen(!simOpen)} sc={sc} setSc={setSc} base={base} sim={sim} lang={lang} T={T} measured={lc.own}
                       origins={ORIGINS} onAsk={() => open("what_if")} onReset={() => setSc({ ...sc, origin: base.origin, mode: base.mode, grid: base.grid, years: base.years, refurbished: false })} />
           )}
           {sc && base && !scene && greenOpen && !tour && (
@@ -424,8 +426,8 @@ function WorldView({ productId }) {
             <b className="text-[#1F5D3A]">⟳ {labels.loop.circular}</b> · {labels.loop.circularSub.charAt(0).toLowerCase() + labels.loop.circularSub.slice(1)}
           </p>
           <nav aria-label="stages" className="flex max-w-full overflow-x-auto rounded-full border border-[#E3DFD3] bg-white"
-               title={lc.measured ? undefined : L3("Số từng chặng = tổng × tỷ lệ điển hình của loại (ước tính)",
-                                                   "Stage figures = total × the category's typical shares (estimate)")}>
+               title={lc.measured ? undefined : lc.reported ? why.note
+                 : L3(`Số từng chặng = tổng × tỷ lệ ${why.short} (ước tính)`, `Stage figures = total × shares, ${why.short} (estimate)`)}>
             {RAIL.map((st, i) => {
               const kg = st === "materials" ? null : tw[st];
               return (
