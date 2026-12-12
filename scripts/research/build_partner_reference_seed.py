@@ -1,4 +1,7 @@
-"""Build data/seed/carbon_reference_partner.json from the partner PCF sheet.
+"""Build the partner part of the reference catalogue from the partner PCF sheet.
+
+The output (118 references, 12/2026) was merged into data/seed/carbon_reference.json
+on 12/12/2026; rerun it to rebuild that part after the sheet changes.
 
 The sheet holds one row per product model. The partner and a follow-up web search
 filled it in from manufacturer reports (PCF / PER / EPD) only.
@@ -12,7 +15,7 @@ they can feed the neighbour average (B2) and the category model (B3b).
     python scripts/research/build_partner_reference_seed.py \
         --sheet docs/research/data/2026-12-11/partner-pcf/merged/partner_filled.csv \
         --products docs/research/data/2026-12-11/partner-pcf/merged/products_live_2026-12-11.csv \
-        --out backend/services/etl-worker/data/seed/carbon_reference_partner.json
+        --out <partner.json>
 """
 from __future__ import annotations
 

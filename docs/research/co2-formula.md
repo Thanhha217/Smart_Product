@@ -113,5 +113,5 @@ Ví dụ này cho thấy vì sao **điện gia dụng** là nhóm phù hợp nh�
 
 - [ ] Xác minh lại $EF_{grid}$ theo công bố chính thức mới nhất của Bộ TN&MT và ghi trích dẫn.
 - [ ] Thu thập AEC trên nhãn năng lượng khi cào dữ liệu Điện Máy Xanh / TGDĐ (mục "Thông số kỹ thuật") để hiệu chỉnh `baseline_kwh_year`, `INVERTER_FACTOR`, `STAR_STEP`.
-- [ ] Bổ sung EPD điện gia dụng vào `carbon_reference_seed.json` để hiệu chỉnh `embodied_kg`.
+- [ ] Bổ sung EPD điện gia dụng vào `carbon_reference.json` để hiệu chỉnh `embodied_kg`.
 - [ ] Nối `green` vào ETL (xem [advisor-requirements.md](advisor-requirements.md) mục 2.4) — cần xác nhận vì chạm file lõi `data_processing.py`.

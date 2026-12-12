@@ -1,38 +1,27 @@
 import hashlib
 import json
-import os
 from pathlib import Path
 
 from sqlmodel import Session, delete, select
 
 from data import engine
 from data.schemes.carbon_reference import CarbonReference
-from green.references import keep
 
-# 1,450 products with manufacturer figures (121 original + Boavizta + EcoAmazon EPD + hand-collected reports)
-SEED_FILE = Path(__file__).parent / "carbon_reference_seed_expanded.json"
-# Manufacturer figures collected by hand for the crawled catalogue (partner sheet, 12/2026);
-# built by scripts/research/build_partner_reference_seed.py. Extra keys (product_urls, notes)
-# are not stored in the table; green.manufacturer_matches reads product_urls from the file.
-PARTNER_SEED_FILE = Path(__file__).parent / "carbon_reference_partner.json"
+# Reference catalogue of the CO2 chain (B1 exact model, B2 neighbour average, B3b category level):
+# 568 manufacturer figures in the six crawled categories, each checked against the manufacturer's
+# own document (118 collected by the partner in 12/2026 + 450 older figures whose report was opened).
+# Lookup data only: references are never listed as products (no price, image, specs or listing).
+# Extra keys (exact_model_match, product_urls, notes) are not stored in the table;
+# green.manufacturer_matches reads product_urls from this file.
+SEED_FILE = Path(__file__).parent / "carbon_reference.json"
 
 
 FIELDS = ("name", "category", "brand", "co2e_kg", "scope", "source", "source_url", "verification")
 
-# CO2E_REFERENCES: verified (default) = figure checked against the manufacturer document
-# and one of the six crawled categories; verified_all = checked, any category; all = every
-# row. Rule in green.references. References are lookup data only, never listed for sale.
 
-
-def load_rows(mode: str | None = None) -> list[dict]:
-    """Seed rows from every file, filtered by CO2E_REFERENCES (verified | verified_all | all)."""
-    mode = (mode or os.environ.get("CO2E_REFERENCES", "verified")).strip().lower()
-    rows = []
-    for path in (SEED_FILE, PARTNER_SEED_FILE):
-        if path.exists():
-            with open(path, encoding="utf-8") as file:
-                rows.extend(json.load(file))
-    rows = [r for r in rows if keep(r, mode)]
+def load_rows() -> list[dict]:
+    with open(SEED_FILE, encoding="utf-8") as file:
+        rows = json.load(file)
     return [{**row, "co2e_kg": float(row["co2e_kg"])} for row in rows]
 
 

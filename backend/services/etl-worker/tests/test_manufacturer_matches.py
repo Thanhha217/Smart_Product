@@ -35,9 +35,9 @@ def test_match_listing_reads_the_seed_file(tmp_path, monkeypatch):
     assert mm.match_listing(None) is None
 
 
-def test_shipped_partner_seed_is_consistent():
-    rows = json.loads(mm.PARTNER_FILE.read_text(encoding="utf-8"))
-    assert rows, "partner seed file missing"
+def test_shipped_reference_catalogue_is_consistent():
+    rows = json.loads(mm.REFERENCE_FILE.read_text(encoding="utf-8"))
+    assert rows, "reference catalogue missing"
     for row in rows:
         assert row["co2e_kg"] > 0 and row["source_url"].startswith("http"), row["name"]
         assert row["exact_model_match"] or not row["product_urls"], row["name"]
@@ -49,18 +49,15 @@ def test_grid_factor_is_the_official_2024_value():
     assert EF_GRID == 0.6187
 
 
-def test_verified_mode_keeps_only_checked_references():
+SCOPE = {"laptop", "computer_monitor", "tablet", "smartphone", "smartwatch", "headphone"}
+CHECKED = ("Đã thấy số trong tài liệu/trang của hãng", "Đã mở link, số khớp", "Đã mở PDF, số có trong tài liệu",
+           "Chỉ mục báo cáo Apple, có nguồn thứ 2 khớp", "Boavizta, đã đối chiếu số", "Partner đối chiếu tay")
+
+
+def test_catalogue_holds_only_checked_figures_in_the_six_categories():
     from data.seed import carbon_seeder as cs
-    from green.references import in_scope, is_verified, keep
-    checked = {"verification": "Đã mở link, số khớp", "category": "laptop"}
-    assert is_verified(checked) and keep(checked)
-    assert is_verified({"verification": "Partner đối chiếu tay, đúng mẫu (truy cập 10/12/2026)"})
-    for label in ("Boavizta, chưa đối chiếu số", "EcoAmazon, chưa có link gốc",
-                  "Chỉ mục báo cáo Apple, chưa mở PDF", "Có tài liệu chính thức nhưng số khác", "", None):
-        assert not is_verified({"verification": label}), label
-    desktop = {"verification": "Đã mở link, số khớp", "category": "desktop"}
-    assert not keep(desktop) and keep(desktop, "verified_all") and keep(desktop, "all")
-    assert in_scope({"category": "gaming_laptop"}) and in_scope({"category": "earphone"})
-    verified, checked_all, everything = cs.load_rows("verified"), cs.load_rows("verified_all"), cs.load_rows("all")
-    assert 0 < len(verified) < len(checked_all) < len(everything)
-    assert all(is_verified(r) and in_scope(r) for r in verified)
+    rows = cs.load_rows()
+    assert len(rows) == 568
+    assert {r["category"] for r in rows} <= SCOPE
+    assert all((r.get("verification") or "").startswith(CHECKED) for r in rows)
+    assert all(r["source_url"].startswith("http") for r in rows)

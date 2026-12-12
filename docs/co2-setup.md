@@ -83,9 +83,11 @@ current method, clear them first:
 UPDATE product SET co2e_kg = NULL, co2e_source = NULL, co2e_confidence = NULL;
 ```
 
-The reference catalog (1,450 products with manufacturer figures) is seeded from
-`backend/services/etl-worker/data/seed/carbon_reference_seed_expanded.json` and
-reloaded whenever the file's row count differs from the table.
+The reference catalog (568 manufacturer figures in the six crawled categories, each
+checked against the manufacturer document) is seeded from
+`backend/services/etl-worker/data/seed/carbon_reference.json` and reloaded whenever
+the file content differs from the table. References are lookup data for the CO2 chain,
+never listed as products.
 
 `co2e_detail` (JSON) keeps the numbers of the method (category median, slope,
 kWh/year, price → USD 2022…) so the web shows the formula with the values

@@ -405,7 +405,7 @@ AI chỉ trả về JSON theo khuôn dưới đây. Hệ thống kiểm tra JSON
 | Mã | Đầu vào | Script / file | Đầu ra | Lệnh chạy *(đề xuất)* |
 |---|---|---|---|---|
 | A1 | `test_products.csv` (28 sản phẩm, có link nguồn), danh sách 1.450 mẫu | `scripts/research/threshold_sweep.py` (chạy trong container etl-worker để dùng CLIP thật) | `docs/research/a1-threshold.md`, CSV theo từng ngưỡng, biểu đồ phân bố độ giống | `docker compose -f docker-compose.dev.yml exec backend-etl-worker python /app/scripts/threshold_sweep.py` |
-| A2 | Báo cáo EPD/PCF của hãng | Thêm dòng vào `carbon_reference_seed_expanded.json` | ≥ 5 mẫu mỗi loại; `docs/research/a2-appliance-validation.md` | `pytest tests/test_fallback.py` và script so công thức với số thật |
+| A2 | Báo cáo EPD/PCF của hãng | Thêm dòng vào `carbon_reference.json` | ≥ 5 mẫu mỗi loại; `docs/research/a2-appliance-validation.md` | `pytest tests/test_fallback.py` và script so công thức với số thật |
 | A3 | Trang sản phẩm Điện Máy Xanh, Thế Giới Di Động | Bộ cào `airflow/scrapers/scrapers/sites/dienmayxanh/`, `tgdd/` | Cột `energy_kwh_year`, `rated_power_w`, `capacity`, `energy_stars` | Chạy DAG cào; kiểm tra tỷ lệ có số. Hiện chưa bộ cào nào lấy các trường này |
 | A4 | Bộ 28 sản phẩm, tên tiếng Việt | `scripts/research/vi_name_experiment.py` | Bảng so 3 cách: giữ nguyên, dịch, mô hình đa ngôn ngữ | Chạy trong container |
 | A5 | – | `green/matching.py`, `tests/test_exact_match.py` | Bỏ qua dung lượng, chặn khớp nhầm phiên bản (S9+ → S9, xem [results-co2-eval.md](../research/results-co2-eval.md) §2.4) | `pytest tests/test_exact_match.py` |

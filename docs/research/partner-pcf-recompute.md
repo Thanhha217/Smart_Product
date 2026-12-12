@@ -167,3 +167,16 @@ docker run --rm --network carbonsense-staging-net -v $PWD:/repo -w /repo -e CO2_
 - **Che từng dòng máy** (`eval_co2_methods.py --references verified`, n = 568):
   - mức giữa của loại: MdAPE 20,7 %, MAPE 30,3 %, Spearman 0,879, đúng thứ tự cặp 52,2 %;
   - chỉ dùng trung vị của loại: MdAPE 19,4 %.
+
+## Dọn kho (12/12/2026)
+
+Kho chỉ còn đúng một tệp là `etl-worker/data/seed/carbon_reference.json`, gồm 568 mẫu. Những thứ đã bỏ:
+- `carbon_reference_seed_expanded.json`: kho cũ 1.450 mẫu.
+- `carbon_reference_partner.json`: số của partner, nay đã gộp vào tệp chung.
+- `carbon_reference_seed.json`: kho 121 mẫu cũ, không còn chỗ nào dùng.
+- Các chế độ lọc `CO2E_REFERENCES` và `green/references.py`.
+- `scripts/research/enrich_seed_from_dataset.py`: script chỉ dùng để ghi vào kho cũ.
+
+Muốn chạy lại các kết quả đo trên kho 1.450 mẫu thì checkout commit 428a96b.
+
+Đã kiểm lại: số CO₂ của 796 tin bán không đổi so với phương án C.

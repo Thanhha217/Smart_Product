@@ -11,7 +11,7 @@ short snippet around the match. The seed file is not modified; the result drives
 the `verification` update done by hand.
 
     python3 scripts/research/verify_reference_pdfs.py \
-        --seed backend/services/etl-worker/data/seed/carbon_reference_seed_expanded.json \
+        --seed <seed.json>   # was run on the 1,450-row catalogue (commit 428a96b) \
         --labels "Chỉ mục báo cáo Apple, chưa mở PDF" "Link chính thức, chưa đối chiếu số" \
         --cache <dir> --out <file.json>
 """

@@ -1,6 +1,6 @@
 """Step B1 by listing: manufacturer figures matched to a listing by hand.
 
-The partner sheet (data/seed/carbon_reference_partner.json) records, for each
+The reference catalogue (data/seed/carbon_reference.json) records, for each
 manufacturer report that covers exactly the model sold, the product_url of the
 listings it covers. Shop titles rarely contain the report's model name word for
 word (e.g. "AirPods 5" vs "AirPods 5 with Wireless Charging Case"), so the name
@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Mapping
 
-PARTNER_FILE = Path(__file__).resolve().parents[1] / "data" / "seed" / "carbon_reference_partner.json"
+REFERENCE_FILE = Path(__file__).resolve().parents[1] / "data" / "seed" / "carbon_reference.json"
 
 
 def listing_matches(rows: list[Mapping]) -> dict[str, dict]:
@@ -30,7 +30,7 @@ def listing_matches(rows: list[Mapping]) -> dict[str, dict]:
 
 
 @lru_cache(maxsize=1)
-def _table(path: str = str(PARTNER_FILE)) -> dict[str, dict]:
+def _table(path: str = str(REFERENCE_FILE)) -> dict[str, dict]:
     p = Path(path)
     if not p.exists():
         return {}
