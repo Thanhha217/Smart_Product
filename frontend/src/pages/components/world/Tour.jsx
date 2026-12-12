@@ -4,9 +4,9 @@ import { ORIGINS } from "./worldModel";
 import { useTween } from "./useCamera";
 import { tri } from "../../../i18n/LanguageContext";
 
-export const TOUR_STEPS = ["materials", "materials_production", "transport", "use", "end_of_life", "formula"];
+// The tour walks the four lifecycle stages and ends at end of life; the formula has its own scene.
+export const TOUR_STEPS = ["materials", "materials_production", "transport", "use", "end_of_life"];
 const STEP_MS = 8000;
-const FORMULA_MS = 14000;
 
 export function sceneFor(stage, sc) {
   switch (stage) {
@@ -40,8 +40,6 @@ function tourText(stage, ctx, lang) {
       L3(`Bạn dùng sản phẩm ${ctx.sc.years} năm. Điện Việt Nam còn nhiều nhiệt điện than, nên mỗi giờ cắm điện đều có CO₂.`, `You use it for ${ctx.sc.years} years. Vietnam's power still relies on coal, so every hour plugged in adds CO₂.`), s.use],
     end_of_life: [L3("5. Thải bỏ và tái chế", "5. Disposal and recycling"),
       L3("Hết dùng, sản phẩm được thu gom và tái chế. Phần này nhỏ, nhưng vứt sai chỗ sẽ làm hỏng đất và nước.", "At the end it is collected and recycled. Small, but dumping it harms soil and water."), s.end_of_life],
-    formula: [L3("6. Cộng lại thành một con số", "6. Adding it up"),
-      L3("Hệ thống tính con số chính thức từng bước như sau:", "The official number is computed step by step:"), null],
   };
   const [title, text, kg] = T[stage];
   return { title, text, kg, pct: kg !== null && kg !== undefined ? pct(kg) : null };
@@ -87,14 +85,14 @@ export function FormulaReveal({ steps, total, greenScore, lang }) {
 }
 
 /** Guided tour panel; drives the camera through onStep(stage). */
-export default function Tour({ open, onClose, onStep, ctx, formula, greenScore, art, lang, startStep = 0 }) {
+export default function Tour({ open, onClose, onStep, ctx, art, lang, startStep = 0 }) {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const last = useRef(0);
   const elapsedRef = useRef(0);
   const stage = TOUR_STEPS[i];
-  const dur = stage === "formula" ? FORMULA_MS : STEP_MS;
+  const dur = STEP_MS;
 
   useEffect(() => { if (open) { setI(Math.max(0, Math.min(TOUR_STEPS.length - 1, startStep))); setPlaying(true); setElapsed(0); elapsedRef.current = 0; } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (open) { onStep(stage); setElapsed(0); elapsedRef.current = 0; } }, [open, i]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,7 +143,6 @@ export default function Tour({ open, onClose, onStep, ctx, formula, greenScore, 
             <Counter value={t.kg} lang={lang} /> <span className="text-base font-semibold text-gray-500">kg CO₂e · {t.pct}%</span>
           </p>
         )}
-        {stage === "formula" && <FormulaReveal steps={(formula?.steps || []).slice(-4)} total={ctx.officialTotal} greenScore={greenScore} lang={lang} />}
       </div>
       <div className="border-t border-gray-100 p-3 flex items-center gap-2">
         <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="rounded-full border w-10 h-10 disabled:opacity-40" aria-label={L3("Bước trước", "Previous")}>◀</button>

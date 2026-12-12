@@ -411,9 +411,8 @@ function WorldView({ productId }) {
 
           {tour ? (
             <Tour open={tour} startStep={Math.max(0, (Number(params.get("step")) || 1) - 1)} onClose={() => { setTour(false); setFocus(null); go(null, null, { replace: true }); home(0); }} art={art} lang={lang}
-                  formula={d.formula} greenScore={p.green_score}
-                  ctx={{ sc, stages: sim?.stages || {}, total: sim?.total, officialTotal: p.co2e_kg }}
-                  onStep={(stage) => { setFocus(stage === "formula" ? null : stage); go(SCENE_OF_STAGE[stage], null, { replace: true }); }} />
+                  ctx={{ sc, stages: sim?.stages || {}, total: sim?.total }}
+                  onStep={(stage) => { setFocus(stage); go(SCENE_OF_STAGE[stage], null, { replace: true }); }} />
           ) : (
             <ExplainPanel open={!!topic} topic={topic} preset={preset} productId={p.product_id} lang={lang} scenario={scenario} T={T}
                           image={topic ? imageFor(topic) : null} onClose={() => setTopic(null)} />
