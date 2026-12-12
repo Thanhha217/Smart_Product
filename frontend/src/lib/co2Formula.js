@@ -229,6 +229,8 @@ export function greenEquation(g, lang = "en") {
 /**
  * The lifecycle split, with its basis kept:
  *  - "formula": the stages were really computed for this product;
+ *  - "manufacturer_report": the shares printed in the manufacturer's report for this exact model;
+ *  - "category_reports": the median shares of the manufacturer reports of the category (an estimate);
  *  - "typical_share": the stored figure is a single total and the shares are typical for the
  *    category, so pages must show them as an illustration, not as this product's measurements.
  */
@@ -239,7 +241,8 @@ export function lifecycle(lc) {
     .map((key) => stages.find((s) => s.key === key))
     .filter((s) => s && isNum(s.pct))
     .map((s) => ({ key: s.key, kg: isNum(s.kg) ? s.kg : null, pct: s.pct }));
-  return { basis: lc?.basis || "none", measured: lc?.basis === "formula", parts, route: lc?.route || null };
+  return { basis: lc?.basis || "none", measured: lc?.basis === "formula", reported: lc?.basis === "manufacturer_report",
+           parts, route: lc?.route || null };
 }
 
 /** "75%" for a stage label; null when the share is missing. */

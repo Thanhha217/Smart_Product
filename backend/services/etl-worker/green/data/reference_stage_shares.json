@@ -1,0 +1,5315 @@
+{
+ "_about": "Lifecycle stage split (percent of the cradle-to-grave total) printed in each manufacturer report of the reference catalogue, read page by page (đọc 12/12/2026). Built by scripts/research/build_stage_shares.py; rules in its docstring. Used by green/lifecycle.py: a product with the manufacturer's own figure gets its report's split, others the median of their category. The use stage follows each manufacturer's own grid and lifetime.",
+ "references": {
+  "ASUS ExpertBook P3 G2 PM3406CHA": {
+   "materials_production": 79.57,
+   "transport": 1.58,
+   "use": 18.66,
+   "end_of_life": 0.19,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_PM3406CHA.pdf",
+   "page": 2,
+   "printed": "Use 18.66%, Manufacturing 79.57%, Packaging & Ship 1.58%, End-of-Life Management 0.19%"
+  },
+  "ASUS VY249HGR": {
+   "materials_production": 77.3,
+   "transport": 3.0,
+   "use": 19.6,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_VY249HGR.pdf",
+   "page": 2,
+   "printed": "Life Cycle donut: Manufacturing 77.3%, Transport 3.0%, Use 19.6%, End-of-Life Management 0.1%"
+  },
+  "ASUS Vivobook 14 X1404VA": {
+   "materials_production": 84.96,
+   "transport": 1.38,
+   "use": 13.45,
+   "end_of_life": 0.21,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_X1404VA.pdf",
+   "page": 2,
+   "printed": "Donut: Manufacturing 84.96%, Packaging & Ship 1.38%, Use 13.45%, End-of-Life Management 0.21%; total 176 Kg CO2e"
+  },
+  "ASUS X1407C (Series: A1407C, R1407C, F1407C)": {
+   "materials_production": 83.1,
+   "transport": 4.8,
+   "use": 12.0,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_X1407C.pdf",
+   "page": 2,
+   "printed": "Donut: Manufacturing 83.1%, Packaging & Ship 4.8%, Use 12.0%, End-of-Life Management 0.1%; total 232 Kg CO2e"
+  },
+  "Acer Swift Air 14 SFA14-I31": {
+   "materials_production": 85.6,
+   "transport": 6.0,
+   "use": 7.9,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://global-download.acer.com/supportfiles/files/support/doc/AcerSwiftAir14AI_SFA14-I31.pdf",
+   "page": 2,
+   "printed": "Pie: Manufacturing 85.6%, Use 7.9%, Transport 6% (table: 6.0%), End of Life 0.5%; breakout table also lists Packaging 1.0%"
+  },
+  "Acer Swift Go 14 AI SFG14-75": {
+   "materials_production": 86.5,
+   "transport": 4.9,
+   "use": 8.1,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://global-download.acer.com/supportfiles/files/support/doc/SwiftGo14AI_SFG14-75.pdf",
+   "page": 2,
+   "printed": "Pie: Manufacturing 86.5%, Use 8.1%, Transport 4.9%, End of Life 0.5%; breakout table also lists Packaging 0.7%"
+  },
+  "AirPods Pro 3": {
+   "materials_production": 76.0,
+   "transport": 21.0,
+   "use": 2.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "headphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/airpods/Apple_AirPods_Pro_3_PER_Sept2025.pdf",
+   "page": 2,
+   "printed": "Donut AirPods Pro 3 (13 kg Net GHG): Production Materials and Process 22%, Production Electricity 53%, Renewable Energy Emissions 1%, Transportation 21%, Electricity for Charging 2%, End-of-Life Processing 1%"
+  },
+  "Apple 13-inch MacBook Air (M1 CPU) 256GB (2020)": {
+   "materials_production": 76.0,
+   "transport": 8.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookAir_PER_Nov2020.pdf",
+   "page": 2,
+   "printed": "76% Production, 8% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Air (M1 CPU) 512GB (2020)": {
+   "materials_production": 76.0,
+   "transport": 8.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookAir_PER_Nov2020.pdf",
+   "page": 2,
+   "printed": "76% Production, 8% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Air with Retina display (1.1GHz dual-core CPU) 256GB (2020)": {
+   "materials_production": 77.0,
+   "transport": 7.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookAir_w_Retina_PER_Mar2020.pdf",
+   "page": 2,
+   "printed": "77% Production, 7% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Air with Retina display (1.1GHz quad-core CPU) 512GB (2020)": {
+   "materials_production": 77.0,
+   "transport": 7.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookAir_w_Retina_PER_Mar2020.pdf",
+   "page": 2,
+   "printed": "77% Production, 7% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Pro (1.4GHz quad-core CPU) 256GB (2020)": {
+   "materials_production": 76.0,
+   "transport": 6.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookPro_PER_May2020.pdf",
+   "page": 2,
+   "printed": "76% Production, 6% Transport, 17% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Pro (2.0GHz quad-core CPU) 512GB (2020)": {
+   "materials_production": 76.0,
+   "transport": 6.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookPro_PER_May2020.pdf",
+   "page": 2,
+   "printed": "76% Production, 6% Transport, 17% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Pro (M1 CPU) 256GB (2020)": {
+   "materials_production": 73.0,
+   "transport": 7.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookPro_PER_Nov2020.pdf",
+   "page": 2,
+   "printed": "73% Production, 7% Transport, 19% Use, <1% End-of-life processing"
+  },
+  "Apple 13-inch MacBook Pro (M1 CPU) 512GB (2020)": {
+   "materials_production": 73.0,
+   "transport": 7.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBookPro_PER_Nov2020.pdf",
+   "page": 2,
+   "printed": "73% Production, 7% Transport, 19% Use, <1% End-of-life processing"
+  },
+  "Apple 14-inch MacBook Pro (M1 Pro 10-core CPU and 16-core GPU) 1TB (2021)": {
+   "materials_production": 72.0,
+   "transport": 5.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/14-inch_MacBook_Pro_PER_Oct2021.pdf",
+   "page": 2,
+   "printed": "72% Production, 5% Transport, 22% Use, <1% End-of-life processing"
+  },
+  "Apple 14-inch MacBook Pro (M1 Pro 8-core CPU and 14-core GPU) 512GB (2021)": {
+   "materials_production": 72.0,
+   "transport": 5.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/14-inch_MacBook_Pro_PER_Oct2021.pdf",
+   "page": 2,
+   "printed": "72% Production, 5% Transport, 22% Use, <1% End-of-life processing"
+  },
+  "Apple 14-inch MacBook Pro 64GB": {
+   "materials_production": 79.0,
+   "transport": 0.5,
+   "use": 20.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "transport",
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/14-inch_MacBook_Pro_PER_Jan2023.pdf",
+   "page": 2,
+   "printed": "79% Production, <1% Transport, 20% Use, <1% End-of-life processing"
+  },
+  "Apple 15-inch MacBook Pro with Retina display (2.2GHz CPU) 256GB (2015)": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/15inchMBP_wRetinaDisplay_PER_2016.pdf",
+   "page": 1,
+   "printed": "79% Production, 17% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple 16-inch MacBook Pro (2.3GHz 8-core CPU) 1TB (2019)": {
+   "materials_production": 75.0,
+   "transport": 5.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/16-inch_MacBookPro_PER_Nov2019.pdf",
+   "page": 2,
+   "printed": "16-inch MacBook Pro life cycle carbon emissions (394 kg): 75% Production, 5% Transport, 19% Use, <1% End-of-life processing"
+  },
+  "Apple 16-inch MacBook Pro (2.6GHz 6-core CPU) 512GB (2019)": {
+   "materials_production": 75.0,
+   "transport": 5.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/16-inch_MacBookPro_PER_Nov2019.pdf",
+   "page": 2,
+   "printed": "16-inch MacBook Pro life cycle carbon emissions (394 kg): 75% Production, 5% Transport, 19% Use, <1% End-of-life processing"
+  },
+  "Apple 16-inch MacBook Pro (M1 Max 10-core CPU and 32-core GPU) 1TB (2021)": {
+   "materials_production": 66.0,
+   "transport": 6.0,
+   "use": 27.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/16-inch_MacBook_Pro_PER_Oct2021.pdf",
+   "page": 2,
+   "printed": "66% Production, 6% Transport, 27% Use, <1% End-of-life processing"
+  },
+  "Apple 16-inch MacBook Pro (M1 Pro 10-core CPU and 16-core GPU) 1TB (2021)": {
+   "materials_production": 66.0,
+   "transport": 6.0,
+   "use": 27.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/16-inch_MacBook_Pro_PER_Oct2021.pdf",
+   "page": 2,
+   "printed": "66% Production, 6% Transport, 27% Use, <1% End-of-life processing"
+  },
+  "Apple 16-inch MacBook Pro (M1 Pro 10-core CPU and 16-core GPU) 512GB (2021)": {
+   "materials_production": 66.0,
+   "transport": 6.0,
+   "use": 27.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/16-inch_MacBook_Pro_PER_Oct2021.pdf",
+   "page": 2,
+   "printed": "66% Production, 6% Transport, 27% Use, <1% End-of-life processing"
+  },
+  "Apple 16-inch MacBook Pro 64GB": {
+   "materials_production": 74.0,
+   "transport": 0.5,
+   "use": 25.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "transport",
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/16-inch_MacBook_Pro_PER_Jan2023.pdf",
+   "page": 2,
+   "printed": "74% Production, <1% Transport, 25% Use, <1% End-of-life processing"
+  },
+  "Apple 27-inch LED Cinema Display": {
+   "materials_production": 42.0,
+   "transport": 1.0,
+   "use": 56.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://www.apple.com/environment/pdf/products/archive/2010/27inch_led_display_per_july2010.pdf",
+   "page": 1,
+   "printed": "Production, 42%; Transport, 1%; Customer use, 56%; Recycling, 1%"
+  },
+  "Apple AirPods Pro 3": {
+   "materials_production": 76.0,
+   "transport": 21.0,
+   "use": 2.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "headphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/airpods/Apple_AirPods_Pro_3_PER_Sept2025.pdf",
+   "page": 2,
+   "printed": "Donut AirPods Pro 3 (13 kg Net GHG): Production Materials and Process 22%, Production Electricity 53%, Renewable Energy Emissions 1%, Transportation 21%, Electricity for Charging 2%, End-of-Life Processing 1%"
+  },
+  "Apple MacBook Air 13-inch M2, 256GB SSD": {
+   "materials_production": 69.0,
+   "transport": 8.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/M2_MacBook_Air_PER_June2022.pdf",
+   "page": 11,
+   "printed": "69% Production, 8% Transport, 22% Use, <1% End-of-life processing"
+  },
+  "Apple MacBook Air 13-inch M2, 512GB SSD": {
+   "materials_production": 69.0,
+   "transport": 8.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/M2_MacBook_Air_PER_June2022.pdf",
+   "page": 11,
+   "printed": "69% Production, 8% Transport, 22% Use, <1% End-of-life processing"
+  },
+  "Apple MacBook Air 13-inch M3, 256GB SSD": {
+   "materials_production": 75.0,
+   "transport": 6.0,
+   "use": 19.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/M3_MacBook_Air_PER_March2024.pdf",
+   "page": 11,
+   "printed": "13-inch MacBook Air M3 256GB 135 kg CO2e: 75% Production, 6% Transportation, 19% Product use, <1% End of life processing"
+  },
+  "Apple MacBook Air 15-inch M2, 256GB SSD": {
+   "materials_production": 73.0,
+   "transport": 4.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/MacBook_Air_15-inch_PER_June2023.pdf",
+   "page": 11,
+   "printed": "73% Production, 4% Transport, 22% Use, <1% End-of-life processing"
+  },
+  "Apple MacBook Air 15-inch M2, 512GB SSD": {
+   "materials_production": 73.0,
+   "transport": 4.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/MacBook_Air_15-inch_PER_June2023.pdf",
+   "page": 11,
+   "printed": "73% Production, 4% Transport, 22% Use, <1% End-of-life processing"
+  },
+  "Apple MacBook Air 15-inch M3, 256GB SSD": {
+   "materials_production": 69.0,
+   "transport": 4.0,
+   "use": 27.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/M3_MacBook_Air_PER_March2024.pdf",
+   "page": 11,
+   "printed": "15-inch MacBook Air M3 256GB 158 kg CO2e: 69% Production, 4% Transportation, 27% Product use, <1% End of life processing"
+  },
+  "Apple MacBook Air 15-inch M4, 512GB SSD": {
+   "materials_production": 71.0,
+   "transport": 3.0,
+   "use": 25.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/M4_MacBook_Air_PER_March2025.pdf",
+   "page": 10,
+   "printed": "MacBook Air 15-inch with M4 (512GB SSD) 155 kg CO2e: Production 71%, Transportation 3%, Product use 25%, End-of-life processing <1%"
+  },
+  "Apple MacBook Pro (M2 2022) 256GB": {
+   "materials_production": 71.0,
+   "transport": 8.0,
+   "use": 20.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/13-inch_MacBook_Pro_PER_June2022.pdf",
+   "page": 2,
+   "printed": "71% Production, 8% Transport, 20% Use, <1% End-of-life processing"
+  },
+  "Apple MacBook Pro 14-inch M3 Pro, 512GB SSD": {
+   "materials_production": 73.0,
+   "transport": 5.0,
+   "use": 22.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/14-inch_MacBook_Pro_PER_Oct2023.pdf",
+   "page": 11,
+   "printed": "14-inch MacBook Pro M3 Pro 512GB 235 kg CO2e: 73% Production, 5% Transportation, 22% Product use, <1% End-of-life"
+  },
+  "Apple MacBook Pro 14-inch M3, 512GB SSD": {
+   "materials_production": 82.0,
+   "transport": 0.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "transport",
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/14-inch_MacBook_Pro_PER_Oct2023.pdf",
+   "page": 11,
+   "printed": "14-inch MacBook Pro M3 512GB 202 kg CO2e: 82% Production, <1% Transportation, 18% Product use, <1% End-of-life"
+  },
+  "Apple Pro Display XDR (with Pro Stand)": {
+   "materials_production": 51.0,
+   "transport": 6.0,
+   "use": 42.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://www.apple.com/environment/pdf/products/desktops/Pro_Display_XDR_PER_Dec2019.pdf",
+   "page": 2,
+   "printed": "51% Production, 6% Transport, 42% Use, <1% End-of-life processing"
+  },
+  "Apple Studio Display (tilt-adjustable stand)": {
+   "materials_production": 38.0,
+   "transport": 5.0,
+   "use": 56.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://www.apple.com/environment/pdf/products/displays/Apple_Studio_Display_PER_March2022.pdf",
+   "page": 2,
+   "printed": "38% Production, 5% Transport, 56% Use, <1% End-of-life processing"
+  },
+  "Apple Watch SE (2020)": {
+   "materials_production": 78.0,
+   "transport": 7.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_SE_PER_sept2020.pdf",
+   "page": 2,
+   "printed": "78% Production, 7% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple Watch SE (2024)": {
+   "materials_production": 80.2,
+   "transport": 13.86,
+   "use": 3.96,
+   "end_of_life": 1.98,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_SE_PER_Sept2024.pdf",
+   "page": 11,
+   "printed": "Life cycle product emissions 7.2 kg CO2e (SE with Sport Loop): Production 81%, Transportation 14%, Product use 4%, End-of-life processing 2% (italic sub-rows 'generation of renewable electricity' 9% production, 4% product use not counted)"
+  },
+  "Apple Watch SE 44mm Aluminum Case with Sport Band": {
+   "materials_production": 79.0,
+   "transport": 11.0,
+   "use": 9.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_SE_PER_Dec2022.pdf",
+   "page": 2,
+   "printed": "79% Production, 11% Transport, 9% Use, <1% End-of-life processing"
+  },
+  "Apple Watch Series 3 (GPS + Cellular)": {
+   "materials_production": 73.0,
+   "transport": 9.0,
+   "use": 15.0,
+   "end_of_life": 3.0,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series3_GPSCellular_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "73% Production, 15% Customer use, 9% Transport, 3% Recycling (36 kg CO2e, 42mm Aluminum Sport Band)"
+  },
+  "Apple Watch Series 3 (GPS)": {
+   "materials_production": 65.0,
+   "transport": 12.0,
+   "use": 20.0,
+   "end_of_life": 3.0,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series3_GPS_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "65% Production, 20% Customer use, 12% Transport, 3% Recycling (28 kg CO2e, 42mm)"
+  },
+  "Apple Watch Series 4 (GPS + Cellular)": {
+   "materials_production": 72.0,
+   "transport": 10.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series4_GPSCellular_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "72% Production, 17% Customer use, 10% Transport, 1% Recycling (39 kg CO2e, 44mm Aluminum Sport Band)"
+  },
+  "Apple Watch Series 4 (GPS)": {
+   "materials_production": 71.0,
+   "transport": 10.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series4_GPS_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "71% Production, 18% Customer use, 10% Transport, 1% Recycling (38 kg CO2e, 44mm)"
+  },
+  "Apple Watch Series 5": {
+   "materials_production": 77.0,
+   "transport": 9.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series5_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "77% Production, 9% Transport, 13% Use, <1% End-of-life processing"
+  },
+  "Apple Watch Series 6": {
+   "materials_production": 78.0,
+   "transport": 7.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series6_PER_sept2020.pdf",
+   "page": 2,
+   "printed": "78% Production, 7% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple Watch Series 7": {
+   "materials_production": 76.0,
+   "transport": 10.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series7_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "76% Production, 10% Transport, 13% Use, <1% End-of-life processing"
+  },
+  "Apple Watch Series 8 45mm Aluminum Case with Sport Band": {
+   "materials_production": 74.0,
+   "transport": 9.0,
+   "use": 16.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Series8_PER_Dec2022.pdf",
+   "page": 11,
+   "printed": "Total 33 kg CO2e: Production 74%, Transportation 9%, Product use 16%, End-of-life processing <1%"
+  },
+  "Apple Watch Ultra (GPS + Cellular) Titanium Case with Ocean Band": {
+   "materials_production": 77.0,
+   "transport": 11.0,
+   "use": 11.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Ultra_PER_Dec2022.pdf",
+   "page": 2,
+   "printed": "77% Production, 11% Transport, 11% Use, <1% End-of-life processing"
+  },
+  "Apple Watch Ultra 2": {
+   "materials_production": 80.0,
+   "transport": 16.0,
+   "use": 2.0,
+   "end_of_life": 2.0,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.apple.com/environment/pdf/products/watch/Apple_Watch_Ultra_2_PER_Sept2024.pdf",
+   "page": 11,
+   "printed": "Ultra 2 with Alpine Loop, 12 kg CO2e: Production 80%, Transportation 16%, Product use 2%, End-of-life processing 2% (italic sub-rows renewable electricity generation 11% production, 2% product use shown separately)"
+  },
+  "Apple iPad (10th generation) Wi-Fi+Cellular 64GB": {
+   "materials_production": 78.0,
+   "transport": 8.0,
+   "use": 14.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_PER_Oct2022.pdf",
+   "page": 11,
+   "printed": "Wi-Fi + Cellular 64GB, 72 kg CO2e: Production 78%, Transportation 8%, Product use 14%, End of life processing <1%"
+  },
+  "Apple iPad (5th generation, 2017)": {
+   "materials_production": 86.0,
+   "transport": 3.0,
+   "use": 10.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_PER_mar2017.pdf",
+   "page": 1,
+   "printed": "86% Production, 10% Customer use, 3% Transport, 1% Recycling (135 kg CO2e)"
+  },
+  "Apple iPad (6th generation, 2018)": {
+   "materials_production": 82.0,
+   "transport": 4.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_PER_mar2018.pdf",
+   "page": 1,
+   "printed": "82% Production, 13% Customer use, 4% Transport, 1% Recycling (98 kg CO2e)"
+  },
+  "Apple iPad (7th generation, 2019)": {
+   "materials_production": 79.0,
+   "transport": 6.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "79% Production, 6% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple iPad (8th generation, 2020)": {
+   "materials_production": 83.0,
+   "transport": 8.0,
+   "use": 8.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_PER_sept2020.pdf",
+   "page": 2,
+   "printed": "83% Production, 8% Transport, 8% Use, <1% End-of-life processing"
+  },
+  "Apple iPad (9th generation) Wi-Fi + Cellular 64GB": {
+   "materials_production": 78.0,
+   "transport": 7.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_PER_Dec2022.pdf",
+   "page": 2,
+   "printed": "78% Production, 7% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple iPad (A16) 128GB": {
+   "materials_production": 74.0,
+   "transport": 8.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_A16_PER_MAR2025.pdf",
+   "page": 10,
+   "printed": "iPad (A16) 128GB, 74 kg CO2e: Production 74%, Transportation 8%, Product use 17%, End-of-life processing <1%"
+  },
+  "Apple iPad Air (3rd generation, 2019) 64GB": {
+   "materials_production": 81.0,
+   "transport": 5.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadAir_PER_Mar2019.pdf",
+   "page": 2,
+   "printed": "Product life cycle carbon emissions: 81% Production, 5% Transport, 13% Use, <1% End-of-life processing (86 kg, 64GB)"
+  },
+  "Apple iPad Air (4th generation, 2020)": {
+   "materials_production": 83.0,
+   "transport": 5.0,
+   "use": 11.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadAir_PER_sept2020.pdf",
+   "page": 2,
+   "printed": "83% Production, 5% Transport, 11% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Air (5th generation) 64GB": {
+   "materials_production": 79.0,
+   "transport": 7.0,
+   "use": 14.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_PER_March2022.pdf",
+   "page": 2,
+   "printed": "79% Production, 7% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Air 11-inch (M2) 128GB": {
+   "materials_production": 78.0,
+   "transport": 7.0,
+   "use": 15.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_PER_May2024.pdf",
+   "page": 10,
+   "printed": "iPad Air 11-inch (M2) 128GB, 75 kg CO2e: Production 78%, Transportation 7%, Product use 15%, EoL <1%"
+  },
+  "Apple iPad Air 11-inch / 13-inch (M4)": {
+   "materials_production": 70.5,
+   "transport": 11.0,
+   "use": 18.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_11-inch_and_13-inch_M4_PER_Mar2026.pdf",
+   "page": 2,
+   "printed": "Donut iPad Air 13-inch Wi-Fi + Cellular 128GB (89 kg Net GHG): Production Materials and Process 28%, Production Electricity 41%, Renewable Energy Emissions 1%, Transportation 11%, Electricity for Product Use 18%, End-of-Life Processing <1%"
+  },
+  "Apple iPad Air 13-inch (M2) 128GB": {
+   "materials_production": 76.24,
+   "transport": 7.92,
+   "use": 15.84,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_PER_May2024.pdf",
+   "page": 10,
+   "printed": "iPad Air 13-inch (M2) 128GB, 91 kg CO2e: Production 77%, Transportation 8%, Product use 16%, EoL <1%"
+  },
+  "Apple iPad Air 13-inch (M3) 128GB": {
+   "materials_production": 74.0,
+   "transport": 4.0,
+   "use": 22.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_11_and_13_inch_M3_PER_MAR2025.pdf",
+   "page": 10,
+   "printed": "iPad Air 13-inch 128GB (89 kg CO2e): Production 74%, Transportation 4%, Product use 22%, End-of-life processing <1%"
+  },
+  "Apple iPad Pro 10.5-inch (2017)": {
+   "materials_production": 80.0,
+   "transport": 5.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_10.5-inch_PER_June2017.pdf",
+   "page": 1,
+   "printed": "80% Production, 14% Customer use, 5% Transport, 1% Recycling (100 kg CO2e)"
+  },
+  "Apple iPad Pro 11-inch (2018)": {
+   "materials_production": 84.0,
+   "transport": 11.0,
+   "use": 5.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_11-inch_PER_oct2018.pdf",
+   "page": 2,
+   "printed": "84% Production, 11% Transport, 5% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 11-inch (2020)": {
+   "materials_production": 89.0,
+   "transport": 4.0,
+   "use": 6.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_11-inch_PER_Mar2020.pdf",
+   "page": 2,
+   "printed": "89% Production, 4% Transport, 6% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 11-inch (2021)": {
+   "materials_production": 82.0,
+   "transport": 4.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_11-inch_PER_Apr2021.pdf",
+   "page": 2,
+   "printed": "82% Production, 4% Transport, 13% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 11-inch (4th generation) 128GB": {
+   "materials_production": 82.0,
+   "transport": 5.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_11-inch_PER_Oct2022.pdf",
+   "page": 2,
+   "printed": "82% Production, 5% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 11-inch (M4) 256GB": {
+   "materials_production": 82.18,
+   "transport": 4.95,
+   "use": 12.87,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Pro_PER_May2024.pdf",
+   "page": 10,
+   "printed": "iPad Pro 11-inch (M4) 256GB, 93 kg CO2e: Production 83%, Transportation 5%, Product use 13%, EoL <1%"
+  },
+  "Apple iPad Pro 11-inch and 13-inch (M5)": {
+   "materials_production": 84.5,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Pro_11_and_13_inch_PER_Oct2025.pdf",
+   "page": 2,
+   "printed": "Donut iPad Pro 13-inch (M5) Wi-Fi + Cellular 256GB (120 kg Net GHG): Production Materials and Process 40%, Production Electricity 42%, Renewable Energy Emissions 2%, Transportation 3%, Electricity for Product Use 12%, End-of-Life Processing <1%"
+  },
+  "Apple iPad Pro 12": {
+   "materials_production": 85.0,
+   "transport": 5.0,
+   "use": 10.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_12.9-inch_PER_Oct2022.pdf",
+   "page": 2,
+   "printed": "iPad Pro 12.9-inch (6th generation): 85% Production, 5% Transport, 10% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 12.9-inch (2017)": {
+   "materials_production": 79.0,
+   "transport": 6.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_12.9-inch_PER_June2017.pdf",
+   "page": 1,
+   "printed": "79% Production, 14% Customer use, 6% Transport, 1% Recycling (122 kg CO2e)"
+  },
+  "Apple iPad Pro 12.9-inch (2020)": {
+   "materials_production": 88.0,
+   "transport": 5.0,
+   "use": 6.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_12.9-inch_PER_Mar2020.pdf",
+   "page": 2,
+   "printed": "88% Production, 5% Transport, 6% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 12.9-inch (2021)": {
+   "materials_production": 80.0,
+   "transport": 10.0,
+   "use": 9.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_12.9-inch_PER_Apr2021.pdf",
+   "page": 2,
+   "printed": "80% Production, 10% Transport, 9% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 12.9-inch (3rd generation, 2018)": {
+   "materials_production": 83.0,
+   "transport": 11.0,
+   "use": 6.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadPro_12.9-inch_PER_oct2018.pdf",
+   "page": 2,
+   "printed": "83% Production, 11% Transport, 6% Use, <1% End-of-life processing"
+  },
+  "Apple iPad Pro 13-inch (M4) 256GB": {
+   "materials_production": 79.21,
+   "transport": 7.92,
+   "use": 12.87,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Pro_PER_May2024.pdf",
+   "page": 10,
+   "printed": "iPad Pro 13-inch (M4) 256GB, 107 kg CO2e: Production 80%, Transportation 8%, Product use 13%, EoL <1%"
+  },
+  "Apple iPad mini (5th generation, 2019) 64GB": {
+   "materials_production": 81.0,
+   "transport": 3.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPadmini_PER_Mar2019.pdf",
+   "page": 2,
+   "printed": "Product life cycle carbon emissions: 81% Production, 3% Transport, 15% Use, <1% End-of-life processing (70 kg, 64GB)"
+  },
+  "Apple iPad mini (6th generation) 64GB": {
+   "materials_production": 83.0,
+   "transport": 4.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_mini_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "83% Production, 4% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPad mini (A17 Pro) Wi-Fi+Cellular 128GB": {
+   "materials_production": 80.0,
+   "transport": 6.0,
+   "use": 14.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_mini_PER_Oct2024.pdf",
+   "page": 10,
+   "printed": "iPad mini Wi-Fi + Cellular 128GB, 65 kg CO2e: Production 80%, Transportation 6%, Product use 14%, End-of-life processing <1%"
+  },
+  "Apple iPhone 11 128GB": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_11_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "79% Production, 3% Transport, 17% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 11 256GB": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_11_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "79% Production, 3% Transport, 17% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 11 64GB": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_11_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "79% Production, 3% Transport, 17% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 11 Pro": {
+   "materials_production": 83.0,
+   "transport": 3.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_11_Pro_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "83% Production, 3% Transport, 13% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 11 Pro Max": {
+   "materials_production": 78.0,
+   "transport": 3.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_11_Pro_Max_PER_sept2019.pdf",
+   "page": 2,
+   "printed": "78% Production, 3% Transport, 18% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 12 128GB": {
+   "materials_production": 83.0,
+   "transport": 2.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_12_PER_Oct2020.pdf",
+   "page": 2,
+   "printed": "83% Production, 2% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 12 256GB": {
+   "materials_production": 83.0,
+   "transport": 2.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_12_PER_Oct2020.pdf",
+   "page": 2,
+   "printed": "83% Production, 2% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 12 64GB": {
+   "materials_production": 83.0,
+   "transport": 2.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_12_PER_Oct2020.pdf",
+   "page": 2,
+   "printed": "83% Production, 2% Transport, 14% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 12 Pro": {
+   "materials_production": 86.0,
+   "transport": 2.0,
+   "use": 11.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_12_Pro_PER_Oct2020.pdf",
+   "page": 2,
+   "printed": "86% Production, 2% Transport, 11% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 12 Pro Max": {
+   "materials_production": 82.0,
+   "transport": 2.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_12_Pro_Max_PER_Oct2020.pdf",
+   "page": 2,
+   "printed": "82% Production, 2% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 12 mini": {
+   "materials_production": 85.0,
+   "transport": 2.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_12_mini_PER_Oct2020.pdf",
+   "page": 2,
+   "printed": "85% Production, 2% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 128GB": {
+   "materials_production": 81.0,
+   "transport": 2.0,
+   "use": 16.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "81% Production, 2% Transport, 16% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro 128GB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro 1TB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro 256GB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro 512GB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro Max 128GB": {
+   "materials_production": 80.0,
+   "transport": 4.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_Max_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "80% Production, 4% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro Max 1TB": {
+   "materials_production": 80.0,
+   "transport": 4.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_Max_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "80% Production, 4% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro Max 256GB": {
+   "materials_production": 80.0,
+   "transport": 4.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_Max_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "80% Production, 4% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 Pro Max 512GB": {
+   "materials_production": 80.0,
+   "transport": 4.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_Pro_Max_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "80% Production, 4% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 13 mini 128GB": {
+   "materials_production": 85.0,
+   "transport": 2.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_13_mini_PER_Sept2021.pdf",
+   "page": 2,
+   "printed": "85% Production, 2% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 14 128GB": {
+   "materials_production": 79.0,
+   "transport": 2.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_14_and_iPhone_14_Plus_PER_Sept2022.pdf",
+   "page": 11,
+   "printed": "iPhone 14 128GB 61 kg CO2e: 79% Production, 2% Transportation, 18% Product use, <1% End-of-life"
+  },
+  "Apple iPhone 14 Plus 128GB": {
+   "materials_production": 78.0,
+   "transport": 3.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_14_and_iPhone_14_Plus_PER_Sept2022.pdf",
+   "page": 11,
+   "printed": "iPhone 14 Plus 128GB 68 kg CO2e: 78% Production, 3% Transportation, 18% Product use, <1% End-of-life"
+  },
+  "Apple iPhone 14 Pro 128GB": {
+   "materials_production": 81.0,
+   "transport": 3.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_14_Pro_PER_Sept2022.pdf",
+   "page": 2,
+   "printed": "81% Production, 3% Transport, 15% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 14 Pro Max 128GB": {
+   "materials_production": 79.0,
+   "transport": 4.0,
+   "use": 17.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_14_Pro_Max_PER_Sept2022.pdf",
+   "page": 2,
+   "printed": "79% Production, 4% Transport, 17% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone 15 128GB": {
+   "materials_production": 79.21,
+   "transport": 2.97,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_15_and_iPhone_15_Plus_PER_Sept2023.pdf",
+   "page": 11,
+   "printed": "iPhone 15 128GB (56 kg CO2e): Production 80%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "Apple iPhone 15 Plus 128GB": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_15_and_iPhone_15_Plus_PER_Sept2023.pdf",
+   "page": 11,
+   "printed": "iPhone 15 Plus 128GB (61 kg CO2e): Production 79%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "Apple iPhone 15 Pro 128GB": {
+   "materials_production": 82.18,
+   "transport": 2.97,
+   "use": 14.85,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_15_Pro_and_iPhone_15_Pro_Max_Sept2023.pdf",
+   "page": 11,
+   "printed": "iPhone 15 Pro 128GB 66 kg / 15 Pro Max 256GB 75 kg: 83% Production, 3% Transportation, 15% Product use, <1% End-of-life (identical in both columns)"
+  },
+  "Apple iPhone 15 Pro Max 256GB": {
+   "materials_production": 82.18,
+   "transport": 2.97,
+   "use": 14.85,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_15_Pro_and_iPhone_15_Pro_Max_Sept2023.pdf",
+   "page": 11,
+   "printed": "iPhone 15 Pro 128GB 66 kg / 15 Pro Max 256GB 75 kg: 83% Production, 3% Transportation, 15% Product use, <1% End-of-life (identical in both columns)"
+  },
+  "Apple iPhone 16 128GB": {
+   "materials_production": 79.21,
+   "transport": 2.97,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_and_iPhone_16_Plus_PER_Sept2024.pdf",
+   "page": 10,
+   "printed": "iPhone 16 128GB (56 kg CO2e): Production 80%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "Apple iPhone 16 Plus 128GB": {
+   "materials_production": 78.22,
+   "transport": 3.96,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_and_iPhone_16_Plus_PER_Sept2024.pdf",
+   "page": 10,
+   "printed": "iPhone 16 Plus 128GB (60 kg CO2e): Production 79%, Transportation 4%, Product use 18%, End-of-life processing <1%"
+  },
+  "Apple iPhone 16 Pro 128GB": {
+   "materials_production": 80.2,
+   "transport": 2.97,
+   "use": 16.83,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_Pro_and_iPhone_16_Pro_Max_PER_Sept2024.pdf",
+   "page": 10,
+   "printed": "iPhone 16 Pro 128GB (66 kg CO2e): Production 81%, Transportation 3%, Product use 17%, End-of-life processing <1%"
+  },
+  "Apple iPhone 16 Pro Max 256GB": {
+   "materials_production": 79.21,
+   "transport": 2.97,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_Pro_and_iPhone_16_Pro_Max_PER_Sept2024.pdf",
+   "page": 10,
+   "printed": "iPhone 16 Pro Max 256GB (74 kg CO2e): Production 80%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "Apple iPhone 16e 128GB": {
+   "materials_production": 74.0,
+   "transport": 6.0,
+   "use": 20.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16e_PER_Feb2025.pdf",
+   "page": 10,
+   "printed": "iPhone 16e 128GB (48 kg CO2e): Production 74%, Transportation 6%, Product use 20%, End-of-life processing <1%"
+  },
+  "Apple iPhone 17 Pro / 17 Pro Max": {
+   "materials_production": 75.5,
+   "transport": 4.0,
+   "use": 20.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_17_Pro_and_iPhone_17_Pro_Max_PER_Sept2025.pdf",
+   "page": 2,
+   "printed": "Donut iPhone 17 Pro 256GB (64 kg Net GHG): Production Materials and Process 25%, Production Electricity 50%, Renewable Energy Emissions 1%, Transportation 4%, Electricity for Charging 20%, End-of-Life Processing <1%"
+  },
+  "Apple iPhone 17e": {
+   "materials_production": 77.5,
+   "transport": 5.0,
+   "use": 17.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_17e_PER_Mar2026.pdf",
+   "page": 2,
+   "printed": "Donut iPhone 17e 256GB (47 kg Net GHG): Production Materials and Process 27%, Production Electricity 48%, Renewable Energy Emissions 2%, Transportation 5%, Electricity for Charging 17%, End-of-Life Processing <1%"
+  },
+  "Apple iPhone 7": {
+   "materials_production": 78.0,
+   "transport": 3.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_7_PER_sept2017.pdf",
+   "page": 1,
+   "printed": "78% Production, 18% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple iPhone 7 Plus": {
+   "materials_production": 78.0,
+   "transport": 3.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_7_Plus_PER_sept2017.pdf",
+   "page": 1,
+   "printed": "78% Production, 18% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple iPhone 8 256GB": {
+   "materials_production": 80.0,
+   "transport": 3.0,
+   "use": 16.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_8_PER_sept2017.pdf",
+   "page": 1,
+   "printed": "80% Production, 16% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple iPhone 8 64GB": {
+   "materials_production": 80.0,
+   "transport": 3.0,
+   "use": 16.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_8_PER_sept2017.pdf",
+   "page": 1,
+   "printed": "80% Production, 16% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple iPhone 8 Plus": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_8_Plus_PER_sept2017.pdf",
+   "page": 1,
+   "printed": "79% Production, 17% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple iPhone Air 256GB": {
+   "materials_production": 77.5,
+   "transport": 5.0,
+   "use": 17.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_Air_PER_Sept2025.pdf",
+   "page": 2,
+   "printed": "Donut iPhone Air 256GB (55 kg Net GHG): Production Materials and Process 22%, Production Electricity 54%, Renewable Energy Emissions 2%, Transportation 5%, Electricity for Charging 17%, End-of-Life Processing <1%"
+  },
+  "Apple iPhone SE (3rd generation) 64GB": {
+   "materials_production": 82.0,
+   "transport": 4.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_SE_PER_March2022.pdf",
+   "page": 2,
+   "printed": "82% Production, 4% Transport, 13% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone SE - Gen 2 128GB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_SE_PER_April2020.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone SE - Gen 2 256GB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_SE_PER_April2020.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone SE - Gen 2 64GB": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_SE_PER_April2020.pdf",
+   "page": 2,
+   "printed": "84% Production, 3% Transport, 12% Use, <1% End-of-life processing"
+  },
+  "Apple iPhone X": {
+   "materials_production": 80.0,
+   "transport": 2.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_X_PER_sept2017.pdf",
+   "page": 1,
+   "printed": "80% Production, 17% Customer use, 2% Transport, 1% Recycling"
+  },
+  "Apple iPhone XR": {
+   "materials_production": 76.0,
+   "transport": 4.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_XR_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "76% Production, 19% Customer use, 4% Transport, 1% Recycling"
+  },
+  "Apple iPhone XS": {
+   "materials_production": 81.0,
+   "transport": 3.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_XS_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "81% Production, 15% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Apple iPhone XS Max": {
+   "materials_production": 79.0,
+   "transport": 3.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_XS_Max_PER_sept2018.pdf",
+   "page": 1,
+   "printed": "79% Production, 17% Customer use, 3% Transport, 1% Recycling"
+  },
+  "Asus Notebook C423": {
+   "materials_production": 48.9,
+   "transport": 18.9,
+   "use": 32.2,
+   "end_of_life": 0.01,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://csr.asus.com/english/file/PEP_Notebook_C423.pdf",
+   "page": 2,
+   "printed": "Product Carbon Footprint donut 113 KG CO2e/Unit: Production 48.9%, Transportation 18.9%, Use 32.2%, Disposal 0.01%"
+  },
+  "Asus ProArt Display PA278CV 27-inch": {
+   "materials_production": 74.3,
+   "transport": 3.4,
+   "use": 22.2,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_PA278CV.pdf",
+   "page": 2,
+   "printed": "Donut: Manufacturing 74.3%, Transport 3.4%, Use 22.2%, End-of-Life Management 0.1%"
+  },
+  "Asus ProArt Display PA279CRV 27-inch": {
+   "materials_production": 65.8,
+   "transport": 2.1,
+   "use": 32.0,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_PA279CRV.pdf",
+   "page": 2,
+   "printed": "Donut: Manufacturing 65.8%, Transport 2.1%, Use 32.0%, End-of-Life Management 0.1%"
+  },
+  "Dell AW2518H Monitor": {
+   "materials_production": 60.7,
+   "transport": 12.9,
+   "use": 25.7,
+   "end_of_life": 0.7,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-AW2518H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 60.7%, Transportation 12.9%, Use 25.7%, EoL 0.7%"
+  },
+  "Dell AW2518HF Monitor": {
+   "materials_production": 65.9,
+   "transport": 14.0,
+   "use": 19.3,
+   "end_of_life": 0.8,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-AW2518HF-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.9%, Transportation 14.0%, Use 19.3%, EoL 0.8%"
+  },
+  "Dell AW3418DW Monitor": {
+   "materials_production": 46.1,
+   "transport": 12.2,
+   "use": 41.0,
+   "end_of_life": 0.7,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-AW3418DW-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 46.1%, Transportation 12.2%, Use 41.0%, EoL 0.7%"
+  },
+  "Dell AW3418HW Monitor": {
+   "materials_production": 52.7,
+   "transport": 14.1,
+   "use": 32.4,
+   "end_of_life": 0.8,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-AW3418HW-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 52.7%, Transportation 14.1%, Use 32.4%, EoL 0.8%"
+  },
+  "Dell E1916HE Monitor": {
+   "materials_production": 72.2,
+   "transport": 6.2,
+   "use": 21.2,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E1916HE-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 72.2%, Transportation 6.2%, Use 21.2%, EoL 0.4%"
+  },
+  "Dell E1916HV Monitor": {
+   "materials_production": 71.7,
+   "transport": 6.9,
+   "use": 21.0,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E1916HV-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 71.7%, Transportation 6.9%, Use 21.0%, EoL 0.4%"
+  },
+  "Dell E2016H Monitor": {
+   "materials_production": 70.8,
+   "transport": 6.4,
+   "use": 22.4,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2016H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.8%, Transportation 6.4%, Use 22.4%, EoL 0.4%"
+  },
+  "Dell E2016HV Monitor": {
+   "materials_production": 67.6,
+   "transport": 5.7,
+   "use": 26.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2016HV-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.6%, Transportation 5.7%, Use 26.4%, EoL 0.3%"
+  },
+  "Dell E2216H Monitor": {
+   "materials_production": 67.4,
+   "transport": 6.8,
+   "use": 25.4,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2216H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.4%, Transportation 6.8%, Use 25.4%, EoL 0.4%"
+  },
+  "Dell E2216HV Monitor": {
+   "materials_production": 68.3,
+   "transport": 6.0,
+   "use": 25.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2216HV-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 68.3%, Transportation 6.0%, Use 25.4%, EoL 0.3%"
+  },
+  "Dell E2218HN Monitor": {
+   "materials_production": 67.7,
+   "transport": 6.8,
+   "use": 25.1,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/E2218HN-Monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.7%, Transportation 6.8%, Use 25.1%, EoL 0.4%"
+  },
+  "Dell E2219HN Monitor": {
+   "materials_production": 70.1,
+   "transport": 4.6,
+   "use": 25.0,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/E2219HN-Monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.1%, Transportation 4.6%, Use 25.0%, EoL 0.3%"
+  },
+  "Dell E2316H Monitor": {
+   "materials_production": 65.2,
+   "transport": 7.2,
+   "use": 27.2,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2316H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.2%, Transportation 7.2%, Use 27.2%, EoL 0.4%"
+  },
+  "Dell E2318H Monitor": {
+   "materials_production": 65.6,
+   "transport": 7.1,
+   "use": 26.9,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2318H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.6%, Transportation 7.1%, Use 26.9%, EoL 0.4%"
+  },
+  "Dell E2318HN Monitor": {
+   "materials_production": 65.57,
+   "transport": 7.21,
+   "use": 26.83,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2318HN-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.5%, Transportation 7.2%, Use 26.8%, EoL 0.4%"
+  },
+  "Dell E2417H Monitor": {
+   "materials_production": 64.7,
+   "transport": 7.4,
+   "use": 27.5,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-E2417H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 64.7%, Transportation 7.4%, Use 27.5%, EoL 0.4%"
+  },
+  "Dell Latitude 3150": {
+   "materials_production": 77.0,
+   "transport": 5.1,
+   "use": 17.6,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3150.pdf",
+   "page": 1,
+   "printed": "Manufacturing 77.0%; Transportation 5.1%; Use 17.6%; EoL 0.3%"
+  },
+  "Dell Latitude 3160": {
+   "materials_production": 67.7,
+   "transport": 4.4,
+   "use": 27.6,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3160.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.7%; Transportation 4.4%; Use 27.6%; EoL 0.3%"
+  },
+  "Dell Latitude 3180": {
+   "materials_production": 85.9,
+   "transport": 3.5,
+   "use": 10.4,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3180.pdf",
+   "page": 1,
+   "printed": "Manufacturing 85.9%; Transportation 3.5%; Use 10.4%; EoL 0.2%"
+  },
+  "Dell Latitude 3189": {
+   "materials_production": 83.0,
+   "transport": 4.6,
+   "use": 12.1,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3189.pdf",
+   "page": 1,
+   "printed": "Manufacturing 83%; Transportation 4.6%; Use 12.1%; EoL 0.3%"
+  },
+  "Dell Latitude 3190": {
+   "materials_production": 83.6,
+   "transport": 4.6,
+   "use": 11.5,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3190.pdf",
+   "page": 1,
+   "printed": "Manufacturing 83.6%; Transportation 4.6%; Use 11.5%; EoL 0.3%"
+  },
+  "Dell Latitude 3190 2-In-1": {
+   "materials_production": 82.3,
+   "transport": 4.5,
+   "use": 12.9,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3190-2.pdf",
+   "page": 1,
+   "printed": "Manufacturing 82.3%; Transportation 4.5%; Use 12.9%; EoL 0.3%"
+  },
+  "Dell Latitude 3350": {
+   "materials_production": 76.5,
+   "transport": 4.7,
+   "use": 18.5,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3350.pdf",
+   "page": 1,
+   "printed": "Manufacturing 76.5%; Transportation 4.7%; Use 18.5%; EoL 0.3%"
+  },
+  "Dell Latitude 3380": {
+   "materials_production": 75.8,
+   "transport": 4.8,
+   "use": 18.9,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3380.pdf",
+   "page": 1,
+   "printed": "Manufacturing 75.8%; Transportation 4.8%; Use 18.9%; EoL 0.5%"
+  },
+  "Dell Latitude 3460": {
+   "materials_production": 79.18,
+   "transport": 5.41,
+   "use": 15.12,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3460.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.1%; Transportation 5.4%; Use 15.1%; EoL 0.3%"
+  },
+  "Dell Latitude 3470": {
+   "materials_production": 79.8,
+   "transport": 5.2,
+   "use": 14.7,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3470.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.8%; Transportation 5.2%; Use 14.7%; EoL 0.3%"
+  },
+  "Dell Latitude 3480": {
+   "materials_production": 70.7,
+   "transport": 4.9,
+   "use": 24.1,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3480.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.7%; Transportation 4.9%; Use 24.1%; EoL 0.3%"
+  },
+  "Dell Latitude 3490": {
+   "materials_production": 76.5,
+   "transport": 4.7,
+   "use": 18.5,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3490.pdf",
+   "page": 1,
+   "printed": "Manufacturing 76.5%; Transportation 4.7%; Use 18.5%; EoL 0.3%"
+  },
+  "Dell Latitude 3550": {
+   "materials_production": 81.8,
+   "transport": 6.0,
+   "use": 11.8,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3550.pdf",
+   "page": 1,
+   "printed": "Manufacturing 81.8%; Transportation 6.0%; Use 11.8%; EoL 0.4%"
+  },
+  "Dell Latitude 3560": {
+   "materials_production": 79.9,
+   "transport": 5.3,
+   "use": 14.5,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3560.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 79.9%; Transportation 5.3%; Use 14.5%; EoL 0.3%"
+  },
+  "Dell Latitude 3570": {
+   "materials_production": 79.7,
+   "transport": 5.4,
+   "use": 14.6,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3570.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.7%; Transportation 5.4%; Use 14.6%; EoL 0.3%"
+  },
+  "Dell Latitude 3580": {
+   "materials_production": 69.3,
+   "transport": 5.6,
+   "use": 24.8,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3580.pdf",
+   "page": 1,
+   "printed": "Manufacturing 69.3%; Transportation 5.6%; Use 24.8%; EoL 0.3%"
+  },
+  "Dell Latitude 3590": {
+   "materials_production": 76.6,
+   "transport": 5.3,
+   "use": 17.8,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-3590.pdf",
+   "page": 1,
+   "printed": "Manufacturing 76.6%; Transportation 5.3%; Use 17.8%; EoL 0.3%"
+  },
+  "Dell Latitude 5250": {
+   "materials_production": 77.4,
+   "transport": 5.1,
+   "use": 17.2,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5250.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 77.4%; Transportation 5.1%; Use 17.2%; EoL 0.3%"
+  },
+  "Dell Latitude 5280": {
+   "materials_production": 78.3,
+   "transport": 4.6,
+   "use": 16.8,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5280.pdf",
+   "page": 1,
+   "printed": "Manufacturing 78.3%; Transportation 4.6%; Use 16.8%; EoL 0.3%"
+  },
+  "Dell Latitude 5285 2-in-1": {
+   "materials_production": 77.2,
+   "transport": 2.6,
+   "use": 20.0,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5285.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 77.2%; Transportation 2.6%; Use 20.0%; EoL 0.2%"
+  },
+  "Dell Latitude 5289 2-in-1": {
+   "materials_production": 78.9,
+   "transport": 4.2,
+   "use": 16.7,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5289.pdf",
+   "page": 1,
+   "printed": "Manufacturing 78.9%; Transportation 4.2%; Use 16.7%; EoL 0.2%"
+  },
+  "Dell Latitude 5290": {
+   "materials_production": 75.0,
+   "transport": 5.0,
+   "use": 20.0,
+   "end_of_life": 0.0,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5290.pdf",
+   "page": 1,
+   "printed": "Manufacturing 75%; Transportation 5%; Use 20%; EoL 0%"
+  },
+  "Dell Latitude 5290 2-In-1": {
+   "materials_production": 83.2,
+   "transport": 2.4,
+   "use": 14.3,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5290-2.pdf",
+   "page": 1,
+   "printed": "Manufacturing 83.2%; Transportation 2.4%; Use 14.3%; EoL 0.1%"
+  },
+  "Dell Latitude 5450": {
+   "materials_production": 78.3,
+   "transport": 5.3,
+   "use": 16.1,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5450.pdf",
+   "page": 1,
+   "printed": "Manufacturing 78.3%; Transportation 5.3%; Use 16.1%; EoL 0.3%"
+  },
+  "Dell Latitude 5490": {
+   "materials_production": 78.3,
+   "transport": 3.9,
+   "use": 17.6,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5490.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 78.3%; Transportation 3.9%; Use 17.6%; EoL 0.2%"
+  },
+  "Dell Latitude 5491": {
+   "materials_production": 80.7,
+   "transport": 4.2,
+   "use": 14.9,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5491.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 80.7%; Transportation 4.2%; Use 14.9%; EoL 0.2%"
+  },
+  "Dell Latitude 5495": {
+   "materials_production": 75.1,
+   "transport": 4.2,
+   "use": 20.5,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5495.pdf",
+   "page": 1,
+   "printed": "Manufacturing 75.1%; Transportation 4.2%; Use 20.5%; EoL 0.2%"
+  },
+  "Dell Latitude 5550": {
+   "materials_production": 80.4,
+   "transport": 5.9,
+   "use": 13.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5550.pdf",
+   "page": 1,
+   "printed": "Manufacturing 80.4%; Transportation 5.9%; Use 13.4%; EoL 0.3%"
+  },
+  "Dell Latitude 5580": {
+   "materials_production": 78.0,
+   "transport": 4.3,
+   "use": 17.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5580.pdf",
+   "page": 1,
+   "printed": "Manufacturing 78.0%; Transportation 4.3%; Use 17.4%; EoL 0.3%"
+  },
+  "Dell Latitude 5590": {
+   "materials_production": 72.2,
+   "transport": 5.3,
+   "use": 22.2,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5590.pdf",
+   "page": 1,
+   "printed": "Manufacturing 72.2%; Transportation 5.3%; Use 22.2%; EoL 0.3%"
+  },
+  "Dell Latitude 5591": {
+   "materials_production": 79.52,
+   "transport": 3.9,
+   "use": 16.18,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5591.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.6%; Transportation 3.9%; Use 16.2%; EoL 0.4%"
+  },
+  "Dell Latitude 7280": {
+   "materials_production": 80.0,
+   "transport": 4.3,
+   "use": 15.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7280.pdf",
+   "page": 1,
+   "printed": "Manufacturing 80.0%; Transportation 4.3%; Use 15.4%; EoL 0.3%"
+  },
+  "Dell Latitude 7285": {
+   "materials_production": 85.29,
+   "transport": 1.8,
+   "use": 12.81,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7285.pdf",
+   "page": 1,
+   "printed": "Manufacturing 85.2%; Transportation 1.8%; Use 12.8%; EoL 0.1%"
+  },
+  "Dell Latitude 7290": {
+   "materials_production": 82.4,
+   "transport": 3.3,
+   "use": 14.1,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7290.pdf",
+   "page": 1,
+   "printed": "Manufacturing 82.4%; Transportation 3.3%; Use 14.1%; EoL 0.2%"
+  },
+  "Dell Latitude 7350": {
+   "materials_production": 90.3,
+   "transport": 4.1,
+   "use": 5.3,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7350.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 90.3%; Transportation 4.1%; Use 5.3%; EoL 0.3%"
+  },
+  "Dell Latitude 7370": {
+   "materials_production": 82.2,
+   "transport": 2.6,
+   "use": 15.1,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7370.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 82.2%; Transportation 2.6%; Use 15.1%; EoL 0.1%"
+  },
+  "Dell Latitude 7380": {
+   "materials_production": 77.9,
+   "transport": 4.0,
+   "use": 17.9,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7380.pdf",
+   "page": 1,
+   "printed": "Manufacturing 77.9%; Transportation 4.0%; Use 17.9%; EoL 0.2%"
+  },
+  "Dell Latitude 7389 2-in-1": {
+   "materials_production": 79.8,
+   "transport": 3.4,
+   "use": 16.6,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7389.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.8%; Transportation 3.4%; Use 16.6%; EoL 0.2%"
+  },
+  "Dell Latitude 7390": {
+   "materials_production": 84.3,
+   "transport": 3.4,
+   "use": 12.1,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7390.pdf",
+   "page": 1,
+   "printed": "Manufacturing 84.3%; Transportation 3.4%; Use 12.1%; EoL 0.2%"
+  },
+  "Dell Latitude 7390 2-in-1": {
+   "materials_production": 84.4,
+   "transport": 3.0,
+   "use": 12.4,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7390-2.pdf",
+   "page": 1,
+   "printed": "Manufacturing 84.4%; Transportation 3.0%; Use 12.4%; EoL 0.2%"
+  },
+  "Dell Latitude 7480": {
+   "materials_production": 78.2,
+   "transport": 4.2,
+   "use": 17.4,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7480.pdf",
+   "page": 1,
+   "printed": "Manufacturing 78.2%; Transportation 4.2%; Use 17.4%; EoL 0.2%"
+  },
+  "Dell Latitude 7490": {
+   "materials_production": 83.5,
+   "transport": 3.7,
+   "use": 12.6,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7490.pdf",
+   "page": 1,
+   "printed": "Manufacturing 83.5%; Transportation 3.7%; Use 12.6%; EoL 0.2%"
+  },
+  "Dell Latitude E5270": {
+   "materials_production": 76.2,
+   "transport": 5.4,
+   "use": 18.1,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-e5270.pdf?newtab=true",
+   "page": 1,
+   "printed": "Manufacturing 76.2%; Transportation 5.4%; Use 18.1%; EoL 0.3%"
+  },
+  "Dell Latitude E5470": {
+   "materials_production": 71.0,
+   "transport": 5.0,
+   "use": 23.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-E5470.pdf",
+   "page": 1,
+   "printed": "Manufacturing 71%; Transportation 5%; Use 23%; EoL 1%"
+  },
+  "Dell Latitude E5570": {
+   "materials_production": 77.1,
+   "transport": 5.2,
+   "use": 17.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-E5570.pdf",
+   "page": 1,
+   "printed": "Manufacturing 77.1%; Transportation 5.2%; Use 17.4%; EoL 0.3%"
+  },
+  "Dell Latitude E7250": {
+   "materials_production": 82.1,
+   "transport": 4.0,
+   "use": 13.7,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-E7250.pdf",
+   "page": 1,
+   "printed": "Manufacturing 82.1%; Transportation 4%; Use 13.7%; EoL 0.2%"
+  },
+  "Dell Latitude E7270": {
+   "materials_production": 75.9,
+   "transport": 4.1,
+   "use": 19.8,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-E7270.pdf",
+   "page": 1,
+   "printed": "Manufacturing 75.9%; Transportation 4.1%; Use 19.8%; EoL 0.2%"
+  },
+  "Dell Latitude E7450": {
+   "materials_production": 79.5,
+   "transport": 4.9,
+   "use": 15.3,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-E7450.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.5%; Transportation 4.9%; Use 15.3%; EoL 0.3%"
+  },
+  "Dell Latitude E7470": {
+   "materials_production": 76.1,
+   "transport": 4.6,
+   "use": 19.0,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-E7470.pdf",
+   "page": 1,
+   "printed": "Manufacturing 76.1%; Transportation 4.6%; Use 19.0%; EoL 0.3%"
+  },
+  "Dell P1917S Monitor": {
+   "materials_production": 71.4,
+   "transport": 8.9,
+   "use": 19.2,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P1917S-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 71.4%, Transportation 8.9%, Use 19.2%, EoL 0.5%"
+  },
+  "Dell P1917SWH Monitor": {
+   "materials_production": 72.0,
+   "transport": 8.7,
+   "use": 18.8,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P1917SWH-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 72.0%, Transportation 8.7%, Use 18.8%, EoL 0.5%"
+  },
+  "Dell P2017H Monitor": {
+   "materials_production": 71.3,
+   "transport": 8.5,
+   "use": 19.7,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2017H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 71.3%, Transportation 8.5%, Use 19.7%, EoL 0.5%"
+  },
+  "Dell P2018H Monitor": {
+   "materials_production": 70.3,
+   "transport": 8.5,
+   "use": 20.7,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2018h-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.3%, Transportation 8.5%, Use 20.7%, EoL 0.5%"
+  },
+  "Dell P2217 Monitor": {
+   "materials_production": 67.0,
+   "transport": 9.0,
+   "use": 23.5,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2217-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.0%, Transportation 9.0%, Use 23.5%, EoL 0.5%"
+  },
+  "Dell P2217H Monitor": {
+   "materials_production": 68.63,
+   "transport": 8.09,
+   "use": 22.78,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2217H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 68.7%, Transportation 8.1%, Use 22.8%, EoL 0.5%"
+  },
+  "Dell P2217WH Monitor": {
+   "materials_production": 66.7,
+   "transport": 9.6,
+   "use": 23.2,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2217WH-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.7%, Transportation 9.6%, Use 23.2%, EoL 0.5%"
+  },
+  "Dell P2219H Monitor": {
+   "materials_production": 68.6,
+   "transport": 8.3,
+   "use": 22.6,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2219h-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 68.6%, Transportation 8.3%, Use 22.6%, EoL 0.5%"
+  },
+  "Dell P2219HC Monitor": {
+   "materials_production": 68.9,
+   "transport": 8.7,
+   "use": 21.9,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2219hc-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 68.9%, Transportation 8.7%, Use 21.9%, EoL 0.5%"
+  },
+  "Dell P2317H Monitor": {
+   "materials_production": 66.9,
+   "transport": 9.6,
+   "use": 22.9,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2317H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.9%, Transportation 9.6%, Use 22.9%, EoL 0.6%"
+  },
+  "Dell P2319H Monitor": {
+   "materials_production": 69.5,
+   "transport": 10.5,
+   "use": 19.4,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2319h-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 69.5%, Transportation 10.5%, Use 19.4%, EoL 0.6%"
+  },
+  "Dell P2415Q Monitor": {
+   "materials_production": 59.6,
+   "transport": 9.8,
+   "use": 30.0,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2415Q-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 59.6%, Transportation 9.8%, Use 30.0%, EoL 0.6%"
+  },
+  "Dell P2417H Monitor": {
+   "materials_production": 66.6,
+   "transport": 9.5,
+   "use": 23.4,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2417H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.6%, Transportation 9.5%, Use 23.4%, EoL 0.5%"
+  },
+  "Dell P2418D Monitor": {
+   "materials_production": 65.6,
+   "transport": 9.4,
+   "use": 24.5,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2418D-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.6%, Transportation 9.4%, Use 24.5%, EoL 0.5%"
+  },
+  "Dell P2418HT Monitor": {
+   "materials_production": 69.8,
+   "transport": 5.5,
+   "use": 24.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2418HT-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 69.8%, Transportation 5.5%, Use 24.4%, EoL 0.3%"
+  },
+  "Dell P2418HZ Monitor": {
+   "materials_production": 66.2,
+   "transport": 9.8,
+   "use": 23.4,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2418HZ-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.2%, Transportation 9.8%, Use 23.4%, EoL 0.6%"
+  },
+  "Dell P2418HZM Monitor": {
+   "materials_production": 66.0,
+   "transport": 9.9,
+   "use": 23.5,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2418hzm-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.0%, Transportation 9.9%, Use 23.5%, EoL 0.6%"
+  },
+  "Dell P2419H Monitor": {
+   "materials_production": 68.3,
+   "transport": 8.9,
+   "use": 22.3,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2419h-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 68.3%, Transportation 8.9%, Use 22.3%, EoL 0.5%"
+  },
+  "Dell P2419HC Monitor": {
+   "materials_production": 67.7,
+   "transport": 9.2,
+   "use": 22.6,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2419hc-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.7%, Transportation 9.2%, Use 22.6%, EoL 0.5%"
+  },
+  "Dell P2717H Monitor": {
+   "materials_production": 65.5,
+   "transport": 6.3,
+   "use": 27.9,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P2717H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.5%, Transportation 6.3%, Use 27.9%, EoL 0.3%"
+  },
+  "Dell P2719H Monitor": {
+   "materials_production": 66.1,
+   "transport": 12.6,
+   "use": 20.6,
+   "end_of_life": 0.7,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2719h-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.1%, Transportation 12.6%, Use 20.6%, EoL 0.7%"
+  },
+  "Dell P2719HC Monitor": {
+   "materials_production": 62.44,
+   "transport": 11.59,
+   "use": 25.27,
+   "end_of_life": 0.7,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-p2719hc-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 62.5%, Transportation 11.6%, Use 25.3%, EoL 0.7%"
+  },
+  "Dell P3418HW Monitor": {
+   "materials_production": 55.4,
+   "transport": 10.6,
+   "use": 33.4,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-P3418HW-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 55.4%, Transportation 10.6%, Use 33.4%, EoL 0.6%"
+  },
+  "Dell Precision 3510": {
+   "materials_production": 71.0,
+   "transport": 6.0,
+   "use": 23.0,
+   "end_of_life": 0.0,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-3510.pdf",
+   "page": 1,
+   "printed": "Manufacturing 71%; Transportation 6%; Use 23%; EoL 0%"
+  },
+  "Dell Precision 3520": {
+   "materials_production": 79.12,
+   "transport": 4.4,
+   "use": 16.18,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-3520.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.2%; Transportation 4.4%; Use 16.2%; EoL 0.3%"
+  },
+  "Dell Precision 3530": {
+   "materials_production": 78.0,
+   "transport": 4.3,
+   "use": 17.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-3530.pdf",
+   "page": 1,
+   "printed": "Manufacturing 78.0%; Transportation 4.3%; Use 17.4%; EoL 0.3%"
+  },
+  "Dell Precision 5520": {
+   "materials_production": 70.7,
+   "transport": 3.4,
+   "use": 25.7,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-5520.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.7%; Transportation 3.4%; Use 25.7%; EoL 0.2%"
+  },
+  "Dell Precision 5530": {
+   "materials_production": 79.9,
+   "transport": 3.9,
+   "use": 16.0,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-5530.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.9%; Transportation 3.9%; Use 16.0%; EoL 0.2%"
+  },
+  "Dell Precision 5530 2-In-1": {
+   "materials_production": 81.2,
+   "transport": 4.7,
+   "use": 13.8,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-5530-2.pdf",
+   "page": 1,
+   "printed": "Manufacturing 81.2%; Transportation 4.7%; Use 13.8%; EoL 0.3%"
+  },
+  "Dell Precision 7520": {
+   "materials_production": 68.3,
+   "transport": 3.5,
+   "use": 28.0,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-7520.pdf",
+   "page": 1,
+   "printed": "Manufacturing 68.3%; Transportation 3.5%; Use 28.0%; EoL 0.2%"
+  },
+  "Dell Precision 7720": {
+   "materials_production": 71.6,
+   "transport": 5.0,
+   "use": 23.1,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-precision-7720.pdf",
+   "page": 1,
+   "printed": "Manufacturing 71.6%; Transportation 5.0%; Use 23.1%; EoL 0.3%"
+  },
+  "Dell S2216H Monitor": {
+   "materials_production": 70.7,
+   "transport": 7.2,
+   "use": 21.7,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2216H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.7%, Transportation 7.2%, Use 21.7%, EoL 0.4%"
+  },
+  "Dell S2218H Monitor": {
+   "materials_production": 65.5,
+   "transport": 6.4,
+   "use": 27.7,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2218H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.5%, Transportation 6.4%, Use 27.7%, EoL 0.4%"
+  },
+  "Dell S2218M Monitor": {
+   "materials_production": 65.6,
+   "transport": 6.6,
+   "use": 27.4,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2218M-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.6%, Transportation 6.6%, Use 27.4%, EoL 0.4%"
+  },
+  "Dell S2316H Monitor": {
+   "materials_production": 69.7,
+   "transport": 6.8,
+   "use": 23.1,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2316H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 69.7%, Transportation 6.8%, Use 23.1%, EoL 0.4%"
+  },
+  "Dell S2318H Monitor": {
+   "materials_production": 64.7,
+   "transport": 7.0,
+   "use": 27.9,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2318H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 64.7%, Transportation 7.0%, Use 27.9%, EoL 0.4%"
+  },
+  "Dell S2318HN Monitor": {
+   "materials_production": 65.2,
+   "transport": 4.7,
+   "use": 29.8,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2318HN-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.2%, Transportation 4.7%, Use 29.8%, EoL 0.3%"
+  },
+  "Dell S2318M Monitor": {
+   "materials_production": 59.0,
+   "transport": 9.0,
+   "use": 32.0,
+   "end_of_life": 0.0,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2318M-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 59%, Transportation 9%, Use 32%, EoL 0%"
+  },
+  "Dell S2417DG Monitor": {
+   "materials_production": 60.6,
+   "transport": 8.1,
+   "use": 30.8,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2417DG-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 60.6%, Transportation 8.1%, Use 30.8%, EoL 0.5%"
+  },
+  "Dell S2418H Monitor": {
+   "materials_production": 65.2,
+   "transport": 4.6,
+   "use": 29.9,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2418H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.2%, Transportation 4.6%, Use 29.9%, EoL 0.3%"
+  },
+  "Dell S2716DG Monitor": {
+   "materials_production": 61.1,
+   "transport": 9.6,
+   "use": 28.7,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2716DG-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 61.1%, Transportation 9.6%, Use 28.7%, EoL 0.6%"
+  },
+  "Dell S2718D Monitor": {
+   "materials_production": 53.0,
+   "transport": 12.0,
+   "use": 34.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2718D-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 53%, Transportation 12%, Use 34%, EoL 1%"
+  },
+  "Dell S2718H Monitor": {
+   "materials_production": 62.1,
+   "transport": 10.4,
+   "use": 26.9,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-S2718H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 62.1%, Transportation 10.4%, Use 26.9%, EoL 0.6%"
+  },
+  "Dell SE2216H Monitor": {
+   "materials_production": 67.7,
+   "transport": 7.9,
+   "use": 24.0,
+   "end_of_life": 0.4,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-SE2216H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 67.7%, Transportation 7.9%, Use 24.0%, EoL 0.4%"
+  },
+  "Dell SE2416H Monitor": {
+   "materials_production": 70.0,
+   "transport": 8.3,
+   "use": 21.2,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-SE2416H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.0%, Transportation 8.3%, Use 21.2%, EoL 0.5%"
+  },
+  "Dell SE2417HG Monitor": {
+   "materials_production": 66.0,
+   "transport": 8.0,
+   "use": 26.0,
+   "end_of_life": 0.0,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-SE2417HG-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66%, Transportation 8%, Use 26%, EoL 0%"
+  },
+  "Dell SE2717H Monitor": {
+   "materials_production": 65.5,
+   "transport": 10.5,
+   "use": 23.4,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-SE2717H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 65.5%, Transportation 10.5%, Use 23.4%, EoL 0.6%"
+  },
+  "Dell U2412M Monitor": {
+   "materials_production": 63.3,
+   "transport": 8.6,
+   "use": 27.6,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2412M-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 63.3%, Transportation 8.6%, Use 27.6%, EoL 0.5%"
+  },
+  "Dell U2412MWH Monitor": {
+   "materials_production": 61.46,
+   "transport": 9.11,
+   "use": 28.93,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2412MWH-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 61.4%, Transportation 9.1%, Use 28.9%, EoL 0.5%"
+  },
+  "Dell U2414H Monitor": {
+   "materials_production": 70.1,
+   "transport": 9.1,
+   "use": 20.3,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2414H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.1%, Transportation 9.1%, Use 20.3%, EoL 0.5%"
+  },
+  "Dell U2415 Monitor": {
+   "materials_production": 66.6,
+   "transport": 10.7,
+   "use": 22.1,
+   "end_of_life": 0.6,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2415-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 66.6%, Transportation 10.7%, Use 22.1%, EoL 0.6%"
+  },
+  "Dell U2417H Monitor": {
+   "materials_production": 73.2,
+   "transport": 5.0,
+   "use": 21.5,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2417H-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 73.2%, Transportation 5.0%, Use 21.5%, EoL 0.3%"
+  },
+  "Dell U2417HA Monitor": {
+   "materials_production": 69.6,
+   "transport": 4.7,
+   "use": 25.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2417HA-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 69.6%, Transportation 4.7%, Use 25.4%, EoL 0.3%"
+  },
+  "Dell U2417HWH Monitor": {
+   "materials_production": 64.8,
+   "transport": 4.5,
+   "use": 30.5,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U2417HWH-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 64.8%, Transportation 4.5%, Use 30.5%, EoL 0.2%"
+  },
+  "Dell U2419H Monitor": {
+   "materials_production": 70.3,
+   "transport": 9.1,
+   "use": 20.1,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-u2419h-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.3%, Transportation 9.1%, Use 20.1%, EoL 0.5%"
+  },
+  "Dell U2419HX Monitor": {
+   "materials_production": 70.0,
+   "transport": 9.2,
+   "use": 20.3,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-u2419hx-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 70.0%; Transportation 9.2%; Use 20.3%; EoL 0.5%"
+  },
+  "Dell U3818DW Monitor": {
+   "materials_production": 48.7,
+   "transport": 14.0,
+   "use": 36.5,
+   "end_of_life": 0.8,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-U3818DW-monitor.pdf",
+   "page": 1,
+   "printed": "Manufacturing 48.7%; Transportation 14.0%; Use 36.5%; EoL 0.8%"
+  },
+  "Dell XPS 13 9360": {
+   "materials_production": 76.2,
+   "transport": 3.6,
+   "use": 20.0,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-xps-9360.pdf",
+   "page": 1,
+   "printed": "Manufacturing 76.2%; Transportation 3.6%; Use 20.0%; EoL 0.2%"
+  },
+  "Dell XPS 13 9365 2-in-1": {
+   "materials_production": 79.8,
+   "transport": 3.2,
+   "use": 16.8,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-xps-9365.pdf",
+   "page": 1,
+   "printed": "Manufacturing 79.8%; Transportation 3.2%; Use 16.8%; EoL 0.2%"
+  },
+  "Dell XPS 13 9370": {
+   "materials_production": 83.0,
+   "transport": 4.3,
+   "use": 12.4,
+   "end_of_life": 0.3,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-xps-9370.pdf",
+   "page": 1,
+   "printed": "Manufacturing 83.0%; Transportation 4.3%; Use 12.4%; EoL 0.3%"
+  },
+  "Dell XPS 15 9560": {
+   "materials_production": 74.7,
+   "transport": 3.8,
+   "use": 21.3,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-xps-9560.pdf",
+   "page": 1,
+   "printed": "Manufacturing 74.7%; Transportation 3.8%; Use 21.3%; EoL 0.2%"
+  },
+  "Dell XPS 15 9570": {
+   "materials_production": 77.6,
+   "transport": 4.3,
+   "use": 17.9,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-xps-15-9570.pdf",
+   "page": 1,
+   "printed": "Manufacturing 77.6%; Transportation 4.3%; Use 17.9%; EoL 0.2%"
+  },
+  "Google Pixel 2": {
+   "materials_production": 75.3,
+   "transport": 6.2,
+   "use": 18.3,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel2-productenvironmentalreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 75.3%, Transportation 6.2%, Customer use 18.3%, Recycling 0.2% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 2 XL": {
+   "materials_production": 72.1,
+   "transport": 5.0,
+   "use": 22.8,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel2xl-productenvironmentalreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 72.1%, Transportation 5.0%, Customer use 22.8%, Recycling 0.1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 3": {
+   "materials_production": 72.0,
+   "transport": 6.0,
+   "use": 21.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel3-productenvironmentalreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 72%, Transportation 6%, Customer use 21%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 3 XL": {
+   "materials_production": 71.0,
+   "transport": 6.0,
+   "use": 22.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel3-xl-productenvironmentalreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 71%, Transportation 6%, Customer use 22%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 3a": {
+   "materials_production": 74.0,
+   "transport": 6.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel3a-productenvironmentreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 74%, Transportation 6%, Customer use 19%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 3a XL": {
+   "materials_production": 70.3,
+   "transport": 6.93,
+   "use": 21.78,
+   "end_of_life": 0.99,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel3axl-productenvironmentreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 71%, Transportation 7%, Customer use 22%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 4": {
+   "materials_production": 85.0,
+   "transport": 4.0,
+   "use": 10.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel4-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 85%, Transportation 4%, Customer use 10%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 4 XL": {
+   "materials_production": 82.0,
+   "transport": 5.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel4xl-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 82%, Transportation 5%, Customer use 12%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 4a": {
+   "materials_production": 73.0,
+   "transport": 5.0,
+   "use": 21.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel4a-product-environment-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 73%, Transportation 5%, Customer use 21%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 4a (5G)": {
+   "materials_production": 76.0,
+   "transport": 6.0,
+   "use": 17.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel4a-5g-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 76%, Transportation 6%, Customer use 17%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 5": {
+   "materials_production": 79.0,
+   "transport": 4.0,
+   "use": 16.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel5-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 79%, Transportation 4%, Customer use 16%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 5a with 5G": {
+   "materials_production": 76.0,
+   "transport": 4.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel-5a-with-5g-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 76%, Transportation 4%, Customer use 19%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 7 Pro": {
+   "materials_production": 84.0,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel-7-pro-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 84%, Transportation 3%, Customer use 12%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 9 Pro": {
+   "materials_production": 82.0,
+   "transport": 3.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel-9-pro-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 82%, Transportation 3%, Customer use 14%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel 9 Pro XL": {
+   "materials_production": 81.0,
+   "transport": 3.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartphone",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixel-9-pro-xl-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 81%, Transportation 3%, Customer use 15%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixel Slate": {
+   "materials_production": 60.0,
+   "transport": 7.0,
+   "use": 32.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "tablet",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixelslate-productenvironmentreport.pdf",
+   "page": 3,
+   "printed": "Production 60%, Distribution 7%, Customer use 32%, Recycling 1% (total 135 kg CO2e, three-year life cycle)"
+  },
+  "Google Pixel Watch": {
+   "materials_production": 78.0,
+   "transport": 9.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "smartwatch",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/google-pixel-watch-product-environmental-report.pdf",
+   "page": 3,
+   "printed": "Estimated GHG emissions pie, Production / Transportation / Customer use / Recycling: Production 78%, Transportation 9%, Customer use 12%, Recycling 1% (PDF p.3; report page 2)"
+  },
+  "Google Pixelbook": {
+   "materials_production": 52.2,
+   "transport": 10.7,
+   "use": 37.0,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixelbook-productenvironmentalreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG Emissions for Pixelbook (200.6 kg CO2e, 4-year): Production 52.2%, Transportation 10.7%, Customer use 37.0%, Recycling 0.1%"
+  },
+  "Google Pixelbook Go": {
+   "materials_production": 82.0,
+   "transport": 4.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://www.gstatic.com/gumdrop/sustainability/pixelbookgo-productenvironmentreport.pdf",
+   "page": 3,
+   "printed": "Estimated GHG for Pixelbook Go (195 kg CO2e, 4-year): Production 82%, Transportation 4%, Customer use 13%, Recycling 1%"
+  },
+  "HONOR 600 (8GB RAM + 256GB ROM)": {
+   "materials_production": 84.08,
+   "transport": 6.23,
+   "use": 9.39,
+   "end_of_life": 0.3,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.honor.com/content/dam/honor/global/honor-esg/green_environmental_protection/1230pdf/phones/HONOR%20Environmental%20Report-HONOR%20600.pdf",
+   "page": 4,
+   "printed": "HONOR 600 Life Cycle Analysis (49.9 kg CO2e, 8GB+256GB): Raw Material & Manufacturing 82.79%, Mobile Phone Assembly 1.29%, Distribution 6.23%, Consumer Use 9.39%, End of Life Disposal 0.30%"
+  },
+  "HP E24mv G4 Collaboration Monitor": {
+   "materials_production": 57.0,
+   "transport": 1.0,
+   "use": 41.0,
+   "end_of_life": 1.0,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://h20195.www2.hp.com/v2/getpdf.aspx/c07719779.pdf",
+   "page": 1,
+   "printed": "GHG Emissions pie: Use 41%, Distribution 1%, Manufacturing 57%, End of Life 1%"
+  },
+  "HP OmniBook 5 Flip Laptop 14-fp 14t-fp (Notebook)": {
+   "materials_production": 83.0,
+   "transport": 0.5,
+   "use": 16.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "transport",
+    "end_of_life"
+   ],
+   "category": "laptop",
+   "source_url": "https://h20195.www2.hp.com/v2/GetDocument.aspx?docname=c09266232",
+   "page": 1,
+   "printed": "Life Cycle stage, Asia Pacific column (171 kg CO2e): Manufacturing 83% | Use 16% | Distribution < 1% | End of Life < 1%"
+  },
+  "LG 24BA400-B": {
+   "materials_production": 56.1,
+   "transport": 15.2,
+   "use": 27.9,
+   "end_of_life": 0.8,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://www.lgmonitorpc.com/cdn/shop/files/LG_Electronics_PCF_Report_B2B_Monitor_FHD_24BA400-B.pdf?v=11910661413700165537",
+   "page": 1,
+   "printed": "Estimated impact by lifecycle stage: Manufacturing 56.1%, Transport 15.2%, Use 27.9%, End of Life 0.8%"
+  },
+  "Lenovo Chromebook C330": {
+   "materials_production": 75.0,
+   "transport": 7.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_Chromebook_C330.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 7%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo Chromebook C340-15": {
+   "materials_production": 75.0,
+   "transport": 7.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Chromebook-C340-15.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 7%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo Chromebook S330": {
+   "materials_production": 75.0,
+   "transport": 7.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_Chromebook_S330.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 7%, EOL 0%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo Ducati 5": {
+   "materials_production": 66.0,
+   "transport": 6.0,
+   "use": 28.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-ducati-5.pdf",
+   "page": 1,
+   "printed": "Use 28%, Transportation 6%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo E41-45": {
+   "materials_production": 67.0,
+   "transport": 7.0,
+   "use": 26.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-e41-45.pdf",
+   "page": 1,
+   "printed": "Use 26%, Transportation 7%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo Flex 5G-14/Yoga 5G-14": {
+   "materials_production": 73.0,
+   "transport": 7.0,
+   "use": 20.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-flex-5G-14_yoga-5G-14.pdf",
+   "page": 1,
+   "printed": "Use 20%, Transportation 7%, EOL 0%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 1 14": {
+   "materials_production": 83.0,
+   "transport": 8.0,
+   "use": 8.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-1-14.pdf",
+   "page": 1,
+   "printed": "Use 8%, Transportation 8%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 1-14": {
+   "materials_production": 90.0,
+   "transport": 6.0,
+   "use": 4.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/pcf-ideapad-1-14.pdf",
+   "page": 1,
+   "printed": "Use 4%, Transportation 6%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 3 17/Lenovo V17": {
+   "materials_production": 84.0,
+   "transport": 1.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-3-17_v-17-update.pdf",
+   "page": 1,
+   "printed": "Use 14%, Transportation 1%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 3 Chromebook 11": {
+   "materials_production": 82.0,
+   "transport": 11.0,
+   "use": 7.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-3-chromebook-11.pdf",
+   "page": 1,
+   "printed": "Use 7%, Transportation 11%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 3 Chromebook 11 AMD": {
+   "materials_production": 87.0,
+   "transport": 5.0,
+   "use": 8.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-3-chromebook-11-amd.pdf",
+   "page": 1,
+   "printed": "Use 8%, Transportation 5%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 3 Chromebook 14": {
+   "materials_production": 76.0,
+   "transport": 5.0,
+   "use": 18.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-3-chromebook-14.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 5%, EOL 1%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 3-14/Lenovo V14": {
+   "materials_production": 86.0,
+   "transport": 1.0,
+   "use": 13.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-3-14_V14.pdf",
+   "page": 1,
+   "printed": "Use 13%, Transportation 1%, EOL 0%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 3-15/Lenovo V15": {
+   "materials_production": 86.0,
+   "transport": 1.0,
+   "use": 12.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-3-15.pdf",
+   "page": 1,
+   "printed": "Use 12%, Transportation 1%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 5 14/Lenovo Xiao Xin Air-14 2020": {
+   "materials_production": 66.0,
+   "transport": 6.0,
+   "use": 28.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-5-14_xiao-xin-air-14-2020.pdf",
+   "page": 1,
+   "printed": "Use 28%, Transportation 6%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad 730S-13/Yoga S730-13 2nd Gen": {
+   "materials_production": 67.0,
+   "transport": 6.0,
+   "use": 27.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-IdeaPad-730S-13_Yoga-S730-13-2nd.pdf",
+   "page": 1,
+   "printed": "Use 27%, Transportation 6%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad C340-14/FLEX-14": {
+   "materials_production": 65.0,
+   "transport": 8.0,
+   "use": 27.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ideapad_C340-14_FLEX-14.pdf",
+   "page": 1,
+   "printed": "Use 27%, Transportation 8%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad C340-14/Flex-14 2nd Gen": {
+   "materials_production": 75.0,
+   "transport": 6.0,
+   "use": 19.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-IdeaPad-C340-14_Flex-14-2nd.pdf",
+   "page": 1,
+   "printed": "Use 19%, Transportation 6%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad C340-15/FLEX-15": {
+   "materials_production": 67.0,
+   "transport": 7.0,
+   "use": 26.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ideapad_C340-15_FLEX-15.pdf",
+   "page": 1,
+   "printed": "Use 26%, Transportation 7%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad C340-15/IdeaPad Flex-15": {
+   "materials_production": 83.0,
+   "transport": 4.0,
+   "use": 13.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-IdeaPad-C340-15_IdeaPad-Flex-15.pdf",
+   "page": 1,
+   "printed": "Use 13%, Transportation 4%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad Flex 3 11": {
+   "materials_production": 73.0,
+   "transport": 4.0,
+   "use": 23.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-flex-3-11.pdf",
+   "page": 1,
+   "printed": "Use 23%, Transportation 4%, EOL 0%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad Flex 3 Chromebook 11": {
+   "materials_production": 75.0,
+   "transport": 5.0,
+   "use": 19.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-flex-3-chromebook-11.pdf",
+   "page": 1,
+   "printed": "Use 19%, Transportation 5%, EOL 1%, Packaging 0% (pie chart, page 1)"
+  },
+  "Lenovo IdeaPad Flex 5 14": {
+   "materials_production": 79.0,
+   "transport": 5.0,
+   "use": 16.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-flex-5-14.pdf",
+   "page": 1,
+   "printed": "Use 16%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad Flex 5 15": {
+   "materials_production": 76.0,
+   "transport": 6.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-flex-5-15.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad Flex 5 Chromebook 13": {
+   "materials_production": 65.0,
+   "transport": 4.0,
+   "use": 31.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-flex-5-chromebook-13.pdf",
+   "page": 1,
+   "printed": "Use 31%, Transportation 4%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad Gaming 3 15": {
+   "materials_production": 85.0,
+   "transport": 1.0,
+   "use": 13.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-gaming-3-15.pdf",
+   "page": 1,
+   "printed": "Use 13%, Transportation 1%, EoL 1%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad Gaming 3-15/IdeaPad Creator 5-15": {
+   "materials_production": 84.0,
+   "transport": 1.0,
+   "use": 14.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-gaming-3-15_creator-5-15.pdf",
+   "page": 1,
+   "printed": "Use 14%, Transportation 1%, EoL 1%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad L3 15": {
+   "materials_production": 71.0,
+   "transport": 1.0,
+   "use": 27.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-l3-15.pdf",
+   "page": 1,
+   "printed": "Use 27%, Transportation 1%, EoL 1%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad S145-14": {
+   "materials_production": 69.0,
+   "transport": 2.0,
+   "use": 29.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ideapad_S145-14.pdf",
+   "page": 1,
+   "printed": "Use 29%, Transportation 2%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad S145-14/Lenovo V14": {
+   "materials_production": 83.0,
+   "transport": 1.0,
+   "use": 15.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-s145-14_lenovo-v14.pdf",
+   "page": 1,
+   "printed": "Use 15%, Transportation 1%, EoL 1%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad S145-15": {
+   "materials_production": 66.0,
+   "transport": 8.0,
+   "use": 26.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ideapad_S145-15.pdf",
+   "page": 1,
+   "printed": "Use 26%, Transportation 8%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad S340-13": {
+   "materials_production": 69.0,
+   "transport": 6.0,
+   "use": 25.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-IdeaPad-S340-13_Xiao-Xin-Air-13.pdf",
+   "page": 1,
+   "printed": "Use 25%, Transportation 6%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad S340-14": {
+   "materials_production": 61.0,
+   "transport": 6.0,
+   "use": 32.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-IdeaPad-S340-14-Series.pdf",
+   "page": 1,
+   "printed": "Use 32%, Transportation 6%, EoL 1%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad S340-15 Series/XiaoXin-15": {
+   "materials_production": 58.0,
+   "transport": 6.0,
+   "use": 35.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-IdeaPad-S340-15-Series.pdf",
+   "page": 1,
+   "printed": "Use 35%, Transportation 6%, EoL 1%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad S540-13/XiaoXin Pro-13 2019": {
+   "materials_production": 71.0,
+   "transport": 7.0,
+   "use": 22.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ideapad-S540-13.pdf",
+   "page": 1,
+   "printed": "Use 22%, Transportation 7%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad S540-14 Series 2nd Gen/YangTian Air-14": {
+   "materials_production": 78.0,
+   "transport": 5.0,
+   "use": 17.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/pcf-ideapad-s540-14-2nd-gen.pdf",
+   "page": 1,
+   "printed": "Use 17%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad S540-15": {
+   "materials_production": 71.0,
+   "transport": 7.0,
+   "use": 22.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/pcf-ideapad-s540-15.pdf",
+   "page": 1,
+   "printed": "Use 22%, Transportation 7%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad S940-14/Yoga S940-14": {
+   "materials_production": 82.0,
+   "transport": 8.0,
+   "use": 10.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-S940-14_Yoga-S940-14-update.pdf",
+   "page": 1,
+   "printed": "Use 10%, Transportation 8%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo IdeaPad Slim 7 15/Yoga Slim 7 15": {
+   "materials_production": 69.0,
+   "transport": 6.0,
+   "use": 25.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-slim-7-15_yoga-slim-7-15-update.pdf",
+   "page": 1,
+   "printed": "Use 25%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo IdeaPad Slim 7-15/Yoga Slim 7-15": {
+   "materials_production": 69.0,
+   "transport": 6.0,
+   "use": 25.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-slim-7-15_yoga-slim-7-15.pdf",
+   "page": 1,
+   "printed": "Use 25%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo Ideapad S740-14/Yoga S740-14/XiaoXin Pro-14": {
+   "materials_production": 68.0,
+   "transport": 1.0,
+   "use": 31.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ideapad-S740-14_Yoga-S740-10_XiaoXin-Pro-14.pdf",
+   "page": 1,
+   "printed": "Use 31%, Transportation 1%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Legion 5 15”": {
+   "materials_production": 72.0,
+   "transport": 7.0,
+   "use": 21.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-legion-5-15.pdf",
+   "page": 1,
+   "printed": "Use 21%, Transportation 7%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Legion 5 17”": {
+   "materials_production": 62.0,
+   "transport": 9.0,
+   "use": 29.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-legion-5-17.pdf",
+   "page": 1,
+   "printed": "Use 29%, Transportation 9%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Legion Y25-25 Monitor": {
+   "materials_production": 52.0,
+   "transport": 2.0,
+   "use": 45.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-legion-y25-25.pdf",
+   "page": 1,
+   "printed": "Use 45%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo Legion Y740S-15/Legion Y9000X": {
+   "materials_production": 81.0,
+   "transport": 4.0,
+   "use": 15.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Lenovo-Legion-Y740S-15_Y9000X.pdf",
+   "page": 1,
+   "printed": "Use 15%, Transportation 4%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Miix 630-12": {
+   "materials_production": 70.0,
+   "transport": 6.0,
+   "use": 24.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_Miix_630-12.pdf",
+   "page": 1,
+   "printed": "Use 24%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkBook 13s": {
+   "materials_production": 80.0,
+   "transport": 5.0,
+   "use": 15.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/2019/PCF_Lenovo_ThinkBook_13s.pdf",
+   "page": 1,
+   "printed": "Use 15%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkBook 14": {
+   "materials_production": 65.0,
+   "transport": 6.0,
+   "use": 29.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-thinkbook-14.pdf",
+   "page": 1,
+   "printed": "Use 29%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkBook 14s": {
+   "materials_production": 80.0,
+   "transport": 5.0,
+   "use": 15.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/2019/PCF_Lenovo_ThinkBook_14s.pdf",
+   "page": 1,
+   "printed": "Use 15%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkBook 14s AMD": {
+   "materials_production": 80.0,
+   "transport": 5.0,
+   "use": 15.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkbook-14s-amd.pdf",
+   "page": 1,
+   "printed": "Use 15%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkBook Plus": {
+   "materials_production": 74.0,
+   "transport": 7.0,
+   "use": 19.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkbook-plus.pdf",
+   "page": 1,
+   "printed": "Use 19%, Transportation 7%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkCentre Tiny-in-One 22 4th Gen Monitor": {
+   "materials_production": 57.0,
+   "transport": 3.0,
+   "use": 39.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkcentre-tio-22-4th.pdf",
+   "page": 1,
+   "printed": "Use 39%, Transportation 3%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkCentre Tiny-in-One 22 4th Gen Touch Monitor": {
+   "materials_production": 57.0,
+   "transport": 3.0,
+   "use": 39.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkcentre-tio-22-4th-touch.pdf",
+   "page": 1,
+   "printed": "Use 39%, Transportation 3%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkCentre Tiny-in-One 24 4th Gen Monitor": {
+   "materials_production": 58.0,
+   "transport": 3.0,
+   "use": 38.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkcentre-tio-24-4th.pdf",
+   "page": 1,
+   "printed": "Use 38%, Transportation 3%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkCentre Tiny-in-One 24 4th Gen Touch Monitor": {
+   "materials_production": 52.0,
+   "transport": 5.0,
+   "use": 42.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkcentre-tio-24-4th-touch.pdf",
+   "page": 1,
+   "printed": "Use 42%, Transportation 5%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkPad 11e Yoga 6th Gen": {
+   "materials_production": 84.0,
+   "transport": 9.0,
+   "use": 7.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkpad-11e-yoga-6th.pdf",
+   "page": 1,
+   "printed": "Use 7%, Transportation 9%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad E14": {
+   "materials_production": 73.0,
+   "transport": 9.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ThinkPad-E14_R14_S3-Gen-2.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 9%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad E14 / R14 Gen 4 (Intel)": {
+   "materials_production": 75.0,
+   "transport": 11.0,
+   "use": 14.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkpad-e14_r14-gen-4-intel.pdf",
+   "page": 1,
+   "printed": "Manufacturing (no number), Transport 11%, Use 14%, EOL 0%; manufacturing breakdown: Packaging 1%"
+  },
+  "Lenovo ThinkPad E14.ThinkPad R14.ThinkPad S3 Gen2": {
+   "materials_production": 73.0,
+   "transport": 9.0,
+   "use": 18.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ThinkPad-E14_R14_S3-Gen-2.pdf",
+   "page": 1,
+   "printed": "Use 18%, Transportation 9%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad E15": {
+   "materials_production": 73.0,
+   "transport": 10.0,
+   "use": 17.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/pcf-thinkpad-e15.pdf",
+   "page": 1,
+   "printed": "Use 17%, Transportation 10%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad E575": {
+   "materials_production": 69.0,
+   "transport": 8.0,
+   "use": 23.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ThinkPad-E575.pdf",
+   "page": 1,
+   "printed": "Use 23%, Transportation 8%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad L13/S2 5th Gen. L13 Yoga/S2 Yoga 5th Gen": {
+   "materials_production": 87.0,
+   "transport": 7.0,
+   "use": 6.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ThinkPad-L13_S2-5th-Gen_L13-Yoga_S2-Yoga-5th-Gen.pdf",
+   "page": 1,
+   "printed": "Use 6%, Transportation 7%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad P1/ThinkPad X1 Extreme": {
+   "materials_production": 74.0,
+   "transport": 10.0,
+   "use": 16.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_ThinkPad_P1_X1_Extreme.pdf",
+   "page": 1,
+   "printed": "Use 16%, Transportation 10%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad P72": {
+   "materials_production": 72.0,
+   "transport": 5.0,
+   "use": 23.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_ThinkPad_P72.pdf",
+   "page": 1,
+   "printed": "Use 23%, Transportation 5%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo ThinkPad T490": {
+   "materials_production": 86.0,
+   "transport": 4.0,
+   "use": 10.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ThinkPad_T490.pdf",
+   "page": 1,
+   "printed": "Use 10%, Transportation 4%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad T490.ThinkPad P43s": {
+   "materials_production": 86.0,
+   "transport": 4.0,
+   "use": 10.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkpad-t490_thinkpad-p43s.pdf",
+   "page": 1,
+   "printed": "Use 10%, Transportation 4%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad T490s": {
+   "materials_production": 84.0,
+   "transport": 2.0,
+   "use": 14.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ThinkPad_T490s.pdf",
+   "page": 1,
+   "printed": "Use 14%, Transportation 2%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad T495": {
+   "materials_production": 79.0,
+   "transport": 5.0,
+   "use": 16.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/2019/PCF_ThinkPad_T495.pdf",
+   "page": 1,
+   "printed": "Use 16%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad T495s": {
+   "materials_production": 83.0,
+   "transport": 3.0,
+   "use": 14.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/2019/PCF_ThinkPad_T495s.pdf",
+   "page": 1,
+   "printed": "Use 14%, Transportation 3%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad T590": {
+   "materials_production": 86.0,
+   "transport": 5.0,
+   "use": 9.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF_ThinkPad_T590.pdf",
+   "page": 1,
+   "printed": "Use 9%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ThinkPad X390": {
+   "materials_production": 79.0,
+   "transport": 6.0,
+   "use": 15.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkpad-x390-update.pdf",
+   "page": 1,
+   "printed": "Use 15%, Transportation 6%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo ThinkVision C24-17/D24-17 Monitor": {
+   "materials_production": 51.0,
+   "transport": 2.0,
+   "use": 47.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-c24-17_d24-17.pdf",
+   "page": 1,
+   "printed": "Use 47%, Transportation 2%, EOL 0%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision C24-20. C24-25. D24-20 Monitor": {
+   "materials_production": 49.0,
+   "transport": 2.0,
+   "use": 49.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-c24-20_c24-25_d24-20.pdf",
+   "page": 1,
+   "printed": "Use 49%, Transportation 2%, EOL 0%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision C32qc-20/D32qc-20 Monitor": {
+   "materials_production": 40.0,
+   "transport": 2.0,
+   "use": 58.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-c32qc-20_d32qc-20.pdf",
+   "page": 1,
+   "printed": "Use 58%, Transportation 2%, EOL 0%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision D22-17 Monitor": {
+   "materials_production": 73.0,
+   "transport": 2.0,
+   "use": 24.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-d22-17.pdf",
+   "page": 1,
+   "printed": "Use 24%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision D27-20/C27-20 Monitor": {
+   "materials_production": 73.0,
+   "transport": 2.0,
+   "use": 24.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Lenovo-C27-20_D27-20.pdf",
+   "page": 1,
+   "printed": "Use 24%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision D32q-20/C32q-20 Monitor": {
+   "materials_production": 58.0,
+   "transport": 2.0,
+   "use": 39.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Lenovo-C32q-20_D32q-20.pdf",
+   "page": 1,
+   "printed": "Use 39%, Transportation 2%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision E22-20/T22s-20 Monitor": {
+   "materials_production": 56.0,
+   "transport": 1.0,
+   "use": 42.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-e22-20_t22s-20.pdf",
+   "page": 1,
+   "printed": "Use 42%, Transportation 1%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision E24-20/T24s-20 Monitor": {
+   "materials_production": 62.0,
+   "transport": 2.0,
+   "use": 35.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-e24-20_t24s-20.pdf",
+   "page": 1,
+   "printed": "Use 35%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision G24-10 Monitor": {
+   "materials_production": 49.0,
+   "transport": 3.0,
+   "use": 46.0,
+   "end_of_life": 2.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-g24-10.pdf",
+   "page": 1,
+   "printed": "Use 46%, Transportation 3%, EOL 2%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision G25-10 Monitor": {
+   "materials_production": 42.0,
+   "transport": 3.0,
+   "use": 53.0,
+   "end_of_life": 2.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-g25-10.pdf",
+   "page": 1,
+   "printed": "Use 53%, Transportation 3%, EOL 2%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision G32qc-10 Monitor": {
+   "materials_production": 68.0,
+   "transport": 3.0,
+   "use": 27.0,
+   "end_of_life": 2.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-g32qc-10.pdf",
+   "page": 1,
+   "printed": "Use 27%, Transportation 3%, EOL 2%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision G34w-10 Monitor": {
+   "materials_production": 67.0,
+   "transport": 3.0,
+   "use": 28.0,
+   "end_of_life": 2.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-g34w-10.pdf",
+   "page": 1,
+   "printed": "Use 28%, Transportation 3%, EOL 2%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision L24q-30 Monitor": {
+   "materials_production": 45.0,
+   "transport": 3.0,
+   "use": 51.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-l24q-30.pdf",
+   "page": 1,
+   "printed": "Use 51%, Transportation 3%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision L27q-30 Monitor": {
+   "materials_production": 46.0,
+   "transport": 3.0,
+   "use": 50.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-l27q-30.pdf",
+   "page": 1,
+   "printed": "Use 50%, Transportation 3%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision L28u-30 Monitor": {
+   "materials_production": 62.0,
+   "transport": 3.0,
+   "use": 34.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-l28u-30.pdf",
+   "page": 1,
+   "printed": "Use 34%, Transportation 3%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision M14t Monitor": {
+   "materials_production": 66.0,
+   "transport": 1.0,
+   "use": 33.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-m14t.pdf",
+   "page": 1,
+   "printed": "Use 33%, Transportation 1%, EOL 0%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision P24h-20/T24h-20 Monitor": {
+   "materials_production": 60.0,
+   "transport": 2.0,
+   "use": 37.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-p24h-20_t24h-20.pdf",
+   "page": 1,
+   "printed": "Use 37%, Transportation 2%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision P24q-20 Monitor": {
+   "materials_production": 51.0,
+   "transport": 2.0,
+   "use": 46.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-p24q-20.pdf",
+   "page": 1,
+   "printed": "Use 46%, Transportation 2%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision P27q-20 Monitor": {
+   "materials_production": 76.0,
+   "transport": 3.0,
+   "use": 20.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-p27q-20.pdf",
+   "page": 1,
+   "printed": "Use 20%, Transportation 3%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision P32p-20 Monitor": {
+   "materials_production": 42.0,
+   "transport": 3.0,
+   "use": 53.0,
+   "end_of_life": 2.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-p32p-20.pdf",
+   "page": 1,
+   "printed": "Use 53%, Transportation 3%, EOL 2%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision Q24h-10 Monitor": {
+   "materials_production": 49.0,
+   "transport": 3.0,
+   "use": 47.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-q24h-10.pdf",
+   "page": 1,
+   "printed": "Use 47%, Transportation 3%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision Q24i-10 Monitor": {
+   "materials_production": 56.0,
+   "transport": 2.0,
+   "use": 41.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ThinkVision-Q24i-10.pdf",
+   "page": 1,
+   "printed": "Use 41%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision Q27h-10 Monitor": {
+   "materials_production": 47.0,
+   "transport": 3.0,
+   "use": 49.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-q27h-10.pdf",
+   "page": 1,
+   "printed": "Use 49%, Transportation 3%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision Q27q-10 Monitor": {
+   "materials_production": 52.0,
+   "transport": 2.0,
+   "use": 45.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-ThinkVision-Q27q-10.pdf",
+   "page": 1,
+   "printed": "Use 45%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision S24q-10 Monitor": {
+   "materials_production": 45.0,
+   "transport": 3.0,
+   "use": 51.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-lenovo-s24q-10.pdf",
+   "page": 1,
+   "printed": "Use 51%, Transportation 3%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision S27q-10 Monitor": {
+   "materials_production": 47.0,
+   "transport": 3.0,
+   "use": 49.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-s27q-10.pdf",
+   "page": 1,
+   "printed": "Use 49%, Transportation 3%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision S28u-10 Monitor": {
+   "materials_production": 62.0,
+   "transport": 3.0,
+   "use": 34.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-s28u-10.pdf",
+   "page": 1,
+   "printed": "Use 34%, Transportation 3%, EOL 1%, Packaging 3% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision T2224dA Monitor (báo cáo January 2020)": {
+   "materials_production": 62.0,
+   "transport": 2.0,
+   "use": 35.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-thinkvision-t2224d-update.pdf",
+   "page": 1,
+   "printed": "Use 35%, Transportation 2%, EOL 1%, Packaging 1% (pie chart, page 1)"
+  },
+  "Lenovo ThinkVision T27p-10 Monitor": {
+   "materials_production": 40.0,
+   "transport": 2.0,
+   "use": 57.0,
+   "end_of_life": 1.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/2019/PCF_ThinkVision_T27p-10.pdf",
+   "page": 1,
+   "printed": "Use 57%, Transportation 2%, EOL 1%, Packaging 2% (pie chart, page 1)"
+  },
+  "Lenovo YOGA Chromebook C630": {
+   "materials_production": 56.0,
+   "transport": 8.0,
+   "use": 36.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_YOGA_Chromebook_C630.pdf",
+   "page": 1,
+   "printed": "Use 36%, Transportation 8%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Yoga C640-13 LTE": {
+   "materials_production": 78.0,
+   "transport": 6.0,
+   "use": 16.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Yoga-C640-13-LTE.pdf",
+   "page": 1,
+   "printed": "Use 16%, Transportation 6%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Yoga C740-14": {
+   "materials_production": 76.0,
+   "transport": 1.0,
+   "use": 23.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/pcf-lenovo-yoga-c740-14.pdf",
+   "page": 1,
+   "printed": "Use 23%, Transportation 1%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo Yoga C740-15": {
+   "materials_production": 77.0,
+   "transport": 1.0,
+   "use": 22.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Lenovo-Yoga-C740-15.pdf",
+   "page": 1,
+   "printed": "Use 22%, Transportation 1%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo Yoga C940-14/C940-14 BE": {
+   "materials_production": 60.0,
+   "transport": 6.0,
+   "use": 34.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/pcf-lenovo-yoga-c940-14_c940-be-14.pdf",
+   "page": 1,
+   "printed": "Use 34%, Transportation 6%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Yoga C940-15": {
+   "materials_production": 67.0,
+   "transport": 5.0,
+   "use": 28.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Yoga-C940-15.pdf",
+   "page": 1,
+   "printed": "Use 28%, Transportation 5%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo Yoga Creator 7 15": {
+   "materials_production": 69.0,
+   "transport": 6.0,
+   "use": 25.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-yoga-creator-7-15.pdf",
+   "page": 1,
+   "printed": "Use 25%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo Yoga S740-15/IdeaPad S740-15/S740-15 Touch": {
+   "materials_production": 74.0,
+   "transport": 7.0,
+   "use": 19.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/PCF-Yoga-S740-15_IdeaPad-S740-15.pdf",
+   "page": 1,
+   "printed": "Use 19%, Transportation 7%, EoL 0%, Packaging 1% (pie labels)"
+  },
+  "Lenovo Yoga Slim 7-14/IdeaPad Slim 7-14": {
+   "materials_production": 70.0,
+   "transport": 6.0,
+   "use": 24.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/pcf-ideapad-slim-7-14_yoga-slim-7-14.pdf",
+   "page": 1,
+   "printed": "Use 24%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ideapad 530S-14/XiaoXin Air 14": {
+   "materials_production": 70.0,
+   "transport": 6.0,
+   "use": 24.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/PCF_ideapad_530S-14_XiaoXin_Air-14.pdf",
+   "page": 1,
+   "printed": "Use 24%, Transportation 6%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Lenovo ideapad D330-10": {
+   "materials_production": 76.0,
+   "transport": 4.0,
+   "use": 20.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://static.lenovo.com/ww/docs/regulatory/eco-declaration/2019/PCF_ideapad_D330-10.pdf",
+   "page": 1,
+   "printed": "Use 20%, Transportation 4%, EoL 0%, Packaging 0% (pie labels)"
+  },
+  "Logitech G435 LIGHTSPEED wireless gaming headset": {
+   "materials_production": 71.0,
+   "transport": 6.0,
+   "use": 17.0,
+   "end_of_life": 6.0,
+   "derived": [],
+   "category": "headphone",
+   "source_url": "https://www.logitech.com/content/dam/logitech/en/sustainability/pdf/reporting/product-carbon-footprint-studies-for-logitech-products.pdf",
+   "page": 176,
+   "printed": "Logitech G435 6.62 kg CO2e: Sourcing & Manufacturing 71% | Transportation & Storage 6% | Use 17% | End of Life 6%"
+  },
+  "Logitech G733 LIGHTSPEED wireless gaming headset": {
+   "materials_production": 74.0,
+   "transport": 4.0,
+   "use": 19.0,
+   "end_of_life": 3.0,
+   "derived": [],
+   "category": "headphone",
+   "source_url": "https://www.logitech.com/content/dam/logitech/en/sustainability/pdf/reporting/product-carbon-footprint-studies-for-logitech-products.pdf",
+   "page": 174,
+   "printed": "Logitech G733 Lightspeed 17.43 kg CO2e: Sourcing & Manufacturing 74% | Transportation & Storage 4% | Use 19% | End of Life 3%"
+  },
+  "Logitech H111 stereo headset": {
+   "materials_production": 55.0,
+   "transport": 22.0,
+   "use": 2.0,
+   "end_of_life": 21.0,
+   "derived": [],
+   "category": "headphone",
+   "source_url": "https://www.logitech.com/content/dam/logitech/en/sustainability/pdf/reporting/product-carbon-footprint-studies-for-logitech-products.pdf",
+   "page": 109,
+   "printed": "H111 Headset 1.62 kg CO2e: Sourcing & Manufacturing 55% | Transportation & Storage 22% | Use 2% | End of Life 21%"
+  },
+  "Logitech H151 stereo headset": {
+   "materials_production": 68.0,
+   "transport": 13.0,
+   "use": 6.0,
+   "end_of_life": 13.0,
+   "derived": [],
+   "category": "headphone",
+   "source_url": "https://www.logitech.com/content/dam/logitech/en/sustainability/pdf/reporting/product-carbon-footprint-studies-for-logitech-products.pdf",
+   "page": 107,
+   "printed": "H151 Headset 2.11 kg CO2e: Sourcing & Manufacturing 68% | Transportation & Storage 13% | Use 6% | End of Life 13%"
+  },
+  "Logitech H390 Headset (USB-A/USB-C)": {
+   "materials_production": 38.0,
+   "transport": 36.0,
+   "use": 16.0,
+   "end_of_life": 10.0,
+   "derived": [],
+   "category": "headphone",
+   "source_url": "https://www.logitech.com/content/dam/logitech/en/sustainability/pdf/reporting/product-carbon-footprint-studies-for-logitech-products.pdf",
+   "page": 108,
+   "printed": "H390 Headset 4.78 kg CO2e: End of Life 10 % | Use 16% | Transportation & Storage 36% | Sourcing & Manufacturing 38%"
+  },
+  "MB169CK-P (series incl. MB169CK)": {
+   "materials_production": 51.3,
+   "transport": 0.5,
+   "use": 48.1,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_MB169CK-P.pdf",
+   "page": 2,
+   "printed": "Use 48.1%, Manufacturing 51.3%, Packaging & Ship 0.5%, End-of-Life Management 0.1%"
+  },
+  "MacBook Pro 16-inch: M5 Pro with 20-core GPU, 24GB memory, 1TB storage": {
+   "materials_production": 60.5,
+   "transport": 8.0,
+   "use": 31.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "laptop",
+   "source_url": "https://www.apple.com/environment/pdf/products/notebooks/MacBook_Pro_M5_Pro_or_M5_Max_PER_Mar2026.pdf",
+   "page": 2,
+   "printed": "Donut MacBook Pro (16-inch, M5 Pro) 1TB, 280 kg Net GHG: Production Materials and Process 22%, Production Electricity 38%, Renewable Energy Emissions 1%, Transportation 8%, Electricity for Product Use 31%, End-of-Life Processing <1%"
+  },
+  "PA248QFV": {
+   "materials_production": 74.5,
+   "transport": 0.3,
+   "use": 25.0,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_PA248QFV.pdf",
+   "page": 2,
+   "printed": "Use 25.0%, Manufacturing 74.5%, Packaging & Ship 0.3%, End-of-Life Management 0.2%"
+  },
+  "PA278QGV": {
+   "materials_production": 80.1,
+   "transport": 0.3,
+   "use": 19.4,
+   "end_of_life": 0.2,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_PA278QGV.pdf",
+   "page": 2,
+   "printed": "Use 19.4%, Manufacturing 80.1%, Packaging & Ship 0.3%, End-of-Life Management 0.2%"
+  },
+  "PA278QV": {
+   "materials_production": 75.1,
+   "transport": 3.2,
+   "use": 21.6,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_PA278QV.pdf",
+   "page": 2,
+   "printed": "Use 21.6%, Transport 3.2%, Manufacturing 75.1%, End-of-Life Management 0.1%"
+  },
+  "SM-L315U (Galaxy Watch7 44mm), US model": {
+   "materials_production": 82.71,
+   "transport": 12.15,
+   "use": 4.21,
+   "end_of_life": 0.93,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 19,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-L325U (Galaxy Watch8 40mm), US model": {
+   "materials_production": 80.63,
+   "transport": 13.06,
+   "use": 5.86,
+   "end_of_life": 0.45,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 13,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-L335U (Galaxy Watch8 44mm), US model": {
+   "materials_production": 81.4,
+   "transport": 12.4,
+   "use": 5.79,
+   "end_of_life": 0.41,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 11,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-L355U (Galaxy Watch9 44mm), US model": {
+   "materials_production": 79.31,
+   "transport": 13.3,
+   "use": 6.9,
+   "end_of_life": 0.49,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 5,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages: Manufacturing 16.1, Distribution 2.7, Use 1.4, Disposal 0.1 kgCO2eq; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-L505U (Galaxy Watch8 Classic 46mm), US model": {
+   "materials_production": 80.16,
+   "transport": 13.89,
+   "use": 5.56,
+   "end_of_life": 0.4,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 9,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-L705U (Galaxy Watch Ultra), US model": {
+   "materials_production": 79.75,
+   "transport": 14.46,
+   "use": 4.55,
+   "end_of_life": 1.24,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 17,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-L715U (Galaxy Watch Ultra2), US model": {
+   "materials_production": 80.82,
+   "transport": 13.06,
+   "use": 5.71,
+   "end_of_life": 0.41,
+   "derived": [],
+   "from_kg": true,
+   "category": "smartwatch",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYmutOga96AALYNW/LCA_Results_for_Watch.pdf",
+   "page": 3,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages: Manufacturing 19.8, Distribution 3.2, Use 1.4, Disposal 0.1 kgCO2eq; the % pie ('Global Warming Impact Profile') is by component only"
+  },
+  "SM-X236B (Galaxy Tab A11+ 5G(UK)) (memory not stated)": {
+   "materials_production": 84.71,
+   "transport": 5.89,
+   "use": 9.09,
+   "end_of_life": 0.31,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X406B (Galaxy Tab S10 Lite 5G(UK)), Memory 128GB": {
+   "materials_production": 84.97,
+   "transport": 6.22,
+   "use": 8.53,
+   "end_of_life": 0.28,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X526B (Galaxy Tab S10 FE 5G(UK)), Memory 128GB": {
+   "materials_production": 86.2,
+   "transport": 6.24,
+   "use": 7.28,
+   "end_of_life": 0.28,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X626B (Galaxy Tab S10 FE+ 5G(UK)), Memory 128GB": {
+   "materials_production": 84.99,
+   "transport": 6.76,
+   "use": 7.92,
+   "end_of_life": 0.33,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X736B (Galaxy Tab S11 (UK)), Memory 128GB": {
+   "materials_production": 84.16,
+   "transport": 6.26,
+   "use": 9.29,
+   "end_of_life": 0.29,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X828U (Galaxy Tab S10+) (memory not stated)": {
+   "materials_production": 75.91,
+   "transport": 6.2,
+   "use": 17.66,
+   "end_of_life": 0.23,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X926B (Galaxy Tab S10 Ultra 5G(EU)) (memory not stated)": {
+   "materials_production": 80.67,
+   "transport": 4.67,
+   "use": 14.39,
+   "end_of_life": 0.28,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "SM-X936B (Galaxy Tab S11 Ultra 5G (UK)), Memory 256GB": {
+   "materials_production": 83.48,
+   "transport": 6.48,
+   "use": 9.76,
+   "end_of_life": 0.28,
+   "derived": [],
+   "from_kg": true,
+   "category": "tablet",
+   "source_url": "https://www.samsung.com/global/sustainability/policy-file/AYVhRnD6BfAAIx95/LCA_Results_for_Tablets.pdf",
+   "page": 2,
+   "printed": "'Life Cycle Carbon Emissions' bar chart prints kgCO2eq per stage, not percentages (e.g. SM-X236B: Manufacturing 82.0, Distribution 5.7, Use 8.8, Disposal 0.3); the % pie is by component only"
+  },
+  "Samsung ViewFinity S60D (S32D60) 32-inch": {
+   "materials_production": 54.45,
+   "transport": 0.9,
+   "use": 43.76,
+   "end_of_life": 0.9,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://www.samsung.com/global/sustainability/landing_hub-file/AZABK9e6EtsALYNu/Monitor_S60D_Environmental_Report_EN_2503.pdf",
+   "page": 2,
+   "printed": "ViewFinity S32D60*E 279 kg CO2eq: Production 54.5%, Use 43.8%, Disposal 0.9%, Distribution 0.9%"
+  },
+  "Samsung ViewFinity S80PB (S32B80) 32-inch": {
+   "materials_production": 61.3,
+   "transport": 0.4,
+   "use": 37.8,
+   "end_of_life": 0.5,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://www.samsung.com/global/sustainability/media/pdf/Monitor_S80PB_Environmental_Report_EN.pdf",
+   "page": 2,
+   "printed": "ViewFinity S32B80*P 366 kg CO2eq: Production 61.3%, Use 37.8%, Disposal 0.5%, Distribution 0.4%"
+  },
+  "VA259HGA": {
+   "materials_production": 76.7,
+   "transport": 2.2,
+   "use": 21.0,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_VA259HGA.pdf",
+   "page": 2,
+   "printed": "Use 21.0%, Transport 2.2%, Manufacturing 76.7%, End-of-Life Management 0.1%"
+  },
+  "VY279HGR": {
+   "materials_production": 77.7,
+   "transport": 2.9,
+   "use": 19.3,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "computer_monitor",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_VY279HGR.pdf",
+   "page": 2,
+   "printed": "Use 19.3%, Transport 2.9%, Manufacturing 77.7%, End-of-Life Management 0.1%"
+  },
+  "ViewSonic VA2708-2K-MHD": {
+   "materials_production": 88.7,
+   "transport": 0.9,
+   "use": 9.6,
+   "end_of_life": 0.8,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "computer_monitor",
+   "source_url": "https://www.viewsonicglobal.com/public/products_download/reports/display/PCF/VA2708-2K-HD_VA2708-2K-MHD_PCF.pdf",
+   "page": 1,
+   "printed": "Pie: Power Supply Unit(s) 22.5%, Electronics 27.4%, Panel 36.8%, Use 9.6%, Other 3.7%; breakout of Other: End of Life 0.8%, Packaging 0.7%, Housing 1.4%, Transport 0.9%"
+  },
+  "X1407C": {
+   "materials_production": 83.1,
+   "transport": 4.8,
+   "use": 12.0,
+   "end_of_life": 0.1,
+   "derived": [],
+   "category": "laptop",
+   "source_url": "https://esg.asus.com/files/carbon_footprint/Product-Carbon-Footprint-Report_X1407C.pdf",
+   "page": 2,
+   "printed": "Donut: Manufacturing 83.1%, Packaging & Ship 4.8%, Use 12.0%, End-of-Life Management 0.1%; total 232 Kg CO2e"
+  },
+  "iPad Air 13-inch (M3) 128GB": {
+   "materials_production": 74.0,
+   "transport": 4.0,
+   "use": 22.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_11_and_13_inch_M3_PER_MAR2025.pdf",
+   "page": 10,
+   "printed": "iPad Air 13-inch 128GB (89 kg CO2e): Production 74%, Transportation 4%, Product use 22%, End-of-life processing <1%"
+  },
+  "iPad Air 13-inch (M4) Wi-Fi + Cellular 128GB": {
+   "materials_production": 70.5,
+   "transport": 11.0,
+   "use": 18.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Air_11-inch_and_13-inch_M4_PER_Mar2026.pdf",
+   "page": 2,
+   "printed": "Donut iPad Air 13-inch Wi-Fi + Cellular 128GB (89 kg Net GHG): Production Materials and Process 28%, Production Electricity 41%, Renewable Energy Emissions 1%, Transportation 11%, Electricity for Product Use 18%, End-of-Life Processing <1%"
+  },
+  "iPad Pro 13-inch (M5) WiFi + Cellular 256GB": {
+   "materials_production": 84.5,
+   "transport": 3.0,
+   "use": 12.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "tablet",
+   "source_url": "https://www.apple.com/environment/pdf/products/ipad/iPad_Pro_11_and_13_inch_PER_Oct2025.pdf",
+   "page": 2,
+   "printed": "Donut iPad Pro 13-inch (M5) Wi-Fi + Cellular 256GB (120 kg Net GHG): Production Materials and Process 40%, Production Electricity 42%, Renewable Energy Emissions 2%, Transportation 3%, Electricity for Product Use 12%, End-of-Life Processing <1%"
+  },
+  "iPhone 15 128GB": {
+   "materials_production": 79.21,
+   "transport": 2.97,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_15_and_iPhone_15_Plus_PER_Sept2023.pdf",
+   "page": 11,
+   "printed": "iPhone 15 128GB (56 kg CO2e): Production 80%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "iPhone 16 128GB": {
+   "materials_production": 79.21,
+   "transport": 2.97,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_and_iPhone_16_Plus_PER_Sept2024.pdf",
+   "page": 10,
+   "printed": "iPhone 16 128GB (56 kg CO2e): Production 80%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "iPhone 16 Pro Max 256GB": {
+   "materials_production": 79.21,
+   "transport": 2.97,
+   "use": 17.82,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_Pro_and_iPhone_16_Pro_Max_PER_Sept2024.pdf",
+   "page": 10,
+   "printed": "iPhone 16 Pro Max 256GB (74 kg CO2e): Production 80%, Transportation 3%, Product use 18%, End-of-life processing <1%"
+  },
+  "iPhone 16e 128GB": {
+   "materials_production": 74.0,
+   "transport": 6.0,
+   "use": 20.0,
+   "end_of_life": 0.0,
+   "derived": [
+    "end_of_life"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16e_PER_Feb2025.pdf",
+   "page": 10,
+   "printed": "iPhone 16e 128GB (48 kg CO2e): Production 74%, Transportation 6%, Product use 20%, End-of-life processing <1%"
+  },
+  "iPhone 17 Pro 256GB": {
+   "materials_production": 75.5,
+   "transport": 4.0,
+   "use": 20.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_17_Pro_and_iPhone_17_Pro_Max_PER_Sept2025.pdf",
+   "page": 2,
+   "printed": "Donut iPhone 17 Pro 256GB (64 kg Net GHG): Production Materials and Process 25%, Production Electricity 50%, Renewable Energy Emissions 1%, Transportation 4%, Electricity for Charging 20%, End-of-Life Processing <1%"
+  },
+  "iPhone 17e 256GB": {
+   "materials_production": 77.5,
+   "transport": 5.0,
+   "use": 17.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_17e_PER_Mar2026.pdf",
+   "page": 2,
+   "printed": "Donut iPhone 17e 256GB (47 kg Net GHG): Production Materials and Process 27%, Production Electricity 48%, Renewable Energy Emissions 2%, Transportation 5%, Electricity for Charging 17%, End-of-Life Processing <1%"
+  },
+  "iPhone Air 256GB": {
+   "materials_production": 77.5,
+   "transport": 5.0,
+   "use": 17.0,
+   "end_of_life": 0.5,
+   "derived": [
+    "end_of_life",
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_Air_PER_Sept2025.pdf",
+   "page": 2,
+   "printed": "Donut iPhone Air 256GB (55 kg Net GHG): Production Materials and Process 22%, Production Electricity 54%, Renewable Energy Emissions 2%, Transportation 5%, Electricity for Charging 17%, End-of-Life Processing <1%"
+  },
+  "vivo X300 Pro": {
+   "materials_production": 78.78,
+   "transport": 0.34,
+   "use": 20.67,
+   "end_of_life": 0.21,
+   "derived": [
+    "materials_production"
+   ],
+   "category": "smartphone",
+   "source_url": "https://asia-exstatic-vivofs.vivo.com/PSee2l50xoirPK7y/activity/1761836346944/zip/img/vivo_x300_x300_pro_product_environmental_report.pdf",
+   "page": 3,
+   "printed": "X300 Pro (50.3 kg CO2e): Disposal 0.21%, Use 20.67%, Transportation 0.34%, Production 2.46%, Sourcing 76.32%"
+  }
+ }
+}

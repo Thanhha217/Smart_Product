@@ -40,7 +40,7 @@ export function derive(d) {
     carKm: kg !== null ? kg * CAR_KM_PER_KG : null,
     charges: kg !== null ? kg * PHONE_CHARGES_PER_KG : null,
     cityTonnes: savedPerUnit !== null ? (savedPerUnit * CITY_HOUSEHOLDS) / 1000 : null,
-    assumed: d?.lifecycle?.basis === "typical_share" || route?.assumed,
+    assumed: !["formula", "manufacturer_report"].includes(d?.lifecycle?.basis) || route?.assumed,
   };
 }
 

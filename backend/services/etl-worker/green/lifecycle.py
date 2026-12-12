@@ -9,7 +9,12 @@ from:
   Vietnamese grid (+ refrigerant leakage), end of life.  The freight leg to
   Vietnam is computed (mass x distance x mode factor) and carved out of the
   embodied term.  ``basis = "formula"``.
-* any other number -> typical stage shares of the category
+* the product's figure is the manufacturer's own (``manufacturer``) and that report
+  prints a stage split -> the split of that report (green/data/reference_stage_shares.json,
+  read from the PDF, page kept).  ``basis = "manufacturer_report"``.
+* any other number -> the median split of the manufacturer reports of the same category
+  (same file, at least MIN_REPORTS reports).  ``basis = "category_reports"``.
+* a category with fewer reports -> typical stage shares of the category
   (green/data/stage_shares.json, an assumption).  ``basis = "typical_share"``.
 * no number -> ``basis = "none"`` and no stages.
 
@@ -23,6 +28,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from green.fallback import canonical_category
+
 STAGES = ("materials_production", "transport", "use", "end_of_life")
 LABELS = {
     "materials_production": ("Nguyên liệu & sản xuất", "Materials & manufacturing"),
@@ -31,11 +38,48 @@ LABELS = {
     "end_of_life": ("Thải bỏ / tái chế", "End of life"),
 }
 _DATA = Path(__file__).parent / "data" / "stage_shares.json"
+_REPORTS = Path(__file__).parent / "data" / "reference_stage_shares.json"
+MIN_REPORTS = 5   # fewer reports in a category -> fall back to the assumed typical shares
 
 
 @lru_cache(maxsize=1)
 def _data() -> dict[str, Any]:
     return json.loads(_DATA.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _reports() -> dict[str, dict[str, Any]]:
+    """Reference name -> stage split printed in its manufacturer report (percent, sums to 100)."""
+    if not _REPORTS.exists():
+        return {}
+    return json.loads(_REPORTS.read_text(encoding="utf-8")).get("references", {})
+
+
+def _canonical(category: str | None) -> str:
+    return canonical_category(category) or ""
+
+
+@lru_cache(maxsize=64)
+def category_split(category: str | None) -> dict[str, Any] | None:
+    """Median share of each stage over the manufacturer reports of the category, renormalised to 100.
+
+    None when fewer than MIN_REPORTS reports of that category print a split.
+    """
+    cat = _canonical(category)
+    # one vote per report page: variants of one model (storage sizes) share a report page and its split;
+    # a compendium (Logitech, Samsung) prints each model on its own page
+    by_report = {(r.get("source_url") or name, r.get("page")): r
+                 for name, r in _reports().items() if _canonical(r.get("category")) == cat}
+    rows = list(by_report.values())
+    if not cat or len(rows) < MIN_REPORTS:
+        return None
+    med = {}
+    for key in STAGES:
+        vals = sorted(float(r[key]) for r in rows)
+        mid = len(vals) // 2
+        med[key] = vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2
+    total = sum(med.values()) or 1.0
+    return {"shares": {k: med[k] / total for k in STAGES}, "n": len(rows)}
 
 
 def guess_origin(name: str | None) -> str:
@@ -108,16 +152,43 @@ def decompose(total_kg: float | None, source: str | None, category: str | None,
         }
 
     shares_all = _data()["shares"]
+    report = _reports().get(str(detail.get("reference") or "")) if source == "manufacturer" else None
+    if report:
+        shares = {k: float(report[k]) / 100 for k in STAGES}
+        page = report.get("page")
+        return {
+            "basis": "manufacturer_report", "total_kg": total_kg,
+            "stages": [_stage(k, total_kg * shares[k], total_kg) for k in STAGES],
+            "route": leg, "use_phase": None,
+            "report": {"reference": detail.get("reference"), "source_url": report.get("source_url"), "page": page,
+                       "printed": report.get("printed")},
+            "note_vi": (f"Tỷ lệ từng giai đoạn lấy từ báo cáo của hãng (trang {page}). Phần sử dụng do hãng tính theo "
+                        "điện và số năm dùng của hãng, không phải lưới điện Việt Nam."),
+            "note_en": (f"Stage shares are those printed in the manufacturer's report (page {page}). The use stage follows "
+                        "the manufacturer's own grid and lifetime, not Vietnam's grid."),
+        }
+    split = category_split(category) if source != "eeio_price" else None
+    if split:
+        n = split["n"]
+        return {
+            "basis": "category_reports", "total_kg": total_kg,
+            "stages": [_stage(k, total_kg * split["shares"][k], total_kg) for k in STAGES],
+            "route": leg, "use_phase": None, "reports_n": n,
+            "note_vi": (f"Tỷ lệ từng giai đoạn là trung vị của {n} báo cáo hãng cùng loại (ước tính cho sản phẩm này); "
+                        "tổng không đổi."),
+            "note_en": (f"Stage shares are the median of {n} manufacturer reports of the same category (an estimate for "
+                        "this product); the total is unchanged."),
+        }
     if source == "eeio_price":
         shares, note_vi, note_en = shares_all["_eeio"], (
             "Số theo giá bán chỉ gồm sản xuất và vận chuyển (không gồm điện khi dùng); tỷ lệ chia là giả định."), (
             "The price-based figure covers production and delivery only; the split is an assumption.")
     else:
         shares = shares_all.get(category or "", shares_all["_default"])
-        note_vi = ("Hãng chỉ công bố tổng vòng đời; tỷ lệ từng giai đoạn là mức điển hình của loại (giả định), "
-                   "tổng không đổi.")
-        note_en = ("Only the lifecycle total is published; stage shares are typical for the category "
-                   "(assumption), the total is unchanged.")
+        note_vi = ("Chưa đủ báo cáo hãng cùng loại để lấy tỷ lệ từng giai đoạn; tỷ lệ là mức điển hình của loại "
+                   "(giả định), tổng không đổi.")
+        note_en = ("Not enough manufacturer reports of this category for a stage split; shares are typical for the "
+                   "category (assumption), the total is unchanged.")
     return {
         "basis": "typical_share", "total_kg": total_kg,
         "stages": [_stage(k, total_kg * shares[k], total_kg) for k in STAGES],

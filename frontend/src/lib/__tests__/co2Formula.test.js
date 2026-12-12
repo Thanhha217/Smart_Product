@@ -76,6 +76,10 @@ describe("lifecycle", () => {
     expect(shared.parts.map((p) => p.key)).toEqual(["materials_production", "use"]);
     expect(lifecycle({ basis: "formula", stages: [{ key: "use", kg: 1, pct: 100 }] }).measured).toBe(true);
     expect(lifecycle(null).basis).toBe("none");
+    const own = lifecycle({ basis: "manufacturer_report", stages: [{ key: "use", kg: 20, pct: 10 }] });
+    expect(own.reported).toBe(true);
+    expect(own.measured).toBe(false);
+    expect(lifecycle({ basis: "category_reports", stages: [] }).reported).toBe(false);
   });
 });
 

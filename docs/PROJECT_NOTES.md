@@ -53,6 +53,12 @@ Thứ tự, dừng ở bước đầu ra số (`co2e_source` · `co2e_confidence
 - **Điểm xanh 0–5**: `db-search/green_score.py` = 5·ln(U/c)/ln(U/L), bounds `CATEGORY_BOUNDS`.
 - **Hiển thị**: `green/explain.py` (công thức thế số, dựng lại được cho dòng cũ với formula/eeio) + `green/lifecycle.py` (formula → tách đúng, vận chuyển = khối lượng × km × hệ số; nguồn khác → tỷ lệ điển hình `green/data/stage_shares.json`, nhãn "giả định"). Tổng luôn = `co2e_kg` (YC-5).
 - Kho mẫu tham chiếu: `etl-worker/data/seed/carbon_reference.json` — **568 mẫu**, chỉ 6 loại hàng (laptop 228, màn hình 136, điện thoại 97, máy tính bảng 62, đồng hồ 35, tai nghe 10), mỗi số đã đối chiếu với tài liệu hãng (`verification`): 118 do partner thu (12/2026) + 450 mẫu cũ đã mở báo cáo. **Chỉ là bảng tra cho chuỗi tính (B1/B2/B3b), không hiện như hàng bán.** Seeder nạp lại khi nội dung đổi (hash). Kho cũ 1.450 dòng (gồm số chưa đối chiếu) đã bỏ ngày 12/12/2026; xem lại ở commit 428a96b.
+- Chia giai đoạn vòng đời (`green/lifecycle.py`):
+  - sản phẩm mang số hãng: dùng tỷ lệ in trong chính báo cáo đó (`manufacturer_report`, 55/98 sản phẩm);
+  - sản phẩm khác: dùng trung vị báo cáo hãng cùng loại (`category_reports`, cần ≥ 5 báo cáo);
+  - dữ liệu: `green/data/reference_stage_shares.json`, 438 mẫu đọc từ PDF ngày 12/12/2026;
+  - `stage_shares.json` (giả định) chỉ còn là phương án dự phòng.
+  Chi tiết: [research/stage-shares-from-reports.md](research/stage-shares-from-reports.md).
 - Dataset nhóm: `data/co2-catalogue/danh_sach_10000_san_pham_co2.csv` (bản xuất Google Sheet; 7.406 có số). 8.550 dòng Amazon là số do mô hình tính → **không** dùng làm mẫu. (Script chép link vào kho cũ, `enrich_seed_from_dataset.py`, đã bỏ cùng kho 1.450.)
 - `green/focus.py` + `green_score.py` (GreenScore 0–100 kiểu cũ) vẫn dùng ở endpoint `/assistant` cũ.
 
@@ -304,7 +310,7 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 ## 9. Test (không cần Docker)
 | Lệnh | Số test |
 |---|---|
-| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py tests/test_display_name.py tests/test_fresh_stack.py tests/test_drop_products.py tests/test_product_spec.py tests/test_rebuild_image_index.py tests/test_build_marqo_image_index.py tests/test_manufacturer_matches.py` (công cụ Marqo cần Pillow) | 139 |
+| `etl-worker`: `pytest tests/test_exact_match.py tests/test_fallback.py tests/test_green.py tests/test_explain.py tests/test_rating_null.py tests/test_clean_db.py tests/test_display_name.py tests/test_fresh_stack.py tests/test_drop_products.py tests/test_product_spec.py tests/test_rebuild_image_index.py tests/test_build_marqo_image_index.py tests/test_manufacturer_matches.py` (công cụ Marqo cần Pillow) | 142 |
 | Toàn hệ thống (Docker đang chạy): `python scripts/demo/smoke_e2e.py` | 18 bước |
 | `ranking_system`: `pytest test_rrf.py test_evaluation.py test_hybrid.py test_image_search.py test_image_eval.py test_image_backbone_eval.py test_t18_eval.py test_text_embedding_eval.py test_marqo_search.py` (đánh giá ngoại tuyến + chế độ hybrid + tìm bằng ảnh + so sánh backbone ảnh + đo tìm chữ T18 + đánh giá embedding chữ + tìm ảnh Marqo, không cần catboost/khóa API; cần `search_query.py` của db-search trên PYTHONPATH, scikit-learn, faiss, Pillow) | 150 |
 | Stack staging tách biệt web thật: `python -m pytest -q scripts/tests` (cần pyyaml) | 33 |

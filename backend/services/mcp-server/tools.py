@@ -345,7 +345,10 @@ async def get_product_co2(api: Api, product_id: str) -> ToolOutput:
     stages = lifecycle.get("stages") or []
     if stages:
         parts = ", ".join(f"{s.get('label_vi')} {vn_number(s.get('kg'))} kg ({vn_number(s.get('pct'), 0)} %)" for s in stages)
-        basis = " (tỷ lệ điển hình, giả định)" if lifecycle.get("basis") == "typical_share" else ""
+        basis = {"typical_share": " (tỷ lệ điển hình, giả định)",
+                 "manufacturer_report": " (tỷ lệ theo báo cáo của hãng)",
+                 "category_reports": f" (tỷ lệ ước tính: trung vị {lifecycle.get('reports_n')} báo cáo hãng cùng loại)",
+                 }.get(lifecycle.get("basis"), "")
         lines.append(f"Vòng đời{basis}: {parts}.")
     if card.get("co2e_confidence") is not None:
         lines.append(f"Độ tin cậy: {vn_number(card['co2e_confidence'], 2)}.")
