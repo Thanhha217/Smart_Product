@@ -54,9 +54,9 @@ Thứ tự, dừng ở bước đầu ra số (`co2e_source` · `co2e_confidence
 - **Hiển thị**: `green/explain.py` (công thức thế số, dựng lại được cho dòng cũ với formula/eeio) + `green/lifecycle.py` (formula → tách đúng, vận chuyển = khối lượng × km × hệ số; nguồn khác → tỷ lệ điển hình `green/data/stage_shares.json`, nhãn "giả định"). Tổng luôn = `co2e_kg` (YC-5).
 - Kho mẫu tham chiếu: `etl-worker/data/seed/carbon_reference.json` — **568 mẫu**, chỉ 6 loại hàng (laptop 228, màn hình 136, điện thoại 97, máy tính bảng 62, đồng hồ 35, tai nghe 10), mỗi số đã đối chiếu với tài liệu hãng (`verification`): 118 do partner thu (12/2026) + 450 mẫu cũ đã mở báo cáo. **Chỉ là bảng tra cho chuỗi tính (B1/B2/B3b), không hiện như hàng bán.** Seeder nạp lại khi nội dung đổi (hash). Kho cũ 1.450 dòng (gồm số chưa đối chiếu) đã bỏ ngày 12/12/2026; xem lại ở commit 428a96b.
 - Chia giai đoạn vòng đời (`green/lifecycle.py`):
-  - sản phẩm mang số hãng: dùng tỷ lệ in trong chính báo cáo đó (`manufacturer_report`, 55/98 sản phẩm);
+  - sản phẩm mang số hãng: dùng tỷ lệ in trong chính báo cáo đó (`manufacturer_report`, 75/98 sản phẩm);
   - sản phẩm khác: dùng trung vị báo cáo hãng cùng loại (`category_reports`, cần ≥ 5 báo cáo);
-  - dữ liệu: `green/data/reference_stage_shares.json`, 438 mẫu đọc từ PDF ngày 12/12/2026;
+  - dữ liệu: `green/data/reference_stage_shares.json`, 448 mẫu đọc từ PDF ngày 12/12/2026;
   - `stage_shares.json` (giả định) chỉ còn là phương án dự phòng.
   Chi tiết: [research/stage-shares-from-reports.md](research/stage-shares-from-reports.md).
 - Dataset nhóm: `data/co2-catalogue/danh_sach_10000_san_pham_co2.csv` (bản xuất Google Sheet; 7.406 có số). 8.550 dòng Amazon là số do mô hình tính → **không** dùng làm mẫu. (Script chép link vào kho cũ, `enrich_seed_from_dataset.py`, đã bỏ cùng kho 1.450.)
