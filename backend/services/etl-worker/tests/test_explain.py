@@ -5,6 +5,7 @@ import pytest
 
 from green import fallback
 from green.explain import build_formula, explain, vn
+from green import lifecycle
 from green.lifecycle import STAGES, decompose, guess_origin, route
 
 
@@ -66,8 +67,11 @@ def test_eeio_rebuilt_and_split_has_no_use_phase():
     assert next(s for s in out["lifecycle"]["stages"] if s["key"] == "use")["kg"] == 0
 
 
-def test_typical_share_keeps_total_and_order():
+def test_typical_share_keeps_total_and_order(monkeypatch):
+    monkeypatch.setattr(lifecycle, "_reports", lambda: {})
+    lifecycle.category_split.cache_clear()
     lc = decompose(147.0, "manufacturer", "laptop", None, "Apple MacBook Air M2")
+    lifecycle.category_split.cache_clear()
     assert lc["basis"] == "typical_share"
     assert [s["key"] for s in lc["stages"]] == list(STAGES)
     assert sum(s["kg"] for s in lc["stages"]) == pytest.approx(147.0, abs=0.05)
@@ -86,3 +90,49 @@ def test_route_uses_brand_and_mass():
     heavy = route("refrigerator", "Tủ lạnh Panasonic 322 lít")
     light = route("smartphone", "iPhone 15")
     assert heavy["kg"] > light["kg"] > 0
+
+
+def _fake_reports(n_laptops=5):
+    rows = {f"Laptop {i}": {"materials_production": 70.0 + i, "transport": 5.0, "use": 24.0 - i, "end_of_life": 1.0,
+                            "category": "laptop", "source_url": f"https://example.test/{i}.pdf", "page": 1,
+                            "printed": "Manufacturing ..."} for i in range(n_laptops)}
+    rows["Phone A"] = {"materials_production": 80.0, "transport": 4.0, "use": 15.0, "end_of_life": 1.0,
+                       "category": "smartphone", "source_url": "https://example.test/p.pdf", "page": 2, "printed": "..."}
+    return rows
+
+
+def test_manufacturer_figure_uses_its_own_report_split(monkeypatch):
+    monkeypatch.setattr(lifecycle, "_reports", lambda: _fake_reports())
+    lifecycle.category_split.cache_clear()
+    lc = decompose(200.0, "manufacturer", "smartphone", {"reference": "Phone A"}, "Phone A 128GB")
+    assert lc["basis"] == "manufacturer_report"
+    assert [s["pct"] for s in lc["stages"]] == [80.0, 4.0, 15.0, 1.0]
+    assert sum(s["kg"] for s in lc["stages"]) == pytest.approx(200.0, abs=0.05)
+    assert lc["report"]["page"] == 2 and lc["report"]["source_url"].endswith("p.pdf")
+    assert "trang 2" in lc["note_vi"]
+    lifecycle.category_split.cache_clear()
+
+
+def test_other_figures_use_the_category_median_of_reports(monkeypatch):
+    monkeypatch.setattr(lifecycle, "_reports", lambda: _fake_reports())
+    lifecycle.category_split.cache_clear()
+    lc = decompose(300.0, "neighbor_average", "gaming_laptop", None, "Laptop X")   # alias of laptop
+    assert lc["basis"] == "category_reports" and lc["reports_n"] == 5
+    pct = {s["key"]: s["pct"] for s in lc["stages"]}
+    assert pct == {"materials_production": 72.0, "transport": 5.0, "use": 22.0, "end_of_life": 1.0}
+    assert sum(s["kg"] for s in lc["stages"]) == pytest.approx(300.0, abs=0.05)
+    # a manufacturer figure whose report prints no split falls back to the category median
+    assert decompose(300.0, "manufacturer", "laptop", {"reference": "Unknown"}, "x")["basis"] == "category_reports"
+    # fewer than MIN_REPORTS reports in the category -> the assumed typical shares, flagged
+    assert decompose(100.0, "category_model", "smartphone", None, "Phone B")["basis"] == "typical_share"
+    lifecycle.category_split.cache_clear()
+
+
+def test_shipped_report_splits_are_consistent():
+    from data.seed.carbon_seeder import load_rows
+    names = {r["name"] for r in load_rows()}
+    for name, row in lifecycle._reports().items():
+        assert name in names, name
+        assert sum(row[k] for k in STAGES) == pytest.approx(100.0, abs=0.05), name
+        assert all(row[k] >= 0 for k in STAGES), name
+        assert row["source_url"].startswith("http") and row["page"], name

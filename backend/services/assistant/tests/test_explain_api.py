@@ -41,11 +41,16 @@ def test_every_topic_answers(topic):
 def test_llm_answer_with_invented_number_is_trimmed(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test")
     calls = []
+    # a number the facts cannot justify (the checker also accepts x100 and /1000 forms of every fact)
+    co2 = main.pages.product_co2(BY_ID["1"])
+    facts = explain_api.build_facts(co2, dict(STATS), None, "vi")
+    facts_allowed = explain_api._allowed(facts, None, "", explain_api.rule_based("factory", facts, "vi", None))
+    invented = next(n for n in range(613, 10000, 7) if not explain_api._number_ok(str(n), facts_allowed))
 
     def fake_call(system, user, schema, **kw):
         calls.append(user)
         return {"title": "Sản xuất", "answer": "Máy này phát thải 332,6 kg CO₂e. Riêng nhà máy thải 999 kg.",
-                "bullets": ["Trung vị của loại là 300 kg.", "Giảm 77 phần trăm nếu tái chế."],
+                "bullets": ["Trung vị của loại là 300 kg.", f"Tái chế giảm được {invented} kg."],
                 "follow_ups": ["Vì sao?"]}
     body = explain_api.explain(main.pages.product_co2(BY_ID["1"]), dict(STATS), None, "factory", None, "vi", None,
                                call=fake_call)

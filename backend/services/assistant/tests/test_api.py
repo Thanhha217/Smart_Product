@@ -95,7 +95,8 @@ def test_product_co2_formula_and_lifecycle():
     body = r.json()
     assert body["formula"]["method"] == "category_model"
     assert body["formula"]["steps"][-1]["value_kg"] == pytest.approx(255 * (15.6 / 14) ** 0.53, abs=0.1)
-    assert body["lifecycle"]["basis"] == "typical_share"
+    # the split comes from the median of the manufacturer reports of the category (12/2026)
+    assert body["lifecycle"]["basis"] == "category_reports" and body["lifecycle"]["reports_n"] >= 5
     assert client.get("/api/products/999/co2").status_code == 404
     assert client.get("/api/products/abc/co2").status_code == 400
 

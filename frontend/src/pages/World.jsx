@@ -317,7 +317,7 @@ function WorldView({ productId }) {
   const stageValue = (key) => (simStages[key] === null || simStages[key] === undefined
     ? (share[key] === undefined ? null : `${formatNum(share[key], lang, 0)}%`)
     : `${formatKg(simStages[key], lang)} kg`);
-  const stageNote = lc.measured ? null : L3("ước tính", "estimate");
+  const stageNote = lc.measured ? null : lc.reported ? L3("theo báo cáo hãng", "from the maker's report") : L3("ước tính", "estimate");
   const TOPIC_SCENE = { materials: "mine", factory: "factory", transport: sceneFor("transport", sc), use: "home", grid: sceneFor("grid", sc), end_of_life: "recycle", wefe: "city_wefe" };
   const imageFor = (t) => (TOPIC_SCENE[t] ? art[TOPIC_SCENE[t]] || null : null);
 
