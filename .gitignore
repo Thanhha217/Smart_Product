@@ -18,3 +18,36 @@ airflow/scrapers/logs/
 
 # model weights mounted read-only into clip-provider / etl-worker (CARBONSENSE_MODELS_DIR)
 /models/
+
+# Images / media from evaluations and screenshots (masks, screenshots, videos): kept on the
+# machine that made them, not pushed. Already tracked charts stay tracked.
+data/**/*.png
+data/**/*.jpg
+data/**/*.jpeg
+data/**/*.webp
+data/**/*.gif
+data/**/*.avif
+data/**/*.bmp
+data/**/*.tif
+data/**/*.tiff
+data/**/*.mp4
+data/**/*.webm
+data/**/*.mov
+data/**/*.mkv
+data/**/*.mp3
+data/**/*.wav
+docs/research/data/**/*.png
+docs/research/data/**/*.jpg
+docs/research/data/**/*.jpeg
+docs/research/data/**/*.webp
+docs/research/data/**/*.gif
+docs/research/data/**/*.avif
+docs/research/data/**/*.bmp
+docs/research/data/**/*.tif
+docs/research/data/**/*.tiff
+docs/research/data/**/*.mp4
+docs/research/data/**/*.webm
+docs/research/data/**/*.mov
+docs/research/data/**/*.mkv
+docs/research/data/**/*.mp3
+docs/research/data/**/*.wav
