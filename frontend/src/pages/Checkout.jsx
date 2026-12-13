@@ -78,6 +78,7 @@ export default function Checkout() {
       </header>
       <TestModeNote />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+        <div className="flex flex-col gap-5 min-w-0">
         <section className="rounded-2xl bg-white border border-[#ebe6d8] p-5" aria-label={st("checkout.review")}>
           <ul className="flex flex-col divide-y divide-[#efece2]">
             {items.map(({ product, quantity }) => {
@@ -93,6 +94,7 @@ export default function Checkout() {
           <Link to="/cart" className="mt-3 inline-block text-[15px] font-medium text-[#1F5D3A] underline">{st("checkout.backToCart")}</Link>
         </section>
         {!blocked && <OffsetChoice quote={quote} checked={withOffset} onChange={setWithOffset} />}
+        </div>
         <CartSummary totals={totals} showCheckout={false}>
           {offsetOn && quote.data.priced && (
             <p className="flex justify-between gap-2 text-[15px]"><span>{st("offset.title")}</span><span className="font-semibold">+{formatPrice(quote.data.amount_vnd, lang)}</span></p>
