@@ -47,7 +47,7 @@ def test_matching_price_then_time_at_resting_price():
     assert r["order"]["status"] == "filled"
     assert x.wallet(s, C)["balance_kg"] == 50.0
     assert x.wallet(s, A)["balance_kg"] == 80.0 and x.wallet(s, A)["reserved_kg"] == 10.0
-    assert x.book(s)["asks"] == [{"price_vnd_per_kg": 900, "amount_kg": 10.0}]
+    assert x.book(s)["asks"] == [{"price_vnd_per_kg": 900, "amount_kg": 10.0, "cum_kg": 10.0}]
     assert x.book(s)["last_price_vnd_per_kg"] == 900
     assert carbon_registry.verify(s.registry_entries())["ok"]
 
@@ -119,3 +119,42 @@ def test_old_entries_keep_their_hash():
     _funded(s, A)
     entries = s.registry_entries()
     assert carbon_registry.entry_type(entries[0]) == "retire_on_confirm" and carbon_registry.verify(entries)["ok"]
+
+
+def test_market_has_no_figures_without_trades():
+    m = x.market(MemoryStore(), "1h", now=2_000_000_000)
+    assert m["last_price_vnd_per_kg"] is None and m["change_24h_pct"] is None and m["high_24h"] is None
+    assert m["candles"] == [] and m["volume_24h_kg"] == 0.0 and m["trades_total"] == 0 and m["simulated"]
+
+
+def test_market_ticker_and_candles_come_from_the_trades(monkeypatch):
+    s = MemoryStore()
+    _funded(s, A, 100.0)
+    clock = {"t": ""}
+    monkeypatch.setattr(x, "now_iso", lambda: clock["t"])
+    for at, price in (("2026-12-12T10:00:00+00:00", 1000), ("2026-12-13T09:10:00+00:00", 1200),
+                      ("2026-12-13T09:40:00+00:00", 900), ("2026-12-13T10:05:00+00:00", 1100)):
+        clock["t"] = at
+        x.place_order(s, A, "sell", 1, price)
+        x.place_order(s, B, "buy", 1, price)
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-13T10:30:00+00:00").timestamp()
+    m = x.market(s, "1h", now=now)
+    assert m["last_price_vnd_per_kg"] == 1100 and m["change_24h_pct"] == 10.0      # vs 1000 more than 24 h ago
+    assert (m["high_24h"], m["low_24h"], m["volume_24h_kg"], m["trades_24h"]) == (1200, 900, 3.0, 3)
+    assert [(c["start"][11:16], c["open"], c["high"], c["low"], c["close"], c["trades"]) for c in m["candles"]] == [
+        ("10:00", 1000, 1000, 1000, 1000, 1), ("09:00", 1200, 1200, 900, 900, 2), ("10:00", 1100, 1100, 1100, 1100, 1)]
+    assert len(x.market(s, "1d", now=now)["candles"]) == 2
+    with pytest.raises(x.ExchangeError):
+        x.market(s, "7m")
+
+
+def test_book_levels_carry_a_running_total_for_depth():
+    s = MemoryStore()
+    _funded(s, A, 100.0)
+    x.place_order(s, A, "sell", 2, 900)
+    x.place_order(s, A, "sell", 3, 800)
+    x.place_order(s, B, "buy", 1, 500)
+    b = x.book(s)
+    assert [(r["price_vnd_per_kg"], r["cum_kg"]) for r in b["asks"]] == [(800, 3.0), (900, 5.0)]
+    assert b["bids"] == [{"price_vnd_per_kg": 500, "amount_kg": 1.0, "cum_kg": 1.0}]

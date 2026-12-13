@@ -3,7 +3,8 @@
 Postgres (tables assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim)
 when POSTGRES_URL is set, otherwise an in-memory store (tests, quick demos).
 Only technical data is kept: the question, the page JSON, timings, order lines.
-No personal data, no payment data.
+No payment data.  Test sign-in (sim_auth.py) keeps a keyed hash of the phone number and a masked
+number (0912***678), never the number itself.
 """
 from __future__ import annotations
 
@@ -28,6 +29,12 @@ class Store(Protocol):
     def registry_entries(self) -> list[dict[str, Any]]: ...
     def save_exchange_order(self, order: dict[str, Any]) -> None: ...
     def exchange_orders(self) -> list[dict[str, Any]]: ...
+    def sim_secret(self, name: str, make: Callable[[], str]) -> str: ...
+    def sim_save_account(self, account: dict[str, Any]) -> None: ...
+    def sim_get_account(self, account_id: str) -> dict[str, Any] | None: ...
+    def sim_save_session(self, session: dict[str, Any]) -> None: ...
+    def sim_get_session(self, token_hash: str) -> dict[str, Any] | None: ...
+    def sim_delete_session(self, token_hash: str) -> None: ...
 
 
 class MemoryStore:
@@ -36,6 +43,9 @@ class MemoryStore:
         self._orders: dict[str, dict] = {}
         self._registry: list[dict] = []
         self._xorders: dict[str, dict] = {}
+        self._secrets: dict[str, str] = {}
+        self._accounts: dict[str, dict] = {}
+        self._sessions: dict[str, dict] = {}
         self._lock = threading.Lock()
 
     def save_page(self, page):
@@ -70,6 +80,30 @@ class MemoryStore:
 
     def exchange_orders(self):
         return [json.loads(json.dumps(o)) for o in self._xorders.values()]
+
+    def sim_secret(self, name, make):
+        with self._lock:
+            return self._secrets.setdefault(name, make())
+
+    def sim_save_account(self, account):
+        with self._lock:
+            self._accounts.setdefault(account["id"], dict(account))
+
+    def sim_get_account(self, account_id):
+        a = self._accounts.get(account_id)
+        return dict(a) if a else None
+
+    def sim_save_session(self, session):
+        with self._lock:
+            self._sessions[session["token_hash"]] = dict(session)
+
+    def sim_get_session(self, token_hash):
+        s = self._sessions.get(token_hash)
+        return dict(s) if s else None
+
+    def sim_delete_session(self, token_hash):
+        with self._lock:
+            self._sessions.pop(token_hash, None)
 
 
 def _tables():
@@ -120,7 +154,19 @@ def _tables():
         Column("side", String(4)), Column("status", String(16), index=True),
         Column("created_at", DateTime(timezone=True)), Column("payload", Text),
     )
-    return _meta, assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim, sim_exchange_order
+    sim_secret = Table("sim_secret", _meta, Column("name", String(64), primary_key=True), Column("value", Text))
+    sim_account = Table(
+        "sim_account", _meta,
+        Column("id", String(16), primary_key=True), Column("phone_masked", String(16)),
+        Column("created_at", DateTime(timezone=True)),
+    )
+    sim_session = Table(
+        "sim_session", _meta,
+        Column("token_hash", String(64), primary_key=True), Column("account_id", String(16), index=True),
+        Column("created_at", DateTime(timezone=True)), Column("expires_at", DateTime(timezone=True)),
+    )
+    return (_meta, assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim,
+            sim_exchange_order, sim_secret, sim_account, sim_session)
 
 
 def _dt(value: str | None):
@@ -131,7 +177,8 @@ class SqlStore:
     def __init__(self, url: str) -> None:
         from sqlalchemy import create_engine
 
-        meta, self.page_t, self.order_t, self.item_t, self.event_t, self.registry_t, self.xorder_t = _tables()
+        (meta, self.page_t, self.order_t, self.item_t, self.event_t, self.registry_t, self.xorder_t,
+         self.secret_t, self.account_t, self.session_t) = _tables()
         if url.startswith("postgresql://"):   # SQLAlchemy 2.1 would pick psycopg 3; the image ships psycopg2
             url = "postgresql+psycopg2://" + url[len("postgresql://"):]
         self.engine = create_engine(url, pool_pre_ping=True)
@@ -241,6 +288,66 @@ class SqlStore:
         with self.engine.connect() as conn:
             rows = conn.execute(select(self.xorder_t.c.payload).order_by(self.xorder_t.c.created_at)).all()
         return [json.loads(r[0]) for r in rows]
+
+    def sim_secret(self, name, make):
+        from sqlalchemy import insert, select
+        from sqlalchemy.exc import IntegrityError
+
+        t = self.secret_t
+        for _ in range(2):   # two processes making it at once: the second reads the first one's value
+            with self.engine.connect() as conn:
+                row = conn.execute(select(t.c.value).where(t.c.name == name)).first()
+            if row:
+                return row[0]
+            try:
+                with self.engine.begin() as conn:
+                    conn.execute(insert(t).values(name=name, value=make()))
+            except IntegrityError:
+                continue
+        with self.engine.connect() as conn:
+            return conn.execute(select(t.c.value).where(t.c.name == name)).scalar_one()
+
+    def sim_save_account(self, account):
+        from sqlalchemy import insert, select
+
+        t = self.account_t
+        with self.engine.begin() as conn:
+            if not conn.execute(select(t.c.id).where(t.c.id == account["id"])).first():
+                conn.execute(insert(t).values(id=account["id"], phone_masked=account["phone_masked"],
+                                              created_at=_dt(account["created_at"])))
+
+    def sim_get_account(self, account_id):
+        from sqlalchemy import select
+
+        t = self.account_t
+        with self.engine.connect() as conn:
+            row = conn.execute(select(t.c.id, t.c.phone_masked).where(t.c.id == account_id)).first()
+        return {"id": row[0], "phone_masked": row[1]} if row else None
+
+    def sim_save_session(self, session):
+        from sqlalchemy import insert
+
+        with self.engine.begin() as conn:
+            conn.execute(insert(self.session_t).values(
+                token_hash=session["token_hash"], account_id=session["account_id"],
+                created_at=_dt(session["created_at"]), expires_at=_dt(session["expires_at"])))
+
+    def sim_get_session(self, token_hash):
+        from sqlalchemy import select
+
+        t = self.session_t
+        with self.engine.connect() as conn:
+            row = conn.execute(select(t.c.account_id, t.c.expires_at).where(t.c.token_hash == token_hash)).first()
+        if not row:
+            return None
+        exp = row[1] if row[1].tzinfo else row[1].replace(tzinfo=timezone.utc)
+        return {"token_hash": token_hash, "account_id": row[0], "expires_at": exp.isoformat(timespec="seconds")}
+
+    def sim_delete_session(self, token_hash):
+        from sqlalchemy import delete
+
+        with self.engine.begin() as conn:
+            conn.execute(delete(self.session_t).where(self.session_t.c.token_hash == token_hash))
 
 
 def make_store() -> Store:

@@ -283,29 +283,94 @@ def _exchange(fn):
         return _error(e.status, e.code, e.message)
 
 
+def _trader(secret: str | None, session: str | None):
+    """Signed-in account (X-Sim-Session) first, else this browser's anonymous wallet (X-Sim-Trader).
+    A session header that is no longer valid is an error, not a silent switch to another wallet."""
+    import sim_auth
+    import sim_exchange
+    if session:
+        acct = sim_auth.account_for(store, session)
+        if acct is None:
+            raise sim_exchange.ExchangeError("session_expired", "Sign in again", 401)
+        return sim_exchange.WalletId(acct["id"])
+    return secret
+
+
+class PhoneRequest(BaseModel):
+    phone: str = Field(max_length=20)
+
+
+class VerifyRequest(BaseModel):
+    phone: str = Field(max_length=20)
+    code: str = Field(max_length=10)
+
+
+def _auth(fn):
+    import sim_auth
+    try:
+        return fn(sim_auth)
+    except sim_auth.AuthError as e:
+        return JSONResponse(status_code=e.status, content={"error": {"code": e.code, "message": e.message, **e.extra}})
+
+
+@app.post("/api/sim-auth/request-code")
+def sim_auth_request(req: PhoneRequest):
+    """Test mode: no SMS is sent; the code comes back in the answer and is shown on the screen."""
+    return _auth(lambda a: a.request_code(store, req.phone))
+
+
+@app.post("/api/sim-auth/verify")
+def sim_auth_verify(req: VerifyRequest):
+    return _auth(lambda a: a.verify_code(store, req.phone, req.code))
+
+
+@app.get("/api/sim-auth/me")
+def sim_auth_me(x_sim_session: str | None = Header(default=None)):
+    import sim_auth
+    acct = sim_auth.account_for(store, x_sim_session)
+    if acct is None:
+        return _error(401, "not_signed_in", "Not signed in")
+    return {"account": acct, "mode": sim_auth.MODE}
+
+
+@app.post("/api/sim-auth/logout")
+def sim_auth_logout(x_sim_session: str | None = Header(default=None)):
+    import sim_auth
+    sim_auth.sign_out(store, x_sim_session)
+    return {"ok": True}
+
+
+@app.get("/api/sim-exchange/market")
+def sim_exchange_market(interval: str = "1h"):
+    return _exchange(lambda x: x.market(store, interval))
+
+
 @app.get("/api/sim-exchange/book")
 def sim_exchange_book():
     return _exchange(lambda x: x.book(store))
 
 
 @app.get("/api/sim-exchange/wallet")
-def sim_exchange_wallet(x_sim_trader: str | None = Header(default=None)):
-    return _exchange(lambda x: x.wallet(store, x_sim_trader))
+def sim_exchange_wallet(x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None)):
+    return _exchange(lambda x: x.wallet(store, _trader(x_sim_trader, x_sim_session)))
 
 
 @app.post("/api/sim-exchange/orders")
-def sim_exchange_place(req: ExchangeOrderRequest, x_sim_trader: str | None = Header(default=None)):
-    return _exchange(lambda x: x.place_order(store, x_sim_trader, req.side, req.amount_kg, req.price_vnd_per_kg))
+def sim_exchange_place(req: ExchangeOrderRequest, x_sim_trader: str | None = Header(default=None),
+                       x_sim_session: str | None = Header(default=None)):
+    return _exchange(lambda x: x.place_order(store, _trader(x_sim_trader, x_sim_session), req.side, req.amount_kg, req.price_vnd_per_kg))
 
 
 @app.post("/api/sim-exchange/orders/{xorder_id}/cancel")
-def sim_exchange_cancel(xorder_id: str, x_sim_trader: str | None = Header(default=None)):
-    return _exchange(lambda x: x.cancel_order(store, x_sim_trader, xorder_id))
+def sim_exchange_cancel(xorder_id: str, x_sim_trader: str | None = Header(default=None),
+                        x_sim_session: str | None = Header(default=None)):
+    return _exchange(lambda x: x.cancel_order(store, _trader(x_sim_trader, x_sim_session), xorder_id))
 
 
 @app.post("/api/sim-exchange/retire")
-def sim_exchange_retire(req: RetireRequest, x_sim_trader: str | None = Header(default=None)):
-    return _exchange(lambda x: x.retire(store, x_sim_trader, req.amount_kg, req.order_id))
+def sim_exchange_retire(req: RetireRequest, x_sim_trader: str | None = Header(default=None),
+                        x_sim_session: str | None = Header(default=None)):
+    return _exchange(lambda x: x.retire(store, _trader(x_sim_trader, x_sim_session), req.amount_kg, req.order_id))
 
 
 @app.post("/api/orders/test/offset-quote")
@@ -330,9 +395,12 @@ def get_test_order(order_id: str):
 
 @app.post("/api/orders/test/{order_id}/confirm")
 def confirm_test_order(order_id: str, x_confirm_source: str | None = Header(default=None),
-                       x_sim_trader: str | None = Header(default=None)):
+                       x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None)):
+    import sim_exchange
     try:
-        return orders.confirm_order(store, order_id, x_confirm_source, x_sim_trader)
+        return orders.confirm_order(store, order_id, x_confirm_source, _trader(x_sim_trader, x_sim_session))
+    except sim_exchange.ExchangeError as e:
+        return _error(e.status, e.code, e.message)
     except orders.OrderError as e:
         return _error(e.status, e.code, e.message)
 
