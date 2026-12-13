@@ -67,9 +67,13 @@ function Entry({ serial }) {
     <section className="rounded-2xl bg-white border border-[#ebe6d8] p-5 flex flex-col gap-3">
       <h2 className="text-[18px] font-semibold break-all">{st("registry.entryTitle", { serial: e.serial })}</h2>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[14.5px]">
-        <dt className="text-[#6b7280]">{st("registry.col.date")}</dt><dd>{formatDate(e.retired_at, lang, true) || e.retired_at}</dd>
+        <dt className="text-[#6b7280]">{st("registry.col.type")}</dt><dd>{st(`registry.type.${e.type || "retire_on_confirm"}`)}</dd>
+        <dt className="text-[#6b7280]">{st("registry.col.date")}</dt><dd>{formatDate(e.at || e.retired_at, lang, true) || e.at || e.retired_at}</dd>
         <dt className="text-[#6b7280]">{st("registry.col.kg")}</dt><dd className="font-semibold text-[#1F5D3A]">{formatKg(e.co2e_kg, lang)}</dd>
-        <dt className="text-[#6b7280]">{st("registry.col.order")}</dt><dd className="break-all"><Link to={`/orders/${encodeURIComponent(e.order_id)}`} className="underline">{e.order_id}</Link></dd>
+        {e.price_vnd_per_kg ? <><dt className="text-[#6b7280]">{st("xch.price")}</dt><dd>{formatKg(e.price_vnd_per_kg, lang)} {st("xch.col.price")}</dd></> : null}
+        {e.from ? <><dt className="text-[#6b7280]">{st("registry.from")}</dt><dd className="font-mono text-[12.5px]">{e.from}</dd></> : null}
+        {e.to ? <><dt className="text-[#6b7280]">{st("registry.to")}</dt><dd className="font-mono text-[12.5px]">{e.to}</dd></> : null}
+        {e.order_id ? <><dt className="text-[#6b7280]">{st("registry.col.order")}</dt><dd className="break-all"><Link to={`/orders/${encodeURIComponent(e.order_id)}`} className="underline">{e.order_id}</Link></dd></> : null}
         <dt className="text-[#6b7280]">{st("registry.col.hash")}</dt><dd className="font-mono text-[12.5px] break-all">{e.hash}</dd>
         <dt className="text-[#6b7280]">{st("registry.prevHash")}</dt><dd className="font-mono text-[12.5px] break-all">{e.prev_hash}</dd>
         <dt className="text-[#6b7280]">{st("registry.chain")}</dt><dd><ChainStatus verify={e.verify} /></dd>
@@ -122,15 +126,16 @@ function Listing() {
         <div className="overflow-x-auto rounded-2xl bg-white border border-[#ebe6d8]">
           <table className="w-full text-[14.5px]">
             <thead className="text-left text-[#6b7280]">
-              <tr>{["serial", "date", "kg", "order", "hash"].map((c) => <th key={c} className="px-4 py-2 font-medium">{st(`registry.col.${c}`)}</th>)}</tr>
+              <tr>{["serial", "type", "date", "kg", "order", "hash"].map((c) => <th key={c} className="px-4 py-2 font-medium">{st(`registry.col.${c}`)}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-[#efece2]">
               {items.map((e) => (
                 <tr key={e.serial}>
                   <td className="px-4 py-2"><Link to={`/carbon-registry/${encodeURIComponent(e.serial)}`} className="underline font-medium">{e.serial}</Link></td>
-                  <td className="px-4 py-2 whitespace-nowrap">{formatDate(e.retired_at, lang, true) || e.retired_at}</td>
+                  <td className="px-4 py-2 whitespace-nowrap">{st(`registry.type.${e.type || "retire_on_confirm"}`)}</td>
+                  <td className="px-4 py-2 whitespace-nowrap">{formatDate(e.at || e.retired_at, lang, true) || e.at || e.retired_at}</td>
                   <td className="px-4 py-2">{formatKg(e.co2e_kg, lang)}</td>
-                  <td className="px-4 py-2"><Link to={`/orders/${encodeURIComponent(e.order_id)}`} className="underline">{String(e.order_id).slice(0, 8)}</Link></td>
+                  <td className="px-4 py-2">{e.order_id ? <Link to={`/orders/${encodeURIComponent(e.order_id)}`} className="underline">{String(e.order_id).slice(0, 8)}</Link> : "–"}</td>
                   <td className="px-4 py-2 font-mono text-[12.5px]">{short(e.hash)}</td>
                 </tr>
               ))}

@@ -399,6 +399,22 @@ export async function getCarbonRegistry() {
   return { kind: "simulated", entries: 0, retired_co2e_kg: 0, verify: { ok: true, checked: 0, broken_seq: null }, items: [] };
 }
 
+// Fixture mode has no exchange: an empty book and an empty wallet, and every action is refused.
+export async function getSimBook() {
+  await delay();
+  return { bids: [], asks: [], trades: [], last_price_vnd_per_kg: null, simulated: true };
+}
+
+export async function getSimWallet() {
+  await delay();
+  return { trader: "mock", balance_kg: 0, reserved_kg: 0, available_kg: 0, open_orders: [], history: [], simulated: true };
+}
+
+export async function simUnavailable() {
+  await delay();
+  throw Object.assign(new Error("Not available in fixture mode"), { status: 503, code: "mock_unavailable" });
+}
+
 export async function getCarbonRegistryEntry() {
   await delay();
   throw Object.assign(new Error("Not found"), { status: 404, code: "registry_entry_not_found" });

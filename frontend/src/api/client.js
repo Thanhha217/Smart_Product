@@ -1,6 +1,7 @@
 // Single entry point for every backend call (docs/demo/api-contract.md).
 // Set VITE_MOCK_API=1 to serve fixtures from ./mock.js instead (demo without backend).
 import { GATEWAY_URL } from "../pages/utils/consts";
+import { getTraderSecret } from "../lib/simTrader";
 import * as mock from "./mock";
 
 export const MOCK_API = import.meta.env.VITE_MOCK_API === "1";
@@ -131,6 +132,22 @@ export const api = {
     MOCK_API ? mock.getCarbonRegistry() : request("GET", `/api/carbon-registry?limit=${encodeURIComponent(limit)}`),
   getCarbonRegistryEntry: (serial) =>
     MOCK_API ? mock.getCarbonRegistryEntry(serial) : request("GET", `/api/carbon-registry/${encodeURIComponent(serial)}`),
+  // Simulated carbon credit exchange: this browser's wallet secret goes in X-Sim-Trader
+  getSimBook: () => (MOCK_API ? mock.getSimBook() : request("GET", "/api/sim-exchange/book")),
+  getSimWallet: () =>
+    MOCK_API ? mock.getSimWallet() : request("GET", "/api/sim-exchange/wallet", { headers: { "X-Sim-Trader": getTraderSecret() } }),
+  placeSimOrder: ({ side, amount_kg, price_vnd_per_kg }) =>
+    MOCK_API
+      ? mock.simUnavailable()
+      : request("POST", "/api/sim-exchange/orders", { body: { side, amount_kg, price_vnd_per_kg }, headers: { "X-Sim-Trader": getTraderSecret() } }),
+  cancelSimOrder: (id) =>
+    MOCK_API
+      ? mock.simUnavailable()
+      : request("POST", `/api/sim-exchange/orders/${encodeURIComponent(id)}/cancel`, { body: {}, headers: { "X-Sim-Trader": getTraderSecret() } }),
+  retireSimUnits: ({ amount_kg, order_id = null }) =>
+    MOCK_API
+      ? mock.simUnavailable()
+      : request("POST", "/api/sim-exchange/retire", { body: { amount_kg, order_id }, headers: { "X-Sim-Trader": getTraderSecret() } }),
   // Simulated carbon offset for these items (nothing saved or charged); the server holds the sourced numbers.
   quoteCarbonOffset: (items) =>
     MOCK_API ? mock.quoteCarbonOffset(items) : request("POST", "/api/orders/test/offset-quote", { body: { items } }),
@@ -141,7 +158,7 @@ export const api = {
       ? mock.confirmTestOrder(id)
       : request("POST", `/api/orders/test/${encodeURIComponent(id)}/confirm`, {
           body: {},
-          headers: { "X-Confirm-Source": "web-ui" },
+          headers: { "X-Confirm-Source": "web-ui", "X-Sim-Trader": getTraderSecret() },
         }),
   cancelTestOrder: (id) =>
     MOCK_API ? mock.cancelTestOrder(id) : request("POST", `/api/orders/test/${encodeURIComponent(id)}/cancel`, { body: {} }),

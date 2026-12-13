@@ -18,6 +18,42 @@ const STATUS_STYLE = {
   draft: "bg-[#efece2] text-[#4b5563]",
 };
 
+// Units issued into this browser's test wallet when the order was confirmed: retire them here
+// (offset done) or trade them on the simulated exchange.
+function IssuedUnits({ reg, orderId }) {
+  const { lang } = useI18n();
+  const st = useShopText();
+  const [state, setState] = useState(null);
+  const retire = async () => {
+    setState("busy");
+    try {
+      await api.retireSimUnits({ amount_kg: reg.co2e_kg, order_id: orderId });
+      setState("done");
+    } catch (e) {
+      setState(e?.code || "error");
+    }
+  };
+  const err = state && !["busy", "done"].includes(state)
+    ? (st(`xch.err.${state}`) === `xch.err.${state}` ? st("xch.err.generic") : st(`xch.err.${state}`)) : null;
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-[#f6f3ea] p-3">
+      <p className="text-[15px] font-medium text-[#1F5D3A]">
+        <Link to={`/carbon-registry/${encodeURIComponent(reg.serial)}`} className="underline">
+          {st("offset.issued", { kg: formatKg(reg.co2e_kg, lang), serial: reg.serial })}
+        </Link>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {state !== "done" && (
+          <button type="button" className="btn-primary" onClick={retire} disabled={state === "busy"} aria-busy={state === "busy"}>{st("offset.retireForOrder")}</button>
+        )}
+        <Link to="/carbon-exchange" className="btn-secondary">{st("offset.openExchange")}</Link>
+      </div>
+      {state === "done" && <p role="status" className="text-[14.5px] text-[#1F5D3A]">{st("xch.retired")}</p>}
+      {err && <p role="alert" className="text-[14.5px] text-[#b42318]">{err}</p>}
+    </div>
+  );
+}
+
 export default function Order() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -138,7 +174,10 @@ export default function Order() {
         <section className="rounded-2xl bg-white border border-[#ebe6d8] p-5 flex flex-col gap-2" aria-label={st("offset.title")}>
           <h2 className="text-[16px] font-semibold">{st("offset.title")}</h2>
           <OffsetDetails offset={offset} done />
-          {order.carbon_registry?.serial && (
+          {order.carbon_registry?.serial && order.carbon_registry.type === "issue" && (
+            <IssuedUnits reg={order.carbon_registry} orderId={order.id} />
+          )}
+          {order.carbon_registry?.serial && order.carbon_registry.type !== "issue" && (
             <p className="text-[15px] font-medium text-[#1F5D3A]">
               <Link to={`/carbon-registry/${encodeURIComponent(order.carbon_registry.serial)}`} className="underline">
                 {st("offset.recorded", { serial: order.carbon_registry.serial })}
