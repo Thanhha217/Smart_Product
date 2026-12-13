@@ -11,7 +11,8 @@ Tên trường tiếng Anh, số CO₂ luôn là **kg CO₂e** (float), giá là
 | `GET  /api/compare?ids=a,b,c` | assistant | 2–4 sản phẩm |
 | `POST /api/assistant` | assistant | tạo trang AI |
 | `GET  /api/assistant/{id}` | assistant | mở lại trang |
-| `POST /api/orders/test` | assistant | tạo đơn thử `awaiting_confirmation` |
+| `POST /api/orders/test` | assistant | tạo đơn thử `awaiting_confirmation`; `carbon_offset: true` = cộng đóng góp bù carbon mô phỏng (nếu có giá có nguồn) |
+| `POST /api/orders/test/offset-quote` | assistant | body `{"items": [...]}` → khối `carbon_offset` (mô phỏng, không lưu, không thu tiền) |
 | `GET  /api/orders/test/{id}` | assistant | |
 | `POST /api/orders/test/{id}/confirm` | assistant | **chỉ web**: header bắt buộc `X-Confirm-Source: web-ui` |
 | `POST /api/orders/test/{id}/cancel` | assistant | |
@@ -104,7 +105,7 @@ AI chỉ nhắc số qua placeholder `{{p1.co2e_kg}}`, `{{p1.price}}`, `{{p1.gre
 ## Đơn hàng thử (B3, `CHECKOUT_MODE=test` bắt buộc)
 
 ```jsonc
-// POST /api/orders/test   body: {"items": [{"product_id": "123", "quantity": 1}], "created_by": "user|assistant|mcp", "note": "..."}
+// POST /api/orders/test   body: {"items": [{"product_id": "123", "quantity": 1}], "created_by": "user|assistant|mcp", "note": "...", "carbon_offset": false}
 // → TestOrder
 {"id": "uuid", "mode": "test", "status": "awaiting_confirmation",   // draft → awaiting_confirmation → confirmed_test | cancelled
  "created_by": "assistant", "created_at": "ISO", "confirmed_at": null,

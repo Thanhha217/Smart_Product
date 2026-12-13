@@ -159,6 +159,11 @@ nhà cung cấp thanh toán duyệt, nên **nằm ngoài phạm vi đề tài**.
 mở cho bên ngoài hay không. Demo dùng **đơn hàng thử**: AI chỉ tạo đơn đến bước chờ xác nhận, người dùng xác nhận trên
 web, không trừ tiền, không nhập thẻ.
 
+`create_test_order` có thêm tham số tùy chọn `carbon_offset` (13/12/2026): cộng **đóng góp bù carbon mô phỏng** vào
+đơn thử. Số tiền do assistant tính từ `product.co2e_kg` và giá chứng chỉ + tỷ giá có nguồn (`CARBON_OFFSET_*`);
+chưa có giá có nguồn thì không cộng và công cụ nói rõ lý do. Không mua hay hủy chứng chỉ thật, không có ví hay cổng
+thanh toán; vẫn không gọi confirm.
+
 ## 8. Những gì máy chủ cần từ gateway
 
 | Gateway | Dùng cho |
