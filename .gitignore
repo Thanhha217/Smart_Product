@@ -51,3 +51,19 @@ docs/research/data/**/*.mov
 docs/research/data/**/*.mkv
 docs/research/data/**/*.mp3
 docs/research/data/**/*.wav
+
+# Bulky or regenerable evaluation artefacts: kept on the machine that made them, not pushed.
+# Result summaries (results.json/md, labels, csv, tex, README, scripts) stay pushable.
+data/marqo_eval/
+data/**/*.npy
+data/**/*.faiss
+docs/research/data/**/*.npy
+docs/research/data/**/*.faiss
+docs/research/data/**/emb/
+docs/research/data/**/*embeddings*.json
+docs/research/data/**/*_unused.jsonl
+# raw per-question API responses (each run keeps its summary.md / results file)
+docs/research/data/**/raw/
+# run logs and console output
+docs/research/data/**/*.log
+docs/research/data/**/*.stdout
