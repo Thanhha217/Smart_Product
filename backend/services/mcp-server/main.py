@@ -176,9 +176,13 @@ def build_server() -> MCPServer:
     async def create_test_order(
         product_id: Annotated[str, Field(description="Mã sản phẩm (product_id)")],
         quantity: Annotated[int, Field(description="Số lượng, 1–5", ge=1, le=5)] = 1,
+        carbon_offset: Annotated[bool, Field(description=(
+            "Chỉ khi người dùng muốn: cộng ĐÓNG GÓP BÙ CARBON MÔ PHỎNG (không mua chứng chỉ thật, không trừ tiền). "
+            "Số tiền do máy chủ tính; nếu chưa có giá có nguồn thì không cộng."))] = False,
     ) -> CallToolResult:
-        return await _run("create_test_order", {"product_id": product_id, "quantity": quantity},
-                          lambda api: tools.create_test_order(api, product_id, quantity))
+        return await _run("create_test_order",
+                          {"product_id": product_id, "quantity": quantity, "carbon_offset": carbon_offset},
+                          lambda api: tools.create_test_order(api, product_id, quantity, carbon_offset))
 
     @server.custom_route("/healthz", methods=["GET"])
     async def healthz(request: Request) -> JSONResponse:

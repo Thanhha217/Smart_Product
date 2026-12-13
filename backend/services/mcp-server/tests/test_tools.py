@@ -214,6 +214,29 @@ async def test_create_test_order_never_confirms():
     assert "Không có tiền thật" in out.text
 
 
+async def test_create_test_order_sends_offset_flag_and_reports_missing_source():
+    off = {"requested": True, "included": False, "reason": "no_price_source", "amount_vnd": None}
+    rec = Recorder({**DEFAULT_ROUTES, ("POST", "/api/orders/test"): {**ORDER_RESPONSE, "carbon_offset": off}})
+    out = await tools.create_test_order(make_api(rec), "2", 1, carbon_offset=True)
+    assert json.loads(rec.calls[0].content)["carbon_offset"] is True
+    assert out.structured["carbon_offset"] == off and out.structured["payment"] == "none"
+    assert "chưa có giá chứng chỉ có nguồn" in out.text
+
+
+async def test_create_test_order_offset_text_quotes_server_numbers():
+    off = {"requested": True, "included": True, "amount_vnd": 157500, "covered_co2e_kg": 300.0,
+           "price_usd_per_t": 20.0, "price_source": "https://example.org/p", "price_accessed": "2026-12-13"}
+    rec = Recorder({**DEFAULT_ROUTES, ("POST", "/api/orders/test"): {**ORDER_RESPONSE, "carbon_offset": off}})
+    out = await tools.create_test_order(make_api(rec), "2", 1, carbon_offset=True)
+    assert "157.500 đ" in out.text and "MÔ PHỎNG" in out.text and "https://example.org/p" in out.text
+
+
+async def test_create_test_order_default_has_no_offset():
+    rec = Recorder(DEFAULT_ROUTES)
+    out = await tools.create_test_order(make_api(rec), "2", 1)
+    assert json.loads(rec.calls[0].content)["carbon_offset"] is False and "bù carbon" not in out.text
+
+
 async def test_create_test_order_quantity_bounds():
     with pytest.raises(ValueError):
         await tools.create_test_order(make_api(Recorder(DEFAULT_ROUTES)), "2", 9)

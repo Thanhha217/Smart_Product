@@ -405,7 +405,21 @@ async def explain_co2_method(api: Api) -> ToolOutput:
     return ToolOutput(structured, text)
 
 
-async def create_test_order(api: Api, product_id: str, quantity: int = 1) -> ToolOutput:
+def _offset_text(off: dict | None) -> str:
+    """One sentence on the simulated carbon offset, numbers only as the order gives them."""
+    if not off or not off.get("requested"):
+        return ""
+    if off.get("included"):
+        return (f" Có cộng ĐÓNG GÓP BÙ CARBON (MÔ PHỎNG, không mua hay hủy chứng chỉ thật): "
+                f"{vn_number(off.get('amount_vnd'))} đ cho {vn_number(off.get('covered_co2e_kg'))} kg CO₂e, "
+                f"giá {vn_number(off.get('price_usd_per_t'))} USD/tấn (nguồn {off.get('price_source')}, "
+                f"truy cập {off.get('price_accessed')}).")
+    reasons = {"no_price_source": "chưa có giá chứng chỉ có nguồn", "no_fx_source": "chưa có tỷ giá có nguồn",
+               "no_co2": "đơn chưa có số CO₂ vòng đời"}
+    return f" Không cộng đóng góp bù carbon: {reasons.get(off.get('reason'), 'không áp dụng được')}."
+
+
+async def create_test_order(api: Api, product_id: str, quantity: int = 1, carbon_offset: bool = False) -> ToolOutput:
     pid = str(product_id).strip()
     if not pid:
         raise ValueError("product_id không được để trống")
@@ -416,6 +430,7 @@ async def create_test_order(api: Api, product_id: str, quantity: int = 1) -> Too
         "items": [{"product_id": pid, "quantity": quantity}],
         "created_by": "mcp",
         "note": "Tạo từ MCP (ChatGPT); chờ người dùng xác nhận trên web.",
+        "carbon_offset": bool(carbon_offset),
     })
     order_id = str(order.get("id"))
     confirm_url = api.web(f"/orders/{quote(order_id)}")
@@ -426,10 +441,12 @@ async def create_test_order(api: Api, product_id: str, quantity: int = 1) -> Too
         "confirm_url": confirm_url,
         "requires_user_confirmation": True,
         "payment": "none",
+        "carbon_offset": order.get("carbon_offset"),
     }
     saved = order.get("saved_co2e_kg")
     saved_txt = f" Đơn này giảm khoảng {vn_number(saved)} kg CO₂e so với sản phẩm trung bình cùng loại." if saved else ""
     text = (f"Đã tạo ĐƠN THỬ {order_id} (chế độ test, trạng thái {order.get('status')}), "
-            f"tổng {vn_number(order.get('total_vnd'))} đ, {vn_number(order.get('total_co2e_kg'))} kg CO₂e.{saved_txt}\n"
+            f"tổng {vn_number(order.get('total_vnd'))} đ, {vn_number(order.get('total_co2e_kg'))} kg CO₂e.{saved_txt}"
+            f"{_offset_text(order.get('carbon_offset'))}\n"
             f"Không có tiền thật nào được trừ. Người dùng phải tự bấm \"Xác nhận đặt hàng (thử)\" tại: {confirm_url}")
     return ToolOutput(structured, text)
