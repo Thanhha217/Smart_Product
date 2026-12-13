@@ -410,6 +410,12 @@ export async function getSimWallet() {
   return { trader: "mock", balance_kg: 0, reserved_kg: 0, available_kg: 0, open_orders: [], history: [], simulated: true };
 }
 
+export async function getSimMarket(interval = "1h") {
+  await delay();
+  return { pair: "CO2e-SIM/VND", interval, last_price_vnd_per_kg: null, change_24h_pct: null, high_24h: null, low_24h: null,
+    volume_24h_kg: 0, trades_24h: 0, trades_total: 0, candles: [], simulated: true };
+}
+
 export async function simUnavailable() {
   await delay();
   throw Object.assign(new Error("Not available in fixture mode"), { status: 503, code: "mock_unavailable" });

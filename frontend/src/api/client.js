@@ -2,6 +2,7 @@
 // Set VITE_MOCK_API=1 to serve fixtures from ./mock.js instead (demo without backend).
 import { GATEWAY_URL } from "../pages/utils/consts";
 import { getTraderSecret } from "../lib/simTrader";
+import { simHeaders } from "../lib/simSession";
 import * as mock from "./mock";
 
 export const MOCK_API = import.meta.env.VITE_MOCK_API === "1";
@@ -132,22 +133,30 @@ export const api = {
     MOCK_API ? mock.getCarbonRegistry() : request("GET", `/api/carbon-registry?limit=${encodeURIComponent(limit)}`),
   getCarbonRegistryEntry: (serial) =>
     MOCK_API ? mock.getCarbonRegistryEntry(serial) : request("GET", `/api/carbon-registry/${encodeURIComponent(serial)}`),
-  // Simulated carbon credit exchange: this browser's wallet secret goes in X-Sim-Trader
+  // Simulated carbon credit exchange: this browser's wallet secret goes in X-Sim-Trader, and the
+  // test sign-in session in X-Sim-Session (the server then uses the account's wallet)
   getSimBook: () => (MOCK_API ? mock.getSimBook() : request("GET", "/api/sim-exchange/book")),
+  getSimMarket: (interval = "1h") =>
+    MOCK_API ? mock.getSimMarket(interval) : request("GET", `/api/sim-exchange/market?interval=${encodeURIComponent(interval)}`),
+  // Test-mode phone sign-in: no SMS is sent, the answer carries the code to show on screen
+  requestSimCode: (phone) => (MOCK_API ? mock.simUnavailable() : request("POST", "/api/sim-auth/request-code", { body: { phone } })),
+  verifySimCode: (phone, code) => (MOCK_API ? mock.simUnavailable() : request("POST", "/api/sim-auth/verify", { body: { phone, code } })),
+  getSimMe: () => (MOCK_API ? mock.simUnavailable() : request("GET", "/api/sim-auth/me", { headers: simHeaders(getTraderSecret) })),
+  simLogout: () => (MOCK_API ? Promise.resolve({ ok: true }) : request("POST", "/api/sim-auth/logout", { body: {}, headers: simHeaders(getTraderSecret) })),
   getSimWallet: () =>
-    MOCK_API ? mock.getSimWallet() : request("GET", "/api/sim-exchange/wallet", { headers: { "X-Sim-Trader": getTraderSecret() } }),
+    MOCK_API ? mock.getSimWallet() : request("GET", "/api/sim-exchange/wallet", { headers: simHeaders(getTraderSecret) }),
   placeSimOrder: ({ side, amount_kg, price_vnd_per_kg }) =>
     MOCK_API
       ? mock.simUnavailable()
-      : request("POST", "/api/sim-exchange/orders", { body: { side, amount_kg, price_vnd_per_kg }, headers: { "X-Sim-Trader": getTraderSecret() } }),
+      : request("POST", "/api/sim-exchange/orders", { body: { side, amount_kg, price_vnd_per_kg }, headers: simHeaders(getTraderSecret) }),
   cancelSimOrder: (id) =>
     MOCK_API
       ? mock.simUnavailable()
-      : request("POST", `/api/sim-exchange/orders/${encodeURIComponent(id)}/cancel`, { body: {}, headers: { "X-Sim-Trader": getTraderSecret() } }),
+      : request("POST", `/api/sim-exchange/orders/${encodeURIComponent(id)}/cancel`, { body: {}, headers: simHeaders(getTraderSecret) }),
   retireSimUnits: ({ amount_kg, order_id = null }) =>
     MOCK_API
       ? mock.simUnavailable()
-      : request("POST", "/api/sim-exchange/retire", { body: { amount_kg, order_id }, headers: { "X-Sim-Trader": getTraderSecret() } }),
+      : request("POST", "/api/sim-exchange/retire", { body: { amount_kg, order_id }, headers: simHeaders(getTraderSecret) }),
   // Simulated carbon offset for these items (nothing saved or charged); the server holds the sourced numbers.
   quoteCarbonOffset: (items) =>
     MOCK_API ? mock.quoteCarbonOffset(items) : request("POST", "/api/orders/test/offset-quote", { body: { items } }),
@@ -158,7 +167,7 @@ export const api = {
       ? mock.confirmTestOrder(id)
       : request("POST", `/api/orders/test/${encodeURIComponent(id)}/confirm`, {
           body: {},
-          headers: { "X-Confirm-Source": "web-ui", "X-Sim-Trader": getTraderSecret() },
+          headers: { "X-Confirm-Source": "web-ui", ...simHeaders(getTraderSecret) },
         }),
   cancelTestOrder: (id) =>
     MOCK_API ? mock.cancelTestOrder(id) : request("POST", `/api/orders/test/${encodeURIComponent(id)}/cancel`, { body: {} }),
