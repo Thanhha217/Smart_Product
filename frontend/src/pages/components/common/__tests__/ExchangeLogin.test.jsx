@@ -92,3 +92,17 @@ describe("price chart", () => {
     expect(Number.isFinite(y(500))).toBe(true);
   });
 });
+
+describe("trading screen pieces", () => {
+  it("marks the last price with a dashed line and an axis tag", () => {
+    const candles = [{ start: "2026-12-13T09:00:00+00:00", open: 900, high: 1000, low: 900, close: 1000, volume_kg: 1, trades: 1 }];
+    const html = wrap(<PriceChart market={{ candles, last_price_vnd_per_kg: 1000 }} interval="1h" onInterval={() => {}} lang="en" />);
+    expect(html).toContain('stroke-dasharray="2 3"');
+    expect(html).toContain(">1,000</text>");
+  });
+
+  it("full-screen texts exist in both languages", () => {
+    expect(shopText("xch.full", "vi")).toBe("Toàn màn hình");
+    expect(shopText("xch.exitFull", "en")).toBe("Exit full screen");
+  });
+});

@@ -14,7 +14,8 @@ import PhoneLogin from "./components/exchange/PhoneLogin";
 import PriceChart, { DOWN, UP } from "./components/exchange/PriceChart";
 import { ErrorState } from "./components/common/States";
 
-const panel = "rounded-xl bg-[#0e1813] border border-[#1f2c25]";
+const panel = "rounded-lg bg-[#0e1813] border border-[#1f2c25]";
+const LEVELS = 12;
 const num = (n, lang, max = 3) =>
   n === null || n === undefined ? "–" : new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: max }).format(n);
 
@@ -36,19 +37,19 @@ function Ticker({ market, lang }) {
     ["xch.t.trades", num(m.trades_24h, lang)],
   ];
   return (
-    <div className={`${panel} flex flex-wrap items-center gap-x-7 gap-y-2 px-4 py-3`} aria-label={st("xch.ticker")}>
+    <div className={`${panel} flex flex-wrap items-center gap-x-6 gap-y-1.5 px-3 py-2`} aria-label={st("xch.ticker")}>
       <div className="flex items-center gap-2">
         <span className="text-[17px] font-bold text-white">CO₂e-SIM<span className="text-[#6f8a7b]">/VND</span></span>
         <span className="rounded bg-[#3a2a08] px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-[#ffd58a]">{st("xch.simBadge")}</span>
       </div>
       <div>
-        <div className="text-[22px] font-bold leading-none text-white font-mono">{num(m.last_price_vnd_per_kg, lang)}</div>
+        <div className="text-[21px] font-bold leading-none font-mono" style={{ color: ch > 0 ? UP : ch < 0 ? DOWN : "#fff" }}>{num(m.last_price_vnd_per_kg, lang)}</div>
         <div className="text-[11.5px] text-[#6f8a7b]">{st("xch.t.last")}</div>
       </div>
       {stats.map(([k, v]) => (
         <div key={k}>
           <div className="text-[11.5px] text-[#6f8a7b]">{st(k)}</div>
-          <div className="text-[14px] font-mono text-[#d5e3da]">{v}</div>
+          <div className="text-[13px] font-mono" style={{ color: k === "xch.t.change" && ch ? (ch > 0 ? UP : DOWN) : "#d5e3da" }}>{v}</div>
         </div>
       ))}
     </div>
@@ -57,13 +58,13 @@ function Ticker({ market, lang }) {
 
 function BookSide({ rows, side, lang, max }) {
   const color = side === "ask" ? DOWN : UP;
-  const shown = side === "ask" ? rows.slice(0, 10).reverse() : rows.slice(0, 10);   // best prices meet at the spread
+  const shown = side === "ask" ? rows.slice(0, LEVELS).reverse() : rows.slice(0, LEVELS);   // best prices meet at the spread
   return (
     <ul className="flex flex-col">
       {shown.map((r) => (
-        <li key={r.price_vnd_per_kg} className="relative grid grid-cols-3 px-3 py-[3px] text-[13px] font-mono">
+        <li key={r.price_vnd_per_kg} className="relative grid grid-cols-3 px-2.5 py-[2px] text-[12.5px] font-mono hover:bg-[#16231c]">
           <span aria-hidden="true" className="absolute inset-y-0 right-0 opacity-20" style={{ width: `${(r.cum_kg / max) * 100}%`, background: color }} />
-          <span className="relative flex items-center gap-1.5 text-[#e6efe9]"><span aria-hidden="true" className="inline-block h-2 w-2 rounded-sm" style={{ background: color }} />{num(r.price_vnd_per_kg, lang)}</span>
+          <span className="relative" style={{ color }}>{num(r.price_vnd_per_kg, lang)}</span>
           <span className="relative text-right text-[#d5e3da]">{num(r.amount_kg, lang)}</span>
           <span className="relative text-right text-[#8aa596]">{num(r.cum_kg, lang)}</span>
         </li>
@@ -74,27 +75,56 @@ function BookSide({ rows, side, lang, max }) {
 
 function OrderBook({ book, lang }) {
   const st = useShopText();
-  const max = Math.max(0.001, ...book.asks.slice(0, 10).map((r) => r.cum_kg), ...book.bids.slice(0, 10).map((r) => r.cum_kg));
+  const max = Math.max(0.001, ...book.asks.slice(0, LEVELS).map((r) => r.cum_kg), ...book.bids.slice(0, LEVELS).map((r) => r.cum_kg));
   const bestAsk = book.asks[0]?.price_vnd_per_kg;
   const bestBid = book.bids[0]?.price_vnd_per_kg;
+  const lastSide = book.trades[0]?.taker_side || null;
   return (
     <section className={`${panel} flex flex-col min-w-0`} aria-label={st("xch.book")}>
-      <h2 className="px-3 py-2 border-b border-[#1f2c25] text-[14px] font-semibold text-[#e6efe9]">{st("xch.book")}</h2>
-      <div className="grid grid-cols-3 px-3 py-1.5 text-[11.5px] text-[#6f8a7b]">
+      <h2 className="px-2.5 py-1.5 border-b border-[#1f2c25] text-[13px] font-semibold text-[#e6efe9]">{st("xch.book")}</h2>
+      <div className="grid grid-cols-3 px-2.5 py-1 text-[11px] text-[#6f8a7b]">
         <span>{st("xch.col.price")}</span><span className="text-right">{st("xch.col.kg")}</span><span className="text-right">{st("xch.col.total")}</span>
       </div>
-      <div className="min-h-[120px] flex flex-col justify-end">
-        {book.asks.length === 0 ? <p className="px-3 py-2 text-[13px] text-[#6f8a7b]">{st("xch.asks")}: {st("xch.emptySide")}</p> : <BookSide rows={book.asks} side="ask" lang={lang} max={max} />}
+      <div className="min-h-[220px] flex flex-col justify-end">
+        {book.asks.length === 0 ? <p className="px-2.5 py-2 text-[12.5px] text-[#6f8a7b]">{st("xch.asks")}: {st("xch.emptySide")}</p> : <BookSide rows={book.asks} side="ask" lang={lang} max={max} />}
       </div>
-      <div className="flex items-baseline justify-between border-y border-[#1f2c25] px-3 py-2">
-        <span className="font-mono text-[17px] font-bold text-white">{num(book.last_price_vnd_per_kg, lang)}</span>
-        <span className="text-[12px] text-[#8aa596]">
+      <div className="flex items-baseline justify-between border-y border-[#1f2c25] px-2.5 py-1.5">
+        <span className="font-mono text-[17px] font-bold" style={{ color: lastSide === "sell" ? DOWN : lastSide === "buy" ? UP : "#fff" }}>
+          {num(book.last_price_vnd_per_kg, lang)}{lastSide === "sell" ? " ↓" : lastSide === "buy" ? " ↑" : ""}
+        </span>
+        <span className="text-[11.5px] text-[#8aa596]">
           {bestAsk && bestBid ? st("xch.spread", { p: num(bestAsk - bestBid, lang) }) : st("xch.lastShort")}
         </span>
       </div>
-      <div className="min-h-[120px]">
-        {book.bids.length === 0 ? <p className="px-3 py-2 text-[13px] text-[#6f8a7b]">{st("xch.bids")}: {st("xch.emptySide")}</p> : <BookSide rows={book.bids} side="bid" lang={lang} max={max} />}
+      <div className="min-h-[220px]">
+        {book.bids.length === 0 ? <p className="px-2.5 py-2 text-[12.5px] text-[#6f8a7b]">{st("xch.bids")}: {st("xch.emptySide")}</p> : <BookSide rows={book.bids} side="bid" lang={lang} max={max} />}
       </div>
+    </section>
+  );
+}
+
+function RecentTrades({ trades, lang }) {
+  const st = useShopText();
+  return (
+    <section className={`${panel} flex flex-col min-w-0`} aria-label={st("xch.trades")}>
+      <h2 className="px-2.5 py-1.5 border-b border-[#1f2c25] text-[13px] font-semibold text-[#e6efe9]">{st("xch.trades")}</h2>
+      <div className="grid grid-cols-3 px-2.5 py-1 text-[11px] text-[#6f8a7b]">
+        <span>{st("xch.col.price")}</span><span className="text-right">kg</span><span className="text-right">{st("xch.col.time")}</span>
+      </div>
+      {trades.length === 0 ? <p className="px-2.5 pb-2 text-[12.5px] text-[#6f8a7b]">{st("xch.noTrade")}</p> : (
+        <ul className="max-h-[260px] overflow-y-auto pb-1">
+          {trades.map((t) => (
+            <li key={t.serial} className="grid grid-cols-3 px-2.5 py-[2px] text-[12.5px] font-mono">
+              <Link to={`/carbon-registry/${encodeURIComponent(t.serial)}`} title={t.serial}
+                style={{ color: t.taker_side === "sell" ? DOWN : t.taker_side === "buy" ? UP : "#d5e3da" }}>
+                {num(t.price_vnd_per_kg, lang)}{t.taker_side === "sell" ? " ↓" : t.taker_side === "buy" ? " ↑" : ""}
+              </Link>
+              <span className="text-right text-[#d5e3da]">{num(t.amount_kg, lang)}</span>
+              <span className="text-right text-[#8aa596]">{new Date(t.at).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour12: false })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -126,7 +156,7 @@ export function OrderForm({ available, onDone, lastPrice = null }) {
   const total = Number(amount) > 0 && Number(price) > 0 ? Math.round(Number(amount) * Number(price)) : null;
   const field = "w-full rounded-lg !bg-[#0b1410] !border-[#2a3a31] border px-3 py-2 !text-white font-mono outline-none focus:border-[#4fd18b]";
   return (
-    <form className={`${panel} flex flex-col gap-3 p-3`} onSubmit={submit} aria-label={st("xch.place")}>
+    <form className={`${panel} flex flex-col gap-2.5 p-2.5`} onSubmit={submit} aria-label={st("xch.place")}>
       <div role="radiogroup" aria-label={st("xch.place")} className="grid grid-cols-2 rounded-lg bg-[#0b1410] p-1">
         {["buy", "sell"].map((s) => (
           <button key={s} type="button" role="radio" aria-checked={side === s} onClick={() => setSide(s)}
@@ -184,7 +214,7 @@ function Account({ session, wallet, onLogin, onLogout, onDone }) {
     }
   };
   return (
-    <section className={`${panel} flex flex-col gap-3 p-3`} aria-label={st("xch.wallet")}>
+    <section className={`${panel} flex flex-col gap-2 p-2.5`} aria-label={st("xch.wallet")}>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-[14px] font-semibold text-[#e6efe9]">{session ? session.phone_masked : st("xch.browserWallet")}</div>
@@ -217,7 +247,7 @@ function Account({ session, wallet, onLogin, onLogout, onDone }) {
 
 const TYPE_KEY = { issue: "registry.type.issue", trade: "registry.type.trade", retire: "registry.type.retire" };
 
-function Tabs({ book, wallet, lang, onDone }) {
+function Tabs({ wallet, lang, onDone }) {
   const st = useShopText();
   const [tab, setTab] = useState("open");
   const [err, setErr] = useState(null);
@@ -227,7 +257,7 @@ function Tabs({ book, wallet, lang, onDone }) {
   };
   const th = "py-1.5 px-2 font-medium text-left";
   const td = "py-1.5 px-2 font-mono";
-  const tabs = [["open", st("xch.myOrders"), wallet.open_orders.length], ["history", st("xch.history"), null], ["market", st("xch.trades"), null]];
+  const tabs = [["open", st("xch.myOrders"), wallet.open_orders.length], ["history", st("xch.history"), null]];
   return (
     <section className={`${panel} min-w-0`} aria-label={st("xch.activity")}>
       <div role="tablist" className="flex gap-1 border-b border-[#1f2c25] px-2">
@@ -265,18 +295,6 @@ function Tabs({ book, wallet, lang, onDone }) {
               </tr>))}</tbody>
           </table>
         ))}
-        {tab === "market" && (book.trades.length === 0 ? <p className="p-3 text-[#6f8a7b]">{st("xch.noTrade")}</p> : (
-          <table className="w-full">
-            <thead className="text-[11.5px] text-[#6f8a7b]"><tr><th className={th}>{st("xch.col.time")}</th><th className={th}>{st("xch.col.price")}</th><th className={th}>kg</th><th className={th}>{st("registry.col.serial")}</th></tr></thead>
-            <tbody>{book.trades.map((t) => (
-              <tr key={t.serial} className="border-t border-[#16231c]">
-                <td className={td}>{formatDate(t.at, lang, true) || t.at}</td>
-                <td className={td}>{num(t.price_vnd_per_kg, lang)}</td>
-                <td className={td}>{num(t.amount_kg, lang)}</td>
-                <td className="py-1.5 px-2"><Link to={`/carbon-registry/${encodeURIComponent(t.serial)}`} className="underline text-[#b8cabf]">{t.serial}</Link></td>
-              </tr>))}</tbody>
-          </table>
-        ))}
         {err && <p role="alert" className="p-3 text-[#ff8a95]">{err}</p>}
       </div>
     </section>
@@ -289,6 +307,15 @@ export default function CarbonExchange() {
   const session = useSimSession();
   const [interval, setIntervalKey] = useState("1h");
   const [login, setLogin] = useState(false);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return undefined;
+    const onKey = (e) => { if (e.key === "Escape" && !login) setFull(false); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";   // the shell behind must not scroll
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [full, login]);
   const [state, setState] = useState({ status: "loading", book: null, wallet: null, market: null });
   const load = useCallback(() => {
     Promise.all([api.getSimBook(), api.getSimWallet(), api.getSimMarket(interval)])
@@ -309,32 +336,40 @@ export default function CarbonExchange() {
   };
 
   return (
-    <main className="page-wrap flex flex-col gap-3 max-w-[1400px] min-w-0">
-      <div className="min-w-0 rounded-2xl bg-[#08100c] p-3 sm:p-4 flex flex-col gap-3 text-[#e6efe9]">
+    <main className="page-wrap flex flex-col gap-3 max-w-[1600px] min-w-0">
+      <div className={`min-w-0 bg-[#08100c] flex flex-col gap-2 text-[#e6efe9] ${full ? "fixed inset-0 z-[70] overflow-y-auto p-2 sm:p-3" : "rounded-2xl p-2.5 sm:p-3"}`}
+        role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? st("xch.title") : undefined}>
         <header className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="text-[20px] font-bold text-white">{st("xch.title")}</h1>
-            <p className="text-[13px] text-[#8aa596] max-w-3xl">{st("xch.lead")}</p>
+            <h1 className={`${full ? "text-[16px]" : "text-[20px]"} font-bold text-white`}>{st("xch.title")}</h1>
+            {!full && <p className="text-[13px] text-[#8aa596] max-w-3xl">{st("xch.lead")}</p>}
           </div>
+          <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setFull((f) => !f)} aria-pressed={full}
+            className="rounded-lg border border-[#2a3a31] px-3 py-1.5 text-[13px] text-[#b8cabf] hover:text-white">
+            {full ? `✕ ${st("xch.exitFull")}` : `⤢ ${st("xch.full")}`}
+          </button>
           {session
             ? <span className="rounded-full border border-[#2a3a31] px-3 py-1 text-[13px] text-[#b8cabf]">{st("auth.signedInAs", { phone: session.phone_masked })}</span>
             : <button type="button" onClick={() => setLogin(true)} className="rounded-lg bg-[#2ebd85] px-4 py-2 text-[14px] font-semibold text-[#06110b]">{st("auth.signInPhone")}</button>}
+          </div>
         </header>
-        <p role="note" className="rounded-lg bg-[#3a2a08] px-3 py-2 text-[13px] font-medium text-[#ffd58a]">{st("xch.simulated")}</p>
+        <p role="note" className="rounded-lg bg-[#3a2a08] px-3 py-1.5 text-[12.5px] font-medium text-[#ffd58a]">{st("xch.simulated")}</p>
         {state.status === "loading" && <div className="h-64 rounded-xl bg-[#0e1813] animate-pulse" aria-busy="true" />}
         {state.status === "error" && <div className="rounded-xl bg-white p-4"><ErrorState onRetry={load} /></div>}
         {state.status === "success" && (
           <>
             <Ticker market={state.market} lang={lang} />
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_320px] items-start min-w-0">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_300px] items-start min-w-0">
               <OrderBook book={state.book} lang={lang} />
-              <div className="flex flex-col gap-3 min-w-0">
+              <div className="flex flex-col gap-2 min-w-0">
                 <div className={panel}><PriceChart market={state.market} interval={interval} onInterval={setIntervalKey} lang={lang} /></div>
-                <Tabs book={state.book} wallet={state.wallet} lang={lang} onDone={load} />
+                <Tabs wallet={state.wallet} lang={lang} onDone={load} />
               </div>
-              <div className="flex flex-col gap-3">
-                <Account session={session} wallet={state.wallet} onLogin={() => setLogin(true)} onLogout={logout} onDone={load} />
+              <div className="flex flex-col gap-2 md:col-span-2 xl:col-span-1 md:grid md:grid-cols-2 xl:flex">
                 <OrderForm available={state.wallet.available_kg} onDone={load} lastPrice={state.book.last_price_vnd_per_kg} />
+                <Account session={session} wallet={state.wallet} onLogin={() => setLogin(true)} onLogout={logout} onDone={load} />
+                <RecentTrades trades={state.book.trades} lang={lang} />
               </div>
             </div>
             <p className="text-[12.5px] text-[#8aa596]">{st("xch.registry")} <Link to="/carbon-registry" className="underline text-[#b8cabf]">{st("registry.title")}</Link></p>
