@@ -6,7 +6,8 @@ person on the web confirms it.  No money moves, no card, no bank, no wallet.
 
 saved_co2e_kg = sum over lines of (category median - chosen product) x quantity.
 carbon_offset (optional, simulated): see carbon_offset.py; it is added to grand_total_vnd only
-when requested and a sourced price and rate exist.
+when requested and a sourced price and rate exist.  On confirmation, an order with the offset
+gets one entry in the simulated carbon registry (carbon_registry.py).
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import uuid
 from typing import Any, Callable
 
 import carbon_offset
+import carbon_registry
 from store import Store, now_iso
 
 CHECKOUT_MODE = os.environ.get("CHECKOUT_MODE", "test")
@@ -91,7 +93,7 @@ def create_order(store: Store, items: list[dict], created_by: str, get_card: Cal
         raise OrderError("invalid_creator", f"created_by must be one of {sorted(CREATORS)}")
     summary = summarize(items, get_card, get_median)
     offset = offset_for(summary, with_carbon_offset, offset_cfg)
-    grand_total = summary["total_vnd"] + (offset["amount_vnd"] if offset["included"] else 0)
+    grand_total = summary["total_vnd"] + (offset["amount_vnd"] if offset["included"] and offset["priced"] else 0)
 
     order_id = str(uuid.uuid4())
     order = {"id": order_id, "mode": "test", "status": "draft", "created_by": created_by, "created_at": now_iso(),
@@ -100,7 +102,8 @@ def create_order(store: Store, items: list[dict], created_by: str, get_card: Cal
     lines = summary["items"]
     _event(order, created_by, "created", f"{len(lines)} item(s)")
     if offset["included"]:
-        _event(order, "system", "carbon_offset_simulated", f"{offset['amount_vnd']} VND, nothing bought or retired")
+        money = f"{offset['amount_vnd']} VND" if offset["priced"] else "no sourced price"
+        _event(order, "system", "carbon_offset_simulated", f"{offset['covered_co2e_kg']} kg, {money}, nothing bought")
     order["status"] = "awaiting_confirmation"
     _event(order, "system", "awaiting_confirmation")
     store.save_order(order)
@@ -123,6 +126,11 @@ def confirm_order(store: Store, order_id: str, confirm_source: str | None) -> di
     order["status"] = "confirmed_test"
     order["confirmed_at"] = now_iso()
     _event(order, "user", "confirmed_test", "no payment taken (test mode)")
+    if (order.get("carbon_offset") or {}).get("included"):
+        entry = store.append_registry(lambda head: carbon_registry.build_entry(order, head, order["confirmed_at"]))
+        order["carbon_registry"] = {"serial": entry["serial"], "hash": entry["hash"], "co2e_kg": entry["co2e_kg"],
+                                    "kind": entry["kind"]}
+        _event(order, "system", "carbon_registry_retired_sim", f"{entry['serial']} {entry['co2e_kg']} kg (simulated)")
     store.save_order(order)
     return order
 

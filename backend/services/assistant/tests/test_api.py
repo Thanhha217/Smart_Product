@@ -124,14 +124,39 @@ def test_test_order_flow_requires_web_confirmation():
 
 
 def test_offset_quote_and_order_without_price_source(monkeypatch):
-    """No sourced credit price in the test env: the option is reported off, totals unchanged."""
+    """No sourced credit price in the test env: no money amount, totals unchanged, kg still recordable."""
     monkeypatch.delenv("CARBON_OFFSET_PRICE_USD_PER_T", raising=False)
     q = client.post("/api/orders/test/offset-quote", json={"items": [{"product_id": "2", "quantity": 1}]})
-    assert q.status_code == 200 and q.json()["reason"] == "no_price_source" and q.json()["simulated"] is True
+    body = q.json()
+    assert q.status_code == 200 and body["price_reason"] == "no_price_source" and body["simulated"] is True
+    assert body["available"] and body["amount_vnd"] is None
     o = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
-    assert o["carbon_offset"]["requested"] and not o["carbon_offset"]["included"]
+    assert o["carbon_offset"]["included"] and not o["carbon_offset"]["priced"]
     assert o["grand_total_vnd"] == o["total_vnd"]
     assert client.post("/api/orders/test/offset-quote", json={"items": []}).status_code == 400
+
+
+def test_confirmed_offset_order_lands_in_the_registry():
+    before = client.get("/api/carbon-registry").json()["entries"]
+    o = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
+    assert "carbon_registry" not in o                                  # nothing recorded before confirmation
+    ok = client.post(f"/api/orders/test/{o['id']}/confirm", headers={"X-Confirm-Source": "web-ui"}).json()
+    reg = ok["carbon_registry"]
+    assert reg["kind"] == "simulated" and reg["co2e_kg"] == o["carbon_offset"]["covered_co2e_kg"]
+    listing = client.get("/api/carbon-registry").json()
+    assert listing["entries"] == before + 1 and listing["verify"]["ok"] and listing["items"][0]["serial"] == reg["serial"]
+    one = client.get(f"/api/carbon-registry/{reg['serial']}").json()
+    assert one["order_id"] == o["id"] and one["verify"]["ok"] and one["hash"] == reg["hash"]
+    assert client.get("/api/carbon-registry/SIM-VN-999999").status_code == 404
+
+
+def test_cancelled_or_plain_orders_are_not_recorded():
+    before = client.get("/api/carbon-registry").json()["entries"]
+    a = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
+    client.post(f"/api/orders/test/{a['id']}/cancel")
+    b = client.post("/api/orders/test", json={"items": [{"product_id": "2"}]}).json()
+    client.post(f"/api/orders/test/{b['id']}/confirm", headers={"X-Confirm-Source": "web-ui"})
+    assert client.get("/api/carbon-registry").json()["entries"] == before
 
 
 def test_offset_quote_with_sourced_numbers(monkeypatch):

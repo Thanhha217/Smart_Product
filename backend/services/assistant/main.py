@@ -244,6 +244,26 @@ def create_test_order(req: OrderRequest):
         return _error(502, "db_search_unavailable", "db-search unavailable")
 
 
+@app.get("/api/carbon-registry")
+def carbon_registry_list(limit: int = 50):
+    """Simulated registry: summary + chain check over every entry, newest entries first."""
+    import carbon_registry
+    entries = store.registry_entries()
+    return {**carbon_registry.summary(entries), "items": list(reversed(entries))[:max(1, min(limit, 200))]}
+
+
+@app.get("/api/carbon-registry/{serial}")
+def carbon_registry_entry(serial: str):
+    import carbon_registry
+    entries = store.registry_entries()
+    found = next((e for e in entries if e["serial"] == serial), None)
+    if found is None:
+        return _error(404, "registry_entry_not_found", "No such entry")
+    # the entry is valid only if the whole chain up to it checks out
+    check = carbon_registry.verify(entries[:found["seq"]])
+    return {**found, "verify": check}
+
+
 @app.post("/api/orders/test/offset-quote")
 def quote_carbon_offset(req: OffsetQuoteRequest):
     """What the simulated carbon offset would add to these items (nothing is saved or charged)."""

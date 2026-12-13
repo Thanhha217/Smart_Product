@@ -1,6 +1,6 @@
-"""Persistence for AI pages (B1) and test orders (B3).
+"""Persistence for AI pages (B1), test orders (B3) and the simulated carbon registry.
 
-Postgres (tables assistant_page, test_order, test_order_item, test_order_event)
+Postgres (tables assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim)
 when POSTGRES_URL is set, otherwise an in-memory store (tests, quick demos).
 Only technical data is kept: the question, the page JSON, timings, order lines.
 No personal data, no payment data.
@@ -11,7 +11,7 @@ import json
 import os
 import threading
 from datetime import datetime, timezone
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 
 
@@ -24,12 +24,15 @@ class Store(Protocol):
     def get_page(self, page_id: str) -> dict[str, Any] | None: ...
     def save_order(self, order: dict[str, Any]) -> None: ...
     def get_order(self, order_id: str) -> dict[str, Any] | None: ...
+    def append_registry(self, build: Callable[[dict | None], dict]) -> dict[str, Any]: ...
+    def registry_entries(self) -> list[dict[str, Any]]: ...
 
 
 class MemoryStore:
     def __init__(self) -> None:
         self._pages: dict[str, dict] = {}
         self._orders: dict[str, dict] = {}
+        self._registry: list[dict] = []
         self._lock = threading.Lock()
 
     def save_page(self, page):
@@ -47,6 +50,16 @@ class MemoryStore:
     def get_order(self, order_id):
         order = self._orders.get(order_id)
         return json.loads(json.dumps(order)) if order else None
+
+    def append_registry(self, build):
+        """build(head or None) -> new entry; read-head-and-append under one lock."""
+        with self._lock:
+            entry = build(json.loads(json.dumps(self._registry[-1])) if self._registry else None)
+            self._registry.append(json.loads(json.dumps(entry)))
+            return entry
+
+    def registry_entries(self):
+        return json.loads(json.dumps(self._registry))
 
 
 def _tables():
@@ -82,7 +95,16 @@ def _tables():
         Column("order_id", String(36), index=True), Column("at", DateTime(timezone=True)),
         Column("actor", String(16)), Column("action", String(32)), Column("detail", Text),
     )
-    return _meta, assistant_page, test_order, test_order_item, test_order_event
+    carbon_registry_sim = Table(
+        "carbon_registry_sim", _meta,
+        Column("seq", Integer, primary_key=True, autoincrement=False),
+        Column("serial", String(32), unique=True), Column("order_id", String(36), unique=True),
+        Column("retired_at", DateTime(timezone=True)), Column("co2e_kg", Float),
+        # unique: two writers reading the same head cannot both append after it
+        Column("prev_hash", String(64), unique=True), Column("hash", String(64), unique=True),
+        Column("payload", Text),
+    )
+    return _meta, assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim
 
 
 def _dt(value: str | None):
@@ -93,7 +115,7 @@ class SqlStore:
     def __init__(self, url: str) -> None:
         from sqlalchemy import create_engine
 
-        meta, self.page_t, self.order_t, self.item_t, self.event_t = _tables()
+        meta, self.page_t, self.order_t, self.item_t, self.event_t, self.registry_t = _tables()
         if url.startswith("postgresql://"):   # SQLAlchemy 2.1 would pick psycopg 3; the image ships psycopg2
             url = "postgresql+psycopg2://" + url[len("postgresql://"):]
         self.engine = create_engine(url, pool_pre_ping=True)
@@ -153,6 +175,37 @@ class SqlStore:
         with self.engine.connect() as conn:
             row = conn.execute(select(test_order.c.payload).where(test_order.c.id == order_id)).first()
         return json.loads(row[0]) if row else None
+
+
+    def append_registry(self, build):
+        from sqlalchemy import insert, select, text
+        from sqlalchemy.exc import IntegrityError
+
+        reg = self.registry_t
+        for _ in range(3):   # a concurrent append took the head: read it again
+            try:
+                with self.engine.begin() as conn:
+                    if conn.dialect.name == "postgresql":
+                        # appends wait for each other (lock released at commit); the unique
+                        # prev_hash stays as the last guard
+                        conn.execute(text("SELECT pg_advisory_xact_lock(72310001)"))
+                    row = conn.execute(select(reg.c.payload).order_by(reg.c.seq.desc()).limit(1)).first()
+                    entry = build(json.loads(row[0]) if row else None)
+                    conn.execute(insert(reg).values(
+                        seq=entry["seq"], serial=entry["serial"], order_id=entry["order_id"],
+                        retired_at=_dt(entry["retired_at"]), co2e_kg=entry["co2e_kg"], prev_hash=entry["prev_hash"],
+                        hash=entry["hash"], payload=json.dumps(entry, ensure_ascii=False)))
+                    return entry
+            except IntegrityError:
+                continue
+        raise RuntimeError("carbon registry busy")
+
+    def registry_entries(self):
+        from sqlalchemy import select
+
+        with self.engine.connect() as conn:
+            rows = conn.execute(select(self.registry_t.c.payload).order_by(self.registry_t.c.seq)).all()
+        return [json.loads(r[0]) for r in rows]
 
 
 def make_store() -> Store:

@@ -26,7 +26,7 @@ def test_amount_is_kg_over_1000_times_price_times_rate():
     o = _order(SOURCED)
     off = o["carbon_offset"]
     # 300 kg / 1000 x 20 USD/t x 26,250 VND/USD
-    assert off["included"] and off["simulated"] and off["amount_vnd"] == 157500
+    assert off["included"] and off["priced"] and off["simulated"] and off["amount_vnd"] == 157500
     assert o["grand_total_vnd"] == 1000 + 157500 and o["total_vnd"] == 1000
     assert off["price_source"] == "https://example.org/price" and off["fx_date"] == "2026-12-13"
     assert o["events"][1]["action"] == "carbon_offset_simulated"
@@ -39,23 +39,25 @@ def test_not_requested_changes_nothing():
     assert "carbon_offset_simulated" not in [e["action"] for e in o["events"]]
 
 
-def test_missing_price_source_turns_it_off_without_a_default():
+def test_missing_price_source_means_no_money_but_still_recordable():
     for drop in ("CARBON_OFFSET_PRICE_USD_PER_T", "CARBON_OFFSET_PRICE_SOURCE", "CARBON_OFFSET_PRICE_ACCESSED"):
         env = {k: v for k, v in SOURCED.items() if k != drop}
-        off = _order(env)["carbon_offset"]
-        assert off["reason"] == "no_price_source" and off["amount_vnd"] is None and not off["included"]
+        o = _order(env)
+        off = o["carbon_offset"]
+        assert off["price_reason"] == "no_price_source" and off["amount_vnd"] is None and not off["priced"]
         assert off["price_usd_per_t"] is None
+        assert off["included"] and off["covered_co2e_kg"] == 300.0      # the kg can still go to the registry
+        assert o["grand_total_vnd"] == o["total_vnd"]
 
 
-def test_missing_rate_source_turns_it_off():
-    env = {**SOURCED, "CARBON_OFFSET_FX_SOURCE": ""}
-    o = _order(env)
-    assert o["carbon_offset"]["reason"] == "no_fx_source" and o["grand_total_vnd"] == o["total_vnd"]
+def test_missing_rate_source_means_no_money():
+    o = _order({**SOURCED, "CARBON_OFFSET_FX_SOURCE": ""})
+    assert o["carbon_offset"]["price_reason"] == "no_fx_source" and o["grand_total_vnd"] == o["total_vnd"]
 
 
 def test_bad_or_zero_numbers_count_as_missing():
-    assert _order({**SOURCED, "CARBON_OFFSET_PRICE_USD_PER_T": "abc"})["carbon_offset"]["reason"] == "no_price_source"
-    assert _order({**SOURCED, "CARBON_OFFSET_FX_VND_PER_USD": "0"})["carbon_offset"]["reason"] == "no_fx_source"
+    assert _order({**SOURCED, "CARBON_OFFSET_PRICE_USD_PER_T": "abc"})["carbon_offset"]["price_reason"] == "no_price_source"
+    assert _order({**SOURCED, "CARBON_OFFSET_FX_VND_PER_USD": "0"})["carbon_offset"]["price_reason"] == "no_fx_source"
 
 
 def test_only_whole_life_figures_are_covered():
@@ -63,9 +65,9 @@ def test_only_whole_life_figures_are_covered():
     assert off["covered_co2e_kg"] == 300.0 and off["excluded_items"] == 2
 
 
-def test_no_co2_at_all_means_no_amount():
+def test_no_co2_at_all_means_nothing_to_record():
     off = _order(SOURCED, ids=("3",))["carbon_offset"]
-    assert off["reason"] == "no_co2" and off["amount_vnd"] is None and not off["available"]
+    assert off["reason"] == "no_co2" and off["amount_vnd"] is None and not off["available"] and not off["included"]
 
 
 def test_shipped_env_has_no_price_until_a_source_is_recorded():

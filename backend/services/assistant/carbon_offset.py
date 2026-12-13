@@ -6,8 +6,9 @@
   the whole-life figures the order already adds up (``total_co2e_kg``); lines with no figure or with
   the price-based estimate (other scope) are not covered and are counted apart.
 * The price and the exchange rate are configuration, each with its source URL and date
-  (CLAUDE.md rule 5).  If any of them is missing the offset is unavailable (``no_price_source`` /
-  ``no_fx_source``): no default number exists in the code (rule 1).
+  (CLAUDE.md rule 5).  If any of them is missing no money amount is shown (``price_reason`` =
+  ``no_price_source`` / ``no_fx_source``): no default number exists in the code (rule 1).  The
+  registry record (carbon_registry.py) needs only the kg, so it works without a price.
 * The amount is a pro-rata contribution.  Real credits are sold per whole tonne; the result says so.
 * Test mode only: no payment field, no gateway, no wallet (rule 4).  ``simulated`` is always true.
 """
@@ -55,29 +56,36 @@ def config(env: dict[str, str] | None = None) -> dict[str, Any]:
 
 def quote(covered_kg: float | None, excluded_items: int, requested: bool = True,
           cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Two separate questions:
+    * ``available``: is there any whole-life kg to record in the simulated registry?  (no price needed)
+    * ``priced``: can a money contribution be shown?  (needs a sourced price and rate)
+    """
     cfg = config() if cfg is None else cfg
-    reason = None
+    available = covered_kg is not None and covered_kg > 0
+    price_reason = None
     if cfg["price_usd_per_t"] is None:
-        reason = "no_price_source"
+        price_reason = "no_price_source"
     elif cfg["fx_vnd_per_usd"] is None:
-        reason = "no_fx_source"
-    elif covered_kg is None or covered_kg <= 0:
-        reason = "no_co2"
+        price_reason = "no_fx_source"
+    priced = available and price_reason is None
     amount = None
-    if reason is None:
+    if priced:
         # VND has no minor unit: the only rounding is to the whole dong
         amount = int(round(covered_kg / 1000 * cfg["price_usd_per_t"] * cfg["fx_vnd_per_usd"]))
     return {
         "requested": bool(requested),
-        "available": reason is None,
-        "included": bool(requested) and reason is None,
-        "reason": reason,
+        "available": available,
+        "included": bool(requested) and available,
+        "reason": None if available else "no_co2",
+        "priced": priced,
+        "price_reason": price_reason,
         "simulated": True,
         "covered_co2e_kg": covered_kg,
         "excluded_items": int(excluded_items),
         "amount_vnd": amount,
         "unit": "pro_rata_kg",
-        "note": "Simulated contribution, pro rata per kg; real credits are sold per whole tonne. "
-                "No credit is bought or retired in test mode.",
+        "note": "Simulated: the covered kg are recorded in the simulated registry when the order is confirmed. "
+                "No credit is bought or retired in any real registry. A money amount is shown only with a sourced "
+                "price, pro rata per kg (real credits are sold per whole tonne).",
         **cfg,
     }
