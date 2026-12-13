@@ -26,6 +26,8 @@ class Store(Protocol):
     def get_order(self, order_id: str) -> dict[str, Any] | None: ...
     def append_registry(self, build: Callable[[dict | None], dict]) -> dict[str, Any]: ...
     def registry_entries(self) -> list[dict[str, Any]]: ...
+    def save_exchange_order(self, order: dict[str, Any]) -> None: ...
+    def exchange_orders(self) -> list[dict[str, Any]]: ...
 
 
 class MemoryStore:
@@ -33,6 +35,7 @@ class MemoryStore:
         self._pages: dict[str, dict] = {}
         self._orders: dict[str, dict] = {}
         self._registry: list[dict] = []
+        self._xorders: dict[str, dict] = {}
         self._lock = threading.Lock()
 
     def save_page(self, page):
@@ -60,6 +63,13 @@ class MemoryStore:
 
     def registry_entries(self):
         return json.loads(json.dumps(self._registry))
+
+    def save_exchange_order(self, order):
+        with self._lock:
+            self._xorders[order["id"]] = json.loads(json.dumps(order))
+
+    def exchange_orders(self):
+        return [json.loads(json.dumps(o)) for o in self._xorders.values()]
 
 
 def _tables():
@@ -104,7 +114,13 @@ def _tables():
         Column("prev_hash", String(64), unique=True), Column("hash", String(64), unique=True),
         Column("payload", Text),
     )
-    return _meta, assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim
+    sim_exchange_order = Table(
+        "sim_exchange_order", _meta,
+        Column("id", String(36), primary_key=True), Column("trader", String(64), index=True),
+        Column("side", String(4)), Column("status", String(16), index=True),
+        Column("created_at", DateTime(timezone=True)), Column("payload", Text),
+    )
+    return _meta, assistant_page, test_order, test_order_item, test_order_event, carbon_registry_sim, sim_exchange_order
 
 
 def _dt(value: str | None):
@@ -115,7 +131,7 @@ class SqlStore:
     def __init__(self, url: str) -> None:
         from sqlalchemy import create_engine
 
-        meta, self.page_t, self.order_t, self.item_t, self.event_t, self.registry_t = _tables()
+        meta, self.page_t, self.order_t, self.item_t, self.event_t, self.registry_t, self.xorder_t = _tables()
         if url.startswith("postgresql://"):   # SQLAlchemy 2.1 would pick psycopg 3; the image ships psycopg2
             url = "postgresql+psycopg2://" + url[len("postgresql://"):]
         self.engine = create_engine(url, pool_pre_ping=True)
@@ -192,8 +208,8 @@ class SqlStore:
                     row = conn.execute(select(reg.c.payload).order_by(reg.c.seq.desc()).limit(1)).first()
                     entry = build(json.loads(row[0]) if row else None)
                     conn.execute(insert(reg).values(
-                        seq=entry["seq"], serial=entry["serial"], order_id=entry["order_id"],
-                        retired_at=_dt(entry["retired_at"]), co2e_kg=entry["co2e_kg"], prev_hash=entry["prev_hash"],
+                        seq=entry["seq"], serial=entry["serial"], order_id=entry.get("order_id"),
+                        retired_at=_dt(entry.get("retired_at") or entry.get("at")), co2e_kg=entry["co2e_kg"], prev_hash=entry["prev_hash"],
                         hash=entry["hash"], payload=json.dumps(entry, ensure_ascii=False)))
                     return entry
             except IntegrityError:
@@ -205,6 +221,25 @@ class SqlStore:
 
         with self.engine.connect() as conn:
             rows = conn.execute(select(self.registry_t.c.payload).order_by(self.registry_t.c.seq)).all()
+        return [json.loads(r[0]) for r in rows]
+
+    def save_exchange_order(self, order):
+        from sqlalchemy import insert, select, update
+
+        t = self.xorder_t
+        values = dict(trader=order["trader"], side=order["side"], status=order["status"],
+                      payload=json.dumps(order, ensure_ascii=False))
+        with self.engine.begin() as conn:
+            if conn.execute(select(t.c.id).where(t.c.id == order["id"])).first():
+                conn.execute(update(t).where(t.c.id == order["id"]).values(**values))
+            else:
+                conn.execute(insert(t).values(id=order["id"], created_at=_dt(order["created_at"]), **values))
+
+    def exchange_orders(self):
+        from sqlalchemy import select
+
+        with self.engine.connect() as conn:
+            rows = conn.execute(select(self.xorder_t.c.payload).order_by(self.xorder_t.c.created_at)).all()
         return [json.loads(r[0]) for r in rows]
 
 

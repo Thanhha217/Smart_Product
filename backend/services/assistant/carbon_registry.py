@@ -21,8 +21,14 @@ SERIAL_PREFIX = "SIM-VN"
 KIND = "simulated"
 
 
+# Fields covered by the hash.  The first seven are the original entry; the others exist only on
+# exchange entries (sim_exchange.py), so entries written before them keep the same hash.
+HASHED = ("seq", "serial", "order_id", "retired_at", "co2e_kg", "lines", "prev_hash",
+          "type", "at", "from", "to", "price_vnd_per_kg", "buy_order", "sell_order", "for_order")
+
+
 def _canonical(entry: dict[str, Any]) -> bytes:
-    body = {k: entry[k] for k in ("seq", "serial", "order_id", "retired_at", "co2e_kg", "lines", "prev_hash")}
+    body = {k: entry[k] for k in HASHED if k in entry}
     return json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
@@ -61,7 +67,17 @@ def verify(entries: list[dict[str, Any]]) -> dict[str, Any]:
     return {"ok": True, "checked": len(entries), "broken_seq": None, "head": prev}
 
 
+def entry_type(entry: dict[str, Any]) -> str:
+    """'retire_on_confirm' = an entry from before the exchange (issued and retired at once)."""
+    return entry.get("type") or "retire_on_confirm"
+
+
 def summary(entries: list[dict[str, Any]]) -> dict[str, Any]:
-    total = round(sum(e["co2e_kg"] for e in entries), 2) if entries else 0
-    return {"kind": KIND, "entries": len(entries), "retired_co2e_kg": total, "verify": verify(entries),
-            "note": "Simulated registry: no real credit is issued, bought or retired; no price; not a legal instrument."}
+    def total(types):
+        return round(sum(e["co2e_kg"] for e in entries if entry_type(e) in types), 3)
+    return {"kind": KIND, "entries": len(entries),
+            "retired_co2e_kg": total({"retire", "retire_on_confirm"}),
+            "issued_co2e_kg": total({"issue"}), "traded_co2e_kg": total({"trade"}),
+            "verify": verify(entries),
+            "note": "Simulated registry: no real credit is issued, bought or retired; prices on the simulated "
+                    "exchange are typed in by demo users; not a legal instrument."}

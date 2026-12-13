@@ -76,3 +76,9 @@ def test_specs_language_is_passed_to_db_search():
     # English mode asks for ?lang=en; db-search answers with the rows translated
     assert client.get("/api/products/5/specs?lang=en").json()["url"] == "http://db.test/products/5/specs"
     assert calls[-1]["params"] == {"lang": "en"}
+
+
+def test_sim_exchange_wallet_header_is_forwarded_and_nothing_else():
+    client.get("/api/sim-exchange/wallet", headers={"X-Sim-Trader": "abcdef123456", "Authorization": "x"})
+    assert calls[-1]["url"] == "http://assistant.test/api/sim-exchange/wallet"
+    assert calls[-1]["headers"] == {"X-Sim-Trader": "abcdef123456"}

@@ -117,7 +117,10 @@ def get_order(store: Store, order_id: str) -> dict:
     return order
 
 
-def confirm_order(store: Store, order_id: str, confirm_source: str | None) -> dict:
+def confirm_order(store: Store, order_id: str, confirm_source: str | None, trader: str | None = None) -> dict:
+    """``trader``: the confirming browser's simulated-exchange secret.  With it, the offset kg are
+    issued into that browser's wallet (sim_exchange.py); without it (API clients, older pages) they
+    are recorded as issued and retired at once, as before the exchange existed."""
     if confirm_source != CONFIRM_VALUE:
         raise OrderError("confirmation_requires_web", "Only a person on the web page can confirm a test order", 403)
     order = get_order(store, order_id)
@@ -127,10 +130,17 @@ def confirm_order(store: Store, order_id: str, confirm_source: str | None) -> di
     order["confirmed_at"] = now_iso()
     _event(order, "user", "confirmed_test", "no payment taken (test mode)")
     if (order.get("carbon_offset") or {}).get("included"):
-        entry = store.append_registry(lambda head: carbon_registry.build_entry(order, head, order["confirmed_at"]))
+        import sim_exchange
+        use_wallet = bool(trader) and bool(sim_exchange.TRADER_RE.match(trader))
+        if use_wallet:
+            entry = sim_exchange.issue_for_order(store, order, trader, order["confirmed_at"])
+        else:
+            entry = store.append_registry(lambda head: carbon_registry.build_entry(order, head, order["confirmed_at"]))
+        kind = carbon_registry.entry_type(entry)
         order["carbon_registry"] = {"serial": entry["serial"], "hash": entry["hash"], "co2e_kg": entry["co2e_kg"],
-                                    "kind": entry["kind"]}
-        _event(order, "system", "carbon_registry_retired_sim", f"{entry['serial']} {entry['co2e_kg']} kg (simulated)")
+                                    "kind": entry["kind"], "type": kind, "wallet": entry.get("to")}
+        action = "carbon_units_issued_sim" if use_wallet else "carbon_registry_retired_sim"
+        _event(order, "system", action, f"{entry['serial']} {entry['co2e_kg']} kg (simulated)")
     store.save_order(order)
     return order
 

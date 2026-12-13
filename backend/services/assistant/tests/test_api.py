@@ -217,3 +217,27 @@ def test_compare_row_keeps_a_missing_rating_empty():
     unrated_item = {**LAPTOPS[0], "product": {**LAPTOPS[0]["product"], "product_rating": None, "review_count": 0}}
     unrated, _, _, _ = main._row(unrated_item, "laptops", (6, 12))
     assert rated["rating"] == 4.5 and unrated["rating"] is None
+
+
+def test_sim_exchange_through_the_api():
+    seller, buyer = "api-seller-0001", "api-buyer-00001"
+    o = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
+    ok = client.post(f"/api/orders/test/{o['id']}/confirm",
+                     headers={"X-Confirm-Source": "web-ui", "X-Sim-Trader": seller}).json()
+    assert ok["carbon_registry"]["type"] == "issue"
+    kg = o["carbon_offset"]["covered_co2e_kg"]
+    assert client.get("/api/sim-exchange/wallet", headers={"X-Sim-Trader": seller}).json()["balance_kg"] == kg
+    assert client.get("/api/sim-exchange/wallet").status_code == 400
+    sell = client.post("/api/sim-exchange/orders", json={"side": "sell", "amount_kg": 1, "price_vnd_per_kg": 700},
+                       headers={"X-Sim-Trader": seller})
+    assert sell.status_code == 200 and sell.json()["order"]["status"] == "open"
+    buy = client.post("/api/sim-exchange/orders", json={"side": "buy", "amount_kg": 1, "price_vnd_per_kg": 800},
+                      headers={"X-Sim-Trader": buyer}).json()
+    assert buy["trades"][0]["price_vnd_per_kg"] == 700
+    assert client.post("/api/sim-exchange/retire", json={"amount_kg": 1, "order_id": "x"},
+                       headers={"X-Sim-Trader": buyer}).status_code == 200
+    assert client.post("/api/sim-exchange/retire", json={"amount_kg": 1},
+                       headers={"X-Sim-Trader": buyer}).status_code == 409
+    book = client.get("/api/sim-exchange/book").json()
+    assert book["simulated"] and book["last_price_vnd_per_kg"] == 700
+    assert seller not in str(client.get("/api/carbon-registry?limit=200").json())

@@ -264,6 +264,50 @@ def carbon_registry_entry(serial: str):
     return {**found, "verify": check}
 
 
+class ExchangeOrderRequest(BaseModel):
+    side: str
+    amount_kg: float
+    price_vnd_per_kg: float
+
+
+class RetireRequest(BaseModel):
+    amount_kg: float
+    order_id: str | None = None
+
+
+def _exchange(fn):
+    import sim_exchange
+    try:
+        return fn(sim_exchange)
+    except sim_exchange.ExchangeError as e:
+        return _error(e.status, e.code, e.message)
+
+
+@app.get("/api/sim-exchange/book")
+def sim_exchange_book():
+    return _exchange(lambda x: x.book(store))
+
+
+@app.get("/api/sim-exchange/wallet")
+def sim_exchange_wallet(x_sim_trader: str | None = Header(default=None)):
+    return _exchange(lambda x: x.wallet(store, x_sim_trader))
+
+
+@app.post("/api/sim-exchange/orders")
+def sim_exchange_place(req: ExchangeOrderRequest, x_sim_trader: str | None = Header(default=None)):
+    return _exchange(lambda x: x.place_order(store, x_sim_trader, req.side, req.amount_kg, req.price_vnd_per_kg))
+
+
+@app.post("/api/sim-exchange/orders/{xorder_id}/cancel")
+def sim_exchange_cancel(xorder_id: str, x_sim_trader: str | None = Header(default=None)):
+    return _exchange(lambda x: x.cancel_order(store, x_sim_trader, xorder_id))
+
+
+@app.post("/api/sim-exchange/retire")
+def sim_exchange_retire(req: RetireRequest, x_sim_trader: str | None = Header(default=None)):
+    return _exchange(lambda x: x.retire(store, x_sim_trader, req.amount_kg, req.order_id))
+
+
 @app.post("/api/orders/test/offset-quote")
 def quote_carbon_offset(req: OffsetQuoteRequest):
     """What the simulated carbon offset would add to these items (nothing is saved or charged)."""
@@ -285,9 +329,10 @@ def get_test_order(order_id: str):
 
 
 @app.post("/api/orders/test/{order_id}/confirm")
-def confirm_test_order(order_id: str, x_confirm_source: str | None = Header(default=None)):
+def confirm_test_order(order_id: str, x_confirm_source: str | None = Header(default=None),
+                       x_sim_trader: str | None = Header(default=None)):
     try:
-        return orders.confirm_order(store, order_id, x_confirm_source)
+        return orders.confirm_order(store, order_id, x_confirm_source, x_sim_trader)
     except orders.OrderError as e:
         return _error(e.status, e.code, e.message)
 
