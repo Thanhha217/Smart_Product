@@ -15,6 +15,12 @@ Tên trường tiếng Anh, số CO₂ luôn là **kg CO₂e** (float), giá là
 | `POST /api/orders/test/offset-quote` | assistant | body `{"items": [...]}` → khối `carbon_offset` (mô phỏng, không lưu, không thu tiền) |
 | `GET  /api/carbon-registry?limit=50` | assistant | sổ tín chỉ mô phỏng: `entries`, `retired_co2e_kg`, `verify` (cả chuỗi hash), `items` mới nhất trước |
 | `GET  /api/carbon-registry/{serial}` | assistant | một dòng sổ + `verify` chuỗi tới dòng đó; 404 nếu không có |
+| `GET  /api/sim-exchange/book` | assistant | sàn mô phỏng: mức giá mua/bán (gộp), 20 giao dịch gần nhất, giá khớp gần nhất |
+| `GET  /api/sim-exchange/wallet` | assistant | header `X-Sim-Trader` bắt buộc: số dư, đang rao bán, còn dùng được, lệnh mở, lịch sử |
+| `POST /api/sim-exchange/orders` | assistant | `{"side": "buy|sell", "amount_kg", "price_vnd_per_kg"}` + `X-Sim-Trader`; trả lệnh + giao dịch khớp; 409 nếu bán quá số dư |
+| `POST /api/sim-exchange/orders/{id}/cancel` | assistant | chỉ ví đặt lệnh (403 nếu ví khác) |
+| `POST /api/sim-exchange/retire` | assistant | `{"amount_kg", "order_id"?}` + `X-Sim-Trader`: hủy để bù; 409 nếu thiếu |
+| `POST /api/orders/test/{id}/confirm` | | thêm header tùy chọn `X-Sim-Trader`: số kg bù carbon được phát hành vào ví đó |
 | `GET  /api/orders/test/{id}` | assistant | |
 | `POST /api/orders/test/{id}/confirm` | assistant | **chỉ web**: header bắt buộc `X-Confirm-Source: web-ui` |
 | `POST /api/orders/test/{id}/cancel` | assistant | |

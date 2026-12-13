@@ -66,3 +66,24 @@ số kg, không có số tiền.
 - `frontend/.../CarbonRegistry.test.jsx`: nhãn mô phỏng, mọi nguồn có link https và ngày truy cập, không câu nào
   nói tín chỉ carbon là tài sản số, trang không có ô nhập liệu.
 - Staging (13/12/2026): tạo đơn → xác nhận → `SIM-VN-000001`, 200 kg, `verify.ok = true`; smoke_e2e 18/18.
+
+## Sàn mô phỏng (13/12/2026, người dùng yêu cầu)
+
+- **Nguồn cung:** chỉ có một cách tạo đơn vị: xác nhận đơn thử có bù carbon. Số kg của đơn được phát hành vào ví
+  thử của trình duyệt xác nhận. Không có dự án giả, không cấp phát, không số dư khởi đầu.
+- **Ví:** trình duyệt giữ một chuỗi bí mật ngẫu nhiên; sổ và sổ lệnh chỉ hiện mã ví (16 ký tự đầu SHA-256), nên
+  đọc sổ công khai không giả mạo được ví. Không đăng nhập: xóa dữ liệu trình duyệt là có ví mới, trống.
+- **Lệnh:** mua / bán theo kg, giá đ/kg **do người dùng demo tự nhập**, ghi rõ "giá mô phỏng" ở mọi chỗ. Code không
+  chứa giá nào. Khớp theo giá rồi thời gian, giá khớp = giá của lệnh đang chờ, một ví không khớp với chính nó.
+  Phần đang rao bán bị giữ chỗ (không hủy để bù hay bán lại được) cho tới khi khớp hoặc hủy lệnh. Lệnh mua không
+  kiểm tra số dư tiền vì không có tiền.
+- **Hủy để bù:** ví hủy số kg của mình, có thể gắn với một đơn (`for_order`).
+- **Chuỗi:** mỗi lần phát hành, khớp lệnh, hủy là một dòng trong chuỗi hash. Các dòng cũ (trước khi có sàn) giữ nguyên
+  hash vì các trường mới chỉ được băm khi có mặt.
+- **Giới hạn:** khóa trong tiến trình (một tiến trình uvicorn). Chạy nhiều worker thì phải chuyển sang khóa trong
+  Postgres. Đây là bản demo cơ chế, không phải thị trường: một người có thể mở nhiều ví.
+- **Kiểm tra:** `assistant/tests/test_sim_exchange.py` (9 test: phát hành từ đơn, không có đơn thì không có đơn vị,
+  khớp giá rồi thời gian, không khớp chéo / tự khớp, giữ chỗ và hủy lệnh, hủy để bù, kiểm tra đầu vào, không lệch
+  gram, hash dòng cũ), `test_api.py::test_sim_exchange_through_the_api`, gateway chuyển tiếp đúng một header, Postgres
+  tạm. Staging qua tunnel (13/12/2026, 2 trình duyệt): ví A phát hành 200 kg → bán 120 kg giá 950; ví B mua 50 kg giá
+  1.000 → khớp 50 kg giá 950 → hủy 20 kg; sổ: 4 dòng, chuỗi hợp lệ.
