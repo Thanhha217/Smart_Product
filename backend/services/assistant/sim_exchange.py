@@ -196,7 +196,8 @@ def place_order(store: Store, trader: str, side: str, amount_kg: Any, price: Any
             buy, sell = (order, resting) if side == "buy" else (resting, order)
             trades.append(_append(store, {
                 "type": "trade", "status": "settled_sim", "at": now_iso(), "from": sell["trader"], "to": buy["trader"],
-                "co2e_kg": kg(q), "price_vnd_per_kg": resting["price"], "buy_order": buy["id"], "sell_order": sell["id"]}))
+                "co2e_kg": kg(q), "price_vnd_per_kg": resting["price"], "buy_order": buy["id"], "sell_order": sell["id"],
+                "taker": side}))
             for o in (order, resting):
                 o["left_g"] -= q
                 if o["left_g"] == 0:
@@ -237,7 +238,9 @@ def book(store: Store) -> dict[str, Any]:
     entries = store.registry_entries()
     trades = [e for e in entries if carbon_registry.entry_type(e) == "trade"]
     recent = [{"serial": t["serial"], "at": t["at"], "amount_kg": t["co2e_kg"], "price_vnd_per_kg": t["price_vnd_per_kg"],
-               "from": t["from"][:6], "to": t["to"][:6]} for t in reversed(trades)][:20]
+               "from": t["from"][:6], "to": t["to"][:6],
+               # the side of the incoming order that made the match; trades made before it was recorded: None
+               "taker_side": t.get("taker")} for t in reversed(trades)][:20]
     return {"bids": levels("buy", True), "asks": levels("sell", False), "trades": recent,
             "last_price_vnd_per_kg": trades[-1]["price_vnd_per_kg"] if trades else None,
             "simulated": True,

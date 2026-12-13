@@ -158,3 +158,14 @@ def test_book_levels_carry_a_running_total_for_depth():
     b = x.book(s)
     assert [(r["price_vnd_per_kg"], r["cum_kg"]) for r in b["asks"]] == [(800, 3.0), (900, 5.0)]
     assert b["bids"] == [{"price_vnd_per_kg": 500, "amount_kg": 1.0, "cum_kg": 1.0}]
+
+
+def test_trades_record_which_side_made_the_match():
+    s = MemoryStore()
+    _funded(s, A, 100.0)
+    x.place_order(s, A, "sell", 1, 900)
+    x.place_order(s, B, "buy", 1, 900)                  # buyer comes in: taker = buy
+    x.place_order(s, B, "buy", 1, 800)
+    x.place_order(s, A, "sell", 1, 800)                 # seller comes in: taker = sell
+    assert [t["taker_side"] for t in x.book(s)["trades"]] == ["sell", "buy"]
+    assert carbon_registry.verify(s.registry_entries())["ok"]
