@@ -215,20 +215,29 @@ async def test_create_test_order_never_confirms():
 
 
 async def test_create_test_order_sends_offset_flag_and_reports_missing_source():
-    off = {"requested": True, "included": False, "reason": "no_price_source", "amount_vnd": None}
+    off = {"requested": True, "included": True, "priced": False, "price_reason": "no_price_source",
+           "covered_co2e_kg": 161.0, "amount_vnd": None}
     rec = Recorder({**DEFAULT_ROUTES, ("POST", "/api/orders/test"): {**ORDER_RESPONSE, "carbon_offset": off}})
     out = await tools.create_test_order(make_api(rec), "2", 1, carbon_offset=True)
     assert json.loads(rec.calls[0].content)["carbon_offset"] is True
     assert out.structured["carbon_offset"] == off and out.structured["payment"] == "none"
-    assert "chưa có giá chứng chỉ có nguồn" in out.text
+    assert "161 kg" in out.text and "sổ tín chỉ" in out.text and "chưa có giá chứng chỉ có nguồn" in out.text
+    assert " đ," not in out.text.split("MÔ PHỎNG")[1]
 
 
 async def test_create_test_order_offset_text_quotes_server_numbers():
-    off = {"requested": True, "included": True, "amount_vnd": 157500, "covered_co2e_kg": 300.0,
+    off = {"requested": True, "included": True, "priced": True, "amount_vnd": 157500, "covered_co2e_kg": 300.0,
            "price_usd_per_t": 20.0, "price_source": "https://example.org/p", "price_accessed": "2026-12-13"}
     rec = Recorder({**DEFAULT_ROUTES, ("POST", "/api/orders/test"): {**ORDER_RESPONSE, "carbon_offset": off}})
     out = await tools.create_test_order(make_api(rec), "2", 1, carbon_offset=True)
     assert "157.500 đ" in out.text and "MÔ PHỎNG" in out.text and "https://example.org/p" in out.text
+
+
+async def test_create_test_order_offset_without_co2():
+    off = {"requested": True, "included": False, "reason": "no_co2"}
+    rec = Recorder({**DEFAULT_ROUTES, ("POST", "/api/orders/test"): {**ORDER_RESPONSE, "carbon_offset": off}})
+    out = await tools.create_test_order(make_api(rec), "2", 1, carbon_offset=True)
+    assert "chưa có số CO₂ vòng đời" in out.text
 
 
 async def test_create_test_order_default_has_no_offset():

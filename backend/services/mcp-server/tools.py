@@ -409,14 +409,17 @@ def _offset_text(off: dict | None) -> str:
     """One sentence on the simulated carbon offset, numbers only as the order gives them."""
     if not off or not off.get("requested"):
         return ""
-    if off.get("included"):
-        return (f" Có cộng ĐÓNG GÓP BÙ CARBON (MÔ PHỎNG, không mua hay hủy chứng chỉ thật): "
-                f"{vn_number(off.get('amount_vnd'))} đ cho {vn_number(off.get('covered_co2e_kg'))} kg CO₂e, "
-                f"giá {vn_number(off.get('price_usd_per_t'))} USD/tấn (nguồn {off.get('price_source')}, "
-                f"truy cập {off.get('price_accessed')}).")
-    reasons = {"no_price_source": "chưa có giá chứng chỉ có nguồn", "no_fx_source": "chưa có tỷ giá có nguồn",
-               "no_co2": "đơn chưa có số CO₂ vòng đời"}
-    return f" Không cộng đóng góp bù carbon: {reasons.get(off.get('reason'), 'không áp dụng được')}."
+    if not off.get("included"):
+        return " Không ghi bù carbon: đơn chưa có số CO₂ vòng đời."
+    text = (f" Có chọn BÙ CARBON MÔ PHỎNG: {vn_number(off.get('covered_co2e_kg'))} kg CO₂e sẽ được ghi vào sổ tín chỉ "
+            f"mô phỏng khi người dùng xác nhận (không phát hành, mua hay hủy tín chỉ thật).")
+    if off.get("priced"):
+        text += (f" Đóng góp {vn_number(off.get('amount_vnd'))} đ, giá {vn_number(off.get('price_usd_per_t'))} USD/tấn "
+                 f"(nguồn {off.get('price_source')}, truy cập {off.get('price_accessed')}).")
+    else:
+        reasons = {"no_price_source": "chưa có giá chứng chỉ có nguồn", "no_fx_source": "chưa có tỷ giá có nguồn"}
+        text += f" Không có số tiền: {reasons.get(off.get('price_reason'), 'chưa có giá có nguồn')}."
+    return text
 
 
 async def create_test_order(api: Api, product_id: str, quantity: int = 1, carbon_offset: bool = False) -> ToolOutput:

@@ -126,6 +126,11 @@ export const api = {
     MOCK_API
       ? mock.createTestOrder({ items, created_by, note, carbon_offset })
       : request("POST", "/api/orders/test", { body: { items, created_by, note, carbon_offset } }),
+  // Simulated carbon credit registry (entries come only from confirmed test orders)
+  getCarbonRegistry: (limit = 50) =>
+    MOCK_API ? mock.getCarbonRegistry() : request("GET", `/api/carbon-registry?limit=${encodeURIComponent(limit)}`),
+  getCarbonRegistryEntry: (serial) =>
+    MOCK_API ? mock.getCarbonRegistryEntry(serial) : request("GET", `/api/carbon-registry/${encodeURIComponent(serial)}`),
   // Simulated carbon offset for these items (nothing saved or charged); the server holds the sourced numbers.
   quoteCarbonOffset: (items) =>
     MOCK_API ? mock.quoteCarbonOffset(items) : request("POST", "/api/orders/test/offset-quote", { body: { items } }),

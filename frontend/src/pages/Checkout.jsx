@@ -94,7 +94,7 @@ export default function Checkout() {
         </section>
         {!blocked && <OffsetChoice quote={quote} checked={withOffset} onChange={setWithOffset} />}
         <CartSummary totals={totals} showCheckout={false}>
-          {offsetOn && (
+          {offsetOn && quote.data.priced && (
             <p className="flex justify-between gap-2 text-[15px]"><span>{st("offset.title")}</span><span className="font-semibold">+{formatPrice(quote.data.amount_vnd, lang)}</span></p>
           )}
           {error && <p role="alert" className="text-[14.5px] text-[#b42318]">{st("checkout.error")}</p>}

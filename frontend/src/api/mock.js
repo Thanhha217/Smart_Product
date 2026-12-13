@@ -390,8 +390,19 @@ function saveOrders(o) {
   try { localStorage.setItem(ORDERS_KEY, JSON.stringify(o)); } catch { /* ignore */ }
 }
 
-// The mock has no sourced credit price, so the simulated offset is always unavailable here (rule 1).
-const MOCK_OFFSET = { requested: false, available: false, included: false, reason: "no_price_source", simulated: true, amount_vnd: null };
+// Fixture mode has no registry and no sourced credit price: the simulated offset is unavailable here (rule 1).
+const MOCK_OFFSET = { requested: false, available: false, included: false, reason: "unavailable", priced: false,
+  price_reason: "no_price_source", simulated: true, amount_vnd: null };
+
+export async function getCarbonRegistry() {
+  await delay();
+  return { kind: "simulated", entries: 0, retired_co2e_kg: 0, verify: { ok: true, checked: 0, broken_seq: null }, items: [] };
+}
+
+export async function getCarbonRegistryEntry() {
+  await delay();
+  throw Object.assign(new Error("Not found"), { status: 404, code: "registry_entry_not_found" });
+}
 
 export async function quoteCarbonOffset() {
   await delay();

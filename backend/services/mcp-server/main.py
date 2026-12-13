@@ -177,8 +177,9 @@ def build_server() -> MCPServer:
         product_id: Annotated[str, Field(description="Mã sản phẩm (product_id)")],
         quantity: Annotated[int, Field(description="Số lượng, 1–5", ge=1, le=5)] = 1,
         carbon_offset: Annotated[bool, Field(description=(
-            "Chỉ khi người dùng muốn: cộng ĐÓNG GÓP BÙ CARBON MÔ PHỎNG (không mua chứng chỉ thật, không trừ tiền). "
-            "Số tiền do máy chủ tính; nếu chưa có giá có nguồn thì không cộng."))] = False,
+            "Chỉ khi người dùng muốn: BÙ CARBON MÔ PHỎNG. Khi người dùng xác nhận trên web, lượng CO₂ của đơn được ghi "
+            "vào sổ tín chỉ mô phỏng (không phát hành, mua hay hủy tín chỉ thật, không trừ tiền). Số tiền chỉ có khi "
+            "máy chủ có giá có nguồn."))] = False,
     ) -> CallToolResult:
         return await _run("create_test_order",
                           {"product_id": product_id, "quantity": quantity, "carbon_offset": carbon_offset},
