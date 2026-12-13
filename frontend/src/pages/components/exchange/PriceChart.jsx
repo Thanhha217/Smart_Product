@@ -12,6 +12,7 @@ const H = 320;
 const VH = 60;
 const PAD = { l: 6, r: 74, t: 12, b: 26 };
 const SHOW = 60;
+const MIN_GAP = 64;   // chart units between two time labels
 
 const fmt = (n, lang) => new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 3 }).format(n);
 
@@ -69,7 +70,12 @@ function Plot({ candles, last, interval, lang, st }) {
   const x = (i) => PAD.l + slot * (i + 0.5 + (slots - n));   // newest candle on the right
   const ticks = [0, 1, 2, 3, 4].map((k) => lo + ((hi - lo) * (k + 0.5)) / 5);
   const vmax = Math.max(...candles.map((c) => c.volume_kg), 0.001);
-  const every = Math.max(1, Math.ceil(n / 6));
+  // time labels at least MIN_GAP apart, counted from the newest candle so the latest time always shows
+  const labelled = new Set();
+  for (let i = n - 1, lastX = Infinity; i >= 0; i -= 1) {
+    if (lastX - x(i) >= MIN_GAP) { labelled.add(i); lastX = x(i); }
+  }
+  const nearLast = (p) => last !== null && last !== undefined && Math.abs(y(p) - y(last)) < 16;
   const h = hover !== null ? candles[hover] : null;
   const lastC = candles[n - 1];
   const lastColor = lastC.close >= lastC.open ? UP : DOWN;
@@ -99,10 +105,10 @@ function Plot({ candles, last, interval, lang, st }) {
         {ticks.map((p) => (
           <g key={p}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(p)} y2={y(p)} stroke="#17231d" strokeWidth="1" />
-            <text x={W - PAD.r + 6} y={y(p) + 4} fontSize="12.5" fill="#8aa596" fontFamily="ui-monospace, monospace">{fmt(Math.round(p), lang)}</text>
+            {!nearLast(p) && <text x={W - PAD.r + 6} y={y(p) + 4} fontSize="12.5" fill="#8aa596" fontFamily="ui-monospace, monospace">{fmt(Math.round(p), lang)}</text>}
           </g>
         ))}
-        {candles.map((c, i) => i % every === 0 && (
+        {candles.map((c, i) => labelled.has(i) && (
           <text key={c.start} x={x(i)} y={H - 7} fontSize="12" fill="#8aa596" textAnchor="middle">{timeLabel(c.start, interval, lang)}</text>
         ))}
         {last !== null && last !== undefined && last >= lo && last <= hi && (

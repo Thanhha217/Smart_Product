@@ -106,3 +106,14 @@ describe("trading screen pieces", () => {
     expect(shopText("xch.exitFull", "en")).toBe("Exit full screen");
   });
 });
+
+describe("chart labels do not collide", () => {
+  it("keeps time labels apart and hides an axis number under the last-price tag", () => {
+    const candles = ["13:50", "13:55", "14:00"].map((t, i) => ({
+      start: `2026-12-13T${t}:00+00:00`, open: 900 - i * 50, high: 900 - i * 50, low: 850 - i * 50, close: 850 - i * 50, volume_kg: 1, trades: 1 }));
+    const html = wrap(<PriceChart market={{ candles, last_price_vnd_per_kg: 750 }} interval="5m" onInterval={() => {}} lang="en" />);
+    const times = html.match(/text-anchor="middle"[^>]*>\d\d:\d\d</g) || [];
+    expect(times.length).toBe(1);                       // three candles side by side: only the newest time
+    expect(html).toContain(">750</text>");               // the tag
+  });
+});
