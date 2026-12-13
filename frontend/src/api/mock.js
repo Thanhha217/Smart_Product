@@ -390,7 +390,15 @@ function saveOrders(o) {
   try { localStorage.setItem(ORDERS_KEY, JSON.stringify(o)); } catch { /* ignore */ }
 }
 
-export async function createTestOrder({ items, created_by, note }) {
+// The mock has no sourced credit price, so the simulated offset is always unavailable here (rule 1).
+const MOCK_OFFSET = { requested: false, available: false, included: false, reason: "no_price_source", simulated: true, amount_vnd: null };
+
+export async function quoteCarbonOffset() {
+  await delay();
+  return { ...MOCK_OFFSET, requested: true };
+}
+
+export async function createTestOrder({ items, created_by, note, carbon_offset = false }) {
   await delay();
   const id = uuid();
   const lines = items.map(({ product_id, quantity }) => {
@@ -405,6 +413,7 @@ export async function createTestOrder({ items, created_by, note }) {
     id, mode: "test", status: "awaiting_confirmation", created_by, created_at: now, confirmed_at: null, note: note || null,
     items: lines, total_vnd, total_co2e_kg: Math.round(total_co2e_kg * 10) / 10,
     baseline_co2e_kg: Math.round(baseline * 10) / 10, saved_co2e_kg: Math.round((baseline - total_co2e_kg) * 10) / 10,
+    carbon_offset: { ...MOCK_OFFSET, requested: !!carbon_offset }, grand_total_vnd: total_vnd,
     confirm_url: `/orders/${id}`, events: [{ at: now, actor: created_by, action: "created" }],
   };
   const all = loadOrders();

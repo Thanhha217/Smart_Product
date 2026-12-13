@@ -122,10 +122,13 @@ export const api = {
       ? mock.askAssistant({ message, lang, parent_id })
       : request("POST", "/api/assistant", { body: { message, lang, parent_id }, timeoutMs: 120000 }),
   getAssistantPage: (id) => (MOCK_API ? mock.getAssistantPage(id) : request("GET", `/api/assistant/${encodeURIComponent(id)}`)),
-  createTestOrder: ({ items, created_by = "user", note }) =>
+  createTestOrder: ({ items, created_by = "user", note, carbon_offset = false }) =>
     MOCK_API
-      ? mock.createTestOrder({ items, created_by, note })
-      : request("POST", "/api/orders/test", { body: { items, created_by, note } }),
+      ? mock.createTestOrder({ items, created_by, note, carbon_offset })
+      : request("POST", "/api/orders/test", { body: { items, created_by, note, carbon_offset } }),
+  // Simulated carbon offset for these items (nothing saved or charged); the server holds the sourced numbers.
+  quoteCarbonOffset: (items) =>
+    MOCK_API ? mock.quoteCarbonOffset(items) : request("POST", "/api/orders/test/offset-quote", { body: { items } }),
   getTestOrder: (id) => (MOCK_API ? mock.getTestOrder(id) : request("GET", `/api/orders/test/${encodeURIComponent(id)}`)),
   // Only the web UI confirms orders: the header marks the human click.
   confirmTestOrder: (id) =>

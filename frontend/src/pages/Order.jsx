@@ -9,6 +9,7 @@ import { formatDate, formatPrice, num, price } from "../lib/data";
 import { formatKg } from "../lib/format";
 import { EmptyState, ErrorState } from "./components/common/States";
 import TestModeNote from "./components/common/TestModeNote";
+import { OffsetDetails } from "./components/common/CarbonOffset";
 
 const STATUS_STYLE = {
   awaiting_confirmation: "bg-[#fff4e5] text-[#92400e]",
@@ -74,6 +75,7 @@ export default function Order() {
   const lines = Array.isArray(order.items) ? order.items : [];
   const unpriced = lines.filter((l) => price(l.unit_price_vnd) === null).length;
   const events = Array.isArray(order.events) ? order.events : [];
+  const offset = order.carbon_offset && order.carbon_offset.requested ? order.carbon_offset : null;
   const who = (w) => { const l = st(`order.who.${w}`); return l === `order.who.${w}` ? w : l; };
 
   return (
@@ -122,9 +124,22 @@ export default function Order() {
         <div className="border-t border-[#efece2] pt-3 grid gap-1 text-[15.5px]">
           <p className="flex justify-between gap-2"><span>{unpriced ? st("cart.totalPartial") : st("cart.total")}</span><span className="font-bold">{formatPrice(order.total_vnd, lang) || "0 ₫"}</span></p>
           {unpriced > 0 && <p className="text-[14px] text-[#b45309]">{st("cart.missingPrice", { n: unpriced })}</p>}
+          {offset?.included && (
+            <p className="flex justify-between gap-2"><span>{st("offset.title")}</span><span className="font-semibold">+{formatPrice(offset.amount_vnd, lang)}</span></p>
+          )}
+          {offset?.included && (
+            <p className="flex justify-between gap-2"><span>{st("offset.grandTotal")}</span><span className="font-bold">{formatPrice(order.grand_total_vnd, lang)}</span></p>
+          )}
           <p className="flex justify-between gap-2"><span>{st("cart.co2")}</span><span className="font-semibold text-[#1F5D3A]">{totalCo2 !== null ? `${formatKg(totalCo2, lang)} kg CO₂e` : st("cmp.noData")}</span></p>
         </div>
       </section>
+
+      {offset && (
+        <section className="rounded-2xl bg-white border border-[#ebe6d8] p-5 flex flex-col gap-2" aria-label={st("offset.title")}>
+          <h2 className="text-[16px] font-semibold">{st("offset.title")}</h2>
+          <OffsetDetails offset={offset} />
+        </section>
+      )}
 
       {saved !== null && saved > 0 && (
         <p className="rounded-2xl bg-[#E4F1E6] p-4 text-[16px] text-[#1F5D3A]">{st("order.saved", { kg: formatKg(saved, lang) })}</p>

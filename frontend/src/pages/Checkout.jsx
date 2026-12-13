@@ -1,6 +1,6 @@
 // /checkout — creates a TEST order only. No card, bank or wallet field exists on purpose;
 // the order then waits on its page for the person to confirm it.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useI18n } from "../i18n/LanguageContext";
@@ -10,6 +10,7 @@ import { formatPrice, price } from "../lib/data";
 import { CartSummary, MAX_QTY } from "./Cart";
 import { EmptyState } from "./components/common/States";
 import TestModeNote from "./components/common/TestModeNote";
+import { OffsetChoice } from "./components/common/CarbonOffset";
 
 export default function Checkout() {
   const { t, lang } = useI18n();
@@ -21,6 +22,22 @@ export default function Checkout() {
   const [error, setError] = useState(false);
   const inFlight = useRef(false);
   const blocked = totals.missingPrice > 0 || items.some((i) => i.quantity > MAX_QTY);
+  const [quote, setQuote] = useState({ status: "loading", data: null });
+  const [withOffset, setWithOffset] = useState(false);
+  const orderItems = items.map((i) => ({ product_id: String(i.product.product_id), quantity: i.quantity }));
+  const itemsKey = JSON.stringify(orderItems);
+
+  useEffect(() => {
+    if (!orderItems.length || blocked) return undefined;
+    let alive = true;
+    setQuote({ status: "loading", data: null });
+    api.quoteCarbonOffset(orderItems)
+      .then((data) => alive && setQuote({ status: "success", data }))
+      .catch(() => alive && setQuote({ status: "error", data: null }));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemsKey, blocked]);
+  const offsetOn = withOffset && quote.status === "success" && !!quote.data?.available;
 
   const submit = async () => {
     if (!items.length || blocked || inFlight.current) return; // double-click guard
@@ -29,8 +46,9 @@ export default function Checkout() {
     setError(false);
     try {
       const order = await api.createTestOrder({
-        items: items.map((i) => ({ product_id: String(i.product.product_id), quantity: i.quantity })),
+        items: orderItems,
         created_by: "user",
+        carbon_offset: offsetOn,
       });
       clearCart();
       navigate(`/orders/${encodeURIComponent(order.id)}?created=1`, { replace: true });
@@ -74,7 +92,11 @@ export default function Checkout() {
           </ul>
           <Link to="/cart" className="mt-3 inline-block text-[15px] font-medium text-[#1F5D3A] underline">{st("checkout.backToCart")}</Link>
         </section>
+        {!blocked && <OffsetChoice quote={quote} checked={withOffset} onChange={setWithOffset} />}
         <CartSummary totals={totals} showCheckout={false}>
+          {offsetOn && (
+            <p className="flex justify-between gap-2 text-[15px]"><span>{st("offset.title")}</span><span className="font-semibold">+{formatPrice(quote.data.amount_vnd, lang)}</span></p>
+          )}
           {error && <p role="alert" className="text-[14.5px] text-[#b42318]">{st("checkout.error")}</p>}
           {blocked ? (
             <p role="note" className="rounded-xl bg-[#fff8eb] px-3 py-2 text-[14px] text-[#7c4a03]">{st("cart.blocked")}</p>
