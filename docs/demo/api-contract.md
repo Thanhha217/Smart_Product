@@ -13,6 +13,8 @@ Tên trường tiếng Anh, số CO₂ luôn là **kg CO₂e** (float), giá là
 | `GET  /api/assistant/{id}` | assistant | mở lại trang |
 | `POST /api/orders/test` | assistant | tạo đơn thử `awaiting_confirmation`; `carbon_offset: true` = cộng đóng góp bù carbon mô phỏng (nếu có giá có nguồn) |
 | `POST /api/orders/test/offset-quote` | assistant | body `{"items": [...]}` → khối `carbon_offset` (mô phỏng, không lưu, không thu tiền) |
+| `GET  /api/carbon-registry?limit=50` | assistant | sổ tín chỉ mô phỏng: `entries`, `retired_co2e_kg`, `verify` (cả chuỗi hash), `items` mới nhất trước |
+| `GET  /api/carbon-registry/{serial}` | assistant | một dòng sổ + `verify` chuỗi tới dòng đó; 404 nếu không có |
 | `GET  /api/orders/test/{id}` | assistant | |
 | `POST /api/orders/test/{id}/confirm` | assistant | **chỉ web**: header bắt buộc `X-Confirm-Source: web-ui` |
 | `POST /api/orders/test/{id}/cancel` | assistant | |

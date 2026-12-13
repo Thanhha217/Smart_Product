@@ -1,0 +1,68 @@
+# Sổ tín chỉ carbon mô phỏng (13/12/2026)
+
+## Mục đích
+
+Nối tính năng "bù carbon" của đơn thử với bối cảnh thị trường carbon Việt Nam (Trung tâm tài chính quốc tế
+tại Đà Nẵng, sàn carbon thí điểm). Cách làm không phá quy tắc 1 và 4 (không bịa số, không thanh toán thật):
+
+- Không làm sàn mua bán thật, không đặt lệnh, không có giá.
+- Mỗi đơn thử có chọn bù carbon, **khi người dùng xác nhận trên web**, thêm một dòng vào sổ mô phỏng. Dòng sổ
+  gồm số kg CO₂e của đơn (`covered_co2e_kg`, chỉ lấy số vòng đời từ `product.co2e_kg`, giữ nguyên, không làm
+  tròn thành "đơn vị"), số sê-ri `SIM-VN-000001…`, và SHA-256 của nội dung dòng nối với hash của dòng trước.
+- `GET /api/carbon-registry` kiểm tra lại toàn bộ chuỗi (`verify`). Sửa hay xóa một dòng cũ thì chuỗi đứt từ
+  dòng đó.
+
+Trên giao diện, sổ luôn được ghi là **MÔ PHỎNG**: không phát hành, mua, bán hay hủy tín chỉ thật, không có giá,
+không có giá trị pháp lý.
+
+## Mã nguồn
+
+| Phần | Tệp |
+|---|---|
+| Chuỗi hash, sê-ri, kiểm tra | `backend/services/assistant/carbon_registry.py` |
+| Lưu trữ (bảng `carbon_registry_sim`, khóa `pg_advisory_xact_lock` khi ghi) | `backend/services/assistant/store.py` |
+| Ghi sổ khi xác nhận đơn | `backend/services/assistant/orders.py` (`confirm_order`) |
+| API | `GET /api/carbon-registry?limit=`, `GET /api/carbon-registry/{serial}` (`assistant/main.py`) |
+| Trang web | `/carbon-registry`, `/carbon-registry/:serial` (`frontend/src/pages/CarbonRegistry.jsx`) |
+| Nguồn pháp lý hiển thị | `frontend/src/lib/carbonMarketSources.js` |
+
+Phần tiền (đóng góp VND) tách riêng: chỉ hiện khi có giá tín chỉ **và** tỷ giá, mỗi số kèm nguồn và ngày
+(`CARBON_OFFSET_*`). Ngày 13/12/2026 vẫn chưa có giá có nguồn: Gold Standard Marketplace trả HTTP 429 mọi lần
+thử; trang báo cáo Ecosystem Marketplace 2025 chỉ có % thay đổi, không có USD/tấn. Vì vậy hiện tại chỉ ghi
+số kg, không có số tiền.
+
+## Căn cứ pháp lý (chỉ những câu đã đọc nguyên văn, truy cập 13/12/2026)
+
+1. **Nghị định 323/2025/NĐ-CP (18/12/2025)**, bản tiếng Anh trên LuatVietnam:
+   https://english.luatvietnam.vn/decree-no-323-2025-nd-cp-dated-december-18-2025-of-the-government-on-the-establishment-of-an-international-financial-center-in-vietnam-421966-doc1.html
+   - Điều 3.1: "The International Financial Center is a unified legal entity operating in two locations: Ho Chi Minh City and Da Nang city."
+   - Điều 3.4a: "green financial services"; Điều 3.4b: "pioneering the deployment and expansion of digital asset products"; Điều 5.4: "stock and commodity exchange area".
+   - Trang chỉ đọc được khoảng 40k/90k ký tự. Không thấy câu nào nói về tín chỉ carbon trong phần đọc được.
+2. **VCCI, 22/01/2026**, "Doanh nghiệp mua bán tín chỉ carbon qua tài khoản chứng khoán":
+   https://www.vcci.com.vn/en/news/doanh-nghiep-mua-ban-tin-chi-carbon-qua-tai-khoan-chung-khoan
+   - "Việt Nam sẽ thí điểm vận hành sàn giao dịch carbon trong nước đến hết ngày 31/12/2028".
+   - Văn bản điều chỉnh: Nghị định 29/2026/NĐ-CP (19/1/2026). Nghị định 06/2022/NĐ-CP "được sửa đổi, bổ sung bởi Nghị định số 119/2025/NĐ-CP".
+   - Bên giao dịch: "các cơ quan, tổ chức tham gia giao dịch". Bài không nói cá nhân được giao dịch.
+
+## Chưa xác minh được, không dùng
+
+- **"Tín chỉ carbon được coi là tài sản số"**: không trang nào đọc được nói như vậy. Nghị định 323 nhắc "digital
+  asset products" như một hướng ưu tiên, không xếp tín chỉ carbon vào tài sản số. Đoạn tóm tắt người dùng gửi
+  (dẫn Báo Đầu tư 06/12/2026, cổng VIFC-DN) cũng để "tín chỉ carbon" và "tokenization và tài sản số" thành hai
+  nhóm riêng. Theo quyết định của người dùng (13/12/2026): không ghi câu này lên sản phẩm khi chưa có văn bản.
+- Quyết định 232/QĐ-TTg (24/01/2025): link PDF trên binhdinh.gov.vn bị ngắt kết nối (ECONNRESET) cả hai lần.
+- Nghị định 324/2025/NĐ-CP (tóm tắt KPMG): link trả HTTP 404.
+- Bài VnExpress "Sàn giao dịch carbon vận hành thế nào" (5091338): HTTP 504 cả hai lần.
+- Báo Đầu tư 06/12/2026, cổng VIFC-DN, Cổng TP. Đà Nẵng 28/02/2026: chưa đọc.
+
+## Kiểm tra
+
+- `assistant/tests/test_carbon_registry.py`: chuỗi và sê-ri, số kg giữ nguyên, phát hiện sửa hoặc xóa dòng cũ,
+  đơn không có bù carbon không được ghi, tổng. Có một test ghi đồng thời 8 dòng vào Postgres, chỉ chạy khi có
+  `TEST_POSTGRES_URL` trỏ tới một Postgres tạm (13/12/2026: container `postgres:16-alpine` tạm, 8/8 dòng, chuỗi
+  hợp lệ).
+- `assistant/tests/test_api.py`: đơn có bù carbon được ghi đúng một dòng khi xác nhận; đơn bị hủy hoặc không chọn
+  bù carbon thì không được ghi.
+- `frontend/.../CarbonRegistry.test.jsx`: nhãn mô phỏng, mọi nguồn có link https và ngày truy cập, không câu nào
+  nói tín chỉ carbon là tài sản số, trang không có ô nhập liệu.
+- Staging (13/12/2026): tạo đơn → xác nhận → `SIM-VN-000001`, 200 kg, `verify.ok = true`; smoke_e2e 18/18.
