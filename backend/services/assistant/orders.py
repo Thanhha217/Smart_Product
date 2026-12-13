@@ -5,6 +5,8 @@ person on the web confirms it.  No money moves, no card, no bank, no wallet.
                                    \\-> cancelled
 
 saved_co2e_kg = sum over lines of (category median - chosen product) x quantity.
+carbon_offset (optional, simulated): see carbon_offset.py; it is added to grand_total_vnd only
+when requested and a sourced price and rate exist.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ import os
 import uuid
 from typing import Any, Callable
 
+import carbon_offset
 from store import Store, now_iso
 
 CHECKOUT_MODE = os.environ.get("CHECKOUT_MODE", "test")
@@ -37,10 +40,9 @@ def _event(order: dict, actor: str, action: str, detail: str | None = None) -> N
     order["events"].append({"at": now_iso(), "actor": actor, "action": action, "detail": detail})
 
 
-def create_order(store: Store, items: list[dict], created_by: str, get_card: Callable[[str], dict | None],
-                 get_median: Callable[[str | None], float | None], note: str | None = None) -> dict[str, Any]:
-    if created_by not in CREATORS:
-        raise OrderError("invalid_creator", f"created_by must be one of {sorted(CREATORS)}")
+def summarize(items: list[dict], get_card: Callable[[str], dict | None],
+              get_median: Callable[[str | None], float | None]) -> dict[str, Any]:
+    """Order lines and their totals, shared by create_order and the offset quote."""
     if not items:
         raise OrderError("empty_order", "An order needs at least one item")
     lines = []
@@ -72,14 +74,33 @@ def create_order(store: Store, items: list[dict], created_by: str, get_card: Cal
     if known and all(medians[line["category"]] is not None for line in known):
         baseline = round(sum(medians[line["category"]] * line["quantity"] for line in known), 2)
         saved = round(baseline - total_co2, 2)
+    return {"items": lines, "total_vnd": total_vnd, "total_co2e_kg": total_co2, "baseline_co2e_kg": baseline,
+            "saved_co2e_kg": saved, "co2_scope": "cradle_to_grave", "co2_missing_items": co2_missing,
+            "co2_other_scope_items": co2_other_scope}
+
+
+def offset_for(summary: dict[str, Any], requested: bool = True, cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    excluded = summary["co2_missing_items"] + summary["co2_other_scope_items"]
+    return carbon_offset.quote(summary["total_co2e_kg"], excluded, requested, cfg)
+
+
+def create_order(store: Store, items: list[dict], created_by: str, get_card: Callable[[str], dict | None],
+                 get_median: Callable[[str | None], float | None], note: str | None = None,
+                 with_carbon_offset: bool = False, offset_cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    if created_by not in CREATORS:
+        raise OrderError("invalid_creator", f"created_by must be one of {sorted(CREATORS)}")
+    summary = summarize(items, get_card, get_median)
+    offset = offset_for(summary, with_carbon_offset, offset_cfg)
+    grand_total = summary["total_vnd"] + (offset["amount_vnd"] if offset["included"] else 0)
 
     order_id = str(uuid.uuid4())
     order = {"id": order_id, "mode": "test", "status": "draft", "created_by": created_by, "created_at": now_iso(),
-             "confirmed_at": None, "items": lines, "total_vnd": total_vnd, "total_co2e_kg": total_co2,
-             "baseline_co2e_kg": baseline, "saved_co2e_kg": saved, "co2_scope": "cradle_to_grave",
-             "co2_missing_items": co2_missing, "co2_other_scope_items": co2_other_scope, "note": (note or "")[:300],
-             "confirm_url": f"/orders/{order_id}", "events": []}
+             "confirmed_at": None, **summary, "carbon_offset": offset, "grand_total_vnd": grand_total,
+             "note": (note or "")[:300], "confirm_url": f"/orders/{order_id}", "events": []}
+    lines = summary["items"]
     _event(order, created_by, "created", f"{len(lines)} item(s)")
+    if offset["included"]:
+        _event(order, "system", "carbon_offset_simulated", f"{offset['amount_vnd']} VND, nothing bought or retired")
     order["status"] = "awaiting_confirmation"
     _event(order, "system", "awaiting_confirmation")
     store.save_order(order)

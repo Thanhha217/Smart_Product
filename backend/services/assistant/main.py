@@ -162,6 +162,11 @@ class OrderRequest(BaseModel):
     items: list[OrderItem]
     created_by: str = "user"
     note: str | None = None
+    carbon_offset: bool = False
+
+
+class OffsetQuoteRequest(BaseModel):
+    items: list[OrderItem]
 
 
 @app.post("/api/assistant")
@@ -232,7 +237,19 @@ def _median(category):
 def create_test_order(req: OrderRequest):
     try:
         return orders.create_order(store, [i.model_dump() for i in req.items], req.created_by,
-                                   _card_or_none, _median, req.note)
+                                   _card_or_none, _median, req.note, with_carbon_offset=req.carbon_offset)
+    except orders.OrderError as e:
+        return _error(e.status, e.code, e.message)
+    except requests.RequestException:
+        return _error(502, "db_search_unavailable", "db-search unavailable")
+
+
+@app.post("/api/orders/test/offset-quote")
+def quote_carbon_offset(req: OffsetQuoteRequest):
+    """What the simulated carbon offset would add to these items (nothing is saved or charged)."""
+    try:
+        summary = orders.summarize([i.model_dump() for i in req.items], _card_or_none, _median)
+        return orders.offset_for(summary)
     except orders.OrderError as e:
         return _error(e.status, e.code, e.message)
     except requests.RequestException:

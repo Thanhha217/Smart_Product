@@ -123,6 +123,28 @@ def test_test_order_flow_requires_web_confirmation():
     assert client.post(f"/api/orders/test/{oid}/cancel").status_code == 409
 
 
+def test_offset_quote_and_order_without_price_source(monkeypatch):
+    """No sourced credit price in the test env: the option is reported off, totals unchanged."""
+    monkeypatch.delenv("CARBON_OFFSET_PRICE_USD_PER_T", raising=False)
+    q = client.post("/api/orders/test/offset-quote", json={"items": [{"product_id": "2", "quantity": 1}]})
+    assert q.status_code == 200 and q.json()["reason"] == "no_price_source" and q.json()["simulated"] is True
+    o = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
+    assert o["carbon_offset"]["requested"] and not o["carbon_offset"]["included"]
+    assert o["grand_total_vnd"] == o["total_vnd"]
+    assert client.post("/api/orders/test/offset-quote", json={"items": []}).status_code == 400
+
+
+def test_offset_quote_with_sourced_numbers(monkeypatch):
+    for k, v in {"CARBON_OFFSET_PRICE_USD_PER_T": "10", "CARBON_OFFSET_PRICE_SOURCE": "https://example.org/p",
+                 "CARBON_OFFSET_PRICE_ACCESSED": "2026-12-13", "CARBON_OFFSET_FX_VND_PER_USD": "25000",
+                 "CARBON_OFFSET_FX_SOURCE": "https://example.org/fx", "CARBON_OFFSET_FX_DATE": "2026-12-13"}.items():
+        monkeypatch.setenv(k, v)
+    order = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
+    off = order["carbon_offset"]
+    assert off["included"] and off["amount_vnd"] == round(order["total_co2e_kg"] / 1000 * 10 * 25000)
+    assert order["grand_total_vnd"] == order["total_vnd"] + off["amount_vnd"]
+
+
 def test_order_validation():
     assert client.post("/api/orders/test", json={"items": [], "created_by": "user"}).status_code == 400
     assert client.post("/api/orders/test", json={"items": [{"product_id": "999"}]}).status_code == 404
