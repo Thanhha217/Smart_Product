@@ -1,17 +1,22 @@
-// Candlestick chart of the SIMULATED exchange. Candles come from GET /api/sim-exchange/market, which
-// builds them from matched trades only; with no trade there is no chart, never a made-up line.
+// Candlestick chart (white / black theme) for the carbon price pages. It draws only the candles it is
+// given: sample sessions (lib/sampleMarket.js, labelled by the page) or the simulated exchange's
+// candles from GET /api/sim-exchange/market (matched trades only; none → no chart, never a made-up line).
 // Up candles are hollow and down candles filled, so the two can be told apart without colour.
 // Crosshair: a price label follows the pointer on the right axis; a dashed line marks the last price.
 import { useRef, useState } from "react";
 import { useShopText } from "../../../i18n/shop";
 
-export const UP = "#1f9d6a";
-export const DOWN = "#f0505f";
+export const UP = "#0a8f4e";
+export const DOWN = "#d6262f";
+export const REF = "#b88700";
+const INK = "#111111";
+const MUTED = "#6b6b6b";
+const GRID = "#ededed";
 const W = 720;
 const H = 320;
 const VH = 60;
 const PAD = { l: 6, r: 74, t: 12, b: 26 };
-const SHOW = 60;
+const SHOW = 90;
 const MIN_GAP = 64;   // chart units between two time labels
 
 const fmt = (n, lang) => new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 3 }).format(n);
@@ -35,24 +40,19 @@ export function scale(candles, h = H) {
   };
 }
 
-export default function PriceChart({ market, interval, onInterval, lang }) {
+export default function PriceChart({ candles: all, last = null, interval = "1d", lang, title, controls = null, emptyText }) {
   const st = useShopText();
-  const candles = (market?.candles || []).slice(-SHOW);
+  const candles = (all || []).slice(-SHOW);
   return (
-    <section className="flex flex-col min-w-0" aria-label={st("xch.chart")}>
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#1f2c25]">
-        <h2 className="text-[13px] font-semibold text-[#e6efe9]">{st("xch.chart")}</h2>
-        <div role="radiogroup" aria-label={st("xch.interval")} className="flex gap-1">
-          {["5m", "1h", "1d"].map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={interval === k} onClick={() => onInterval(k)}
-              className={`rounded px-2 py-0.5 text-[12px] font-medium ${interval === k ? "bg-[#24352c] text-white" : "text-[#8aa596] hover:text-white"}`}>{k}</button>
-          ))}
-        </div>
+    <section className="flex flex-col min-w-0" aria-label={title || st("xch.chart")}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#e5e5e5]">
+        <h2 className="text-[14px] font-semibold text-[#111]">{title || st("xch.chart")}</h2>
+        {controls}
       </div>
       {candles.length === 0 ? (
-        <div className="flex h-[420px] items-center justify-center px-6 text-center text-[14px] text-[#8aa596]">{st("xch.noChart")}</div>
+        <div className="flex h-[360px] items-center justify-center px-6 text-center text-[14px] text-[#6b6b6b]">{emptyText || st("xch.noChart")}</div>
       ) : (
-        <Plot candles={candles} last={market.last_price_vnd_per_kg} interval={interval} lang={lang} st={st} />
+        <Plot candles={candles} last={last ?? candles[candles.length - 1].close} interval={interval} lang={lang} st={st} />
       )}
     </section>
   );
@@ -69,7 +69,7 @@ function Plot({ candles, last, interval, lang, st }) {
   const body = Math.max(3, Math.min(14, slot * 0.62));
   const x = (i) => PAD.l + slot * (i + 0.5 + (slots - n));   // newest candle on the right
   const ticks = [0, 1, 2, 3, 4].map((k) => lo + ((hi - lo) * (k + 0.5)) / 5);
-  const vmax = Math.max(...candles.map((c) => c.volume_kg), 0.001);
+  const vmax = Math.max(...candles.map((c) => c.volume_kg || 0), 0.001);
   // time labels at least MIN_GAP apart, counted from the newest candle so the latest time always shows
   const labelled = new Set();
   for (let i = n - 1, lastX = Infinity; i >= 0; i -= 1) {
@@ -79,6 +79,7 @@ function Plot({ candles, last, interval, lang, st }) {
   const h = hover !== null ? candles[hover] : null;
   const lastC = candles[n - 1];
   const lastColor = lastC.close >= lastC.open ? UP : DOWN;
+  const showLast = last !== null && last !== undefined && last >= lo && last <= hi;
 
   const move = (e) => {
     const r = svg.current?.getBoundingClientRect();
@@ -104,16 +105,14 @@ function Plot({ candles, last, interval, lang, st }) {
         aria-label={st("xch.chartAria", { n })} onMouseMove={move} onMouseLeave={leave}>
         {ticks.map((p) => (
           <g key={p}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(p)} y2={y(p)} stroke="#17231d" strokeWidth="1" />
-            {!nearLast(p) && <text x={W - PAD.r + 6} y={y(p) + 4} fontSize="12.5" fill="#8aa596" fontFamily="ui-monospace, monospace">{fmt(Math.round(p), lang)}</text>}
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(p)} y2={y(p)} stroke={GRID} strokeWidth="1" />
+            {!nearLast(p) && <text x={W - PAD.r + 6} y={y(p) + 4} fontSize="12.5" fill={MUTED} fontFamily="ui-monospace, monospace">{fmt(Math.round(p), lang)}</text>}
           </g>
         ))}
         {candles.map((c, i) => labelled.has(i) && (
-          <text key={c.start} x={x(i)} y={H - 7} fontSize="12" fill="#8aa596" textAnchor="middle">{timeLabel(c.start, interval, lang)}</text>
+          <text key={c.start} x={x(i)} y={H - 7} fontSize="12" fill={MUTED} textAnchor="middle">{timeLabel(c.start, interval, lang)}</text>
         ))}
-        {last !== null && last !== undefined && last >= lo && last <= hi && (
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(last)} y2={y(last)} stroke={lastColor} strokeDasharray="2 3" strokeWidth="1" />
-        )}
+        {showLast && <line x1={PAD.l} x2={W - PAD.r} y1={y(last)} y2={y(last)} stroke={lastColor} strokeDasharray="2 3" strokeWidth="1" />}
         {candles.map((c, i) => {
           const up = c.close >= c.open;
           const color = up ? UP : DOWN;
@@ -122,29 +121,29 @@ function Plot({ candles, last, interval, lang, st }) {
           return (
             <g key={c.start} pointerEvents="none">
               <line x1={x(i)} x2={x(i)} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth="1.5" />
-              <rect x={x(i) - body / 2} y={top} width={body} height={hgt} rx="1" fill={up ? "#0e1813" : color} stroke={color} strokeWidth="1.5" />
+              <rect x={x(i) - body / 2} y={top} width={body} height={hgt} rx="1" fill={up ? "#ffffff" : color} stroke={color} strokeWidth="1.5" />
             </g>
           );
         })}
-        {h && <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="#52665b" strokeDasharray="3 3" pointerEvents="none" />}
-        {py !== null && <line x1={PAD.l} x2={W - PAD.r} y1={py} y2={py} stroke="#52665b" strokeDasharray="3 3" pointerEvents="none" />}
-        {last !== null && last !== undefined && last >= lo && last <= hi && tag(y(last), fmt(last, lang), lastColor)}
-        {py !== null && tag(py, fmt(Math.round(price(py)), lang), "#2a3a31")}
+        {h && <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="#9a9a9a" strokeDasharray="3 3" pointerEvents="none" />}
+        {py !== null && <line x1={PAD.l} x2={W - PAD.r} y1={py} y2={py} stroke="#9a9a9a" strokeDasharray="3 3" pointerEvents="none" />}
+        {showLast && tag(y(last), fmt(last, lang), lastColor)}
+        {py !== null && tag(py, fmt(Math.round(price(py)), lang), INK)}
       </svg>
       <svg viewBox={`0 0 ${W} ${VH}`} className="w-full h-auto block" role="img" aria-label={st("xch.volume")}>
-        <text x={PAD.l} y={13} fontSize="12" fill="#8aa596">{st("xch.volume")}</text>
+        <text x={PAD.l} y={13} fontSize="12" fill={MUTED}>{st("xch.volume")}</text>
         {candles.map((c, i) => {
-          const vh = Math.max(1, (c.volume_kg / vmax) * (VH - 16));
+          const vh = Math.max(1, ((c.volume_kg || 0) / vmax) * (VH - 16));
           const up = c.close >= c.open;
           return <rect key={c.start} x={x(i) - body / 2} y={VH - vh} width={body} height={vh} rx="1"
-            fill={up ? UP : DOWN} opacity={hover === i ? 0.9 : 0.45} />;
+            fill={up ? UP : DOWN} opacity={hover === i ? 0.9 : 0.4} />;
         })}
       </svg>
       {h && (
-        <div className="pointer-events-none absolute top-2 left-3 rounded-md bg-[#0b1410]/95 border border-[#2a3a31] px-2.5 py-1.5 text-[12px] text-[#d5e3da] font-mono" role="status">
-          <div className="text-[#8aa596]">{new Date(h.start).toLocaleString(lang === "vi" ? "vi-VN" : "en-GB")}</div>
-          <div>O {fmt(h.open, lang)} · H {fmt(h.high, lang)} · L {fmt(h.low, lang)} · C <span style={{ color: h.close >= h.open ? UP : DOWN }}>{fmt(h.close, lang)}</span></div>
-          <div>{st("xch.volume")} {fmt(h.volume_kg, lang)} kg · {st("xch.tradesN", { n: h.trades })}</div>
+        <div className="pointer-events-none absolute top-2 left-3 rounded-md bg-white/95 border border-[#d4d4d4] shadow-sm px-2.5 py-1.5 text-[12px] text-[#111] font-mono" role="status">
+          <div className="text-[#6b6b6b]">{interval === "1d" ? new Date(h.start).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB") : new Date(h.start).toLocaleString(lang === "vi" ? "vi-VN" : "en-GB")}</div>
+          <div>{st("sym.ohlc", { o: fmt(h.open, lang), h: fmt(h.high, lang), l: fmt(h.low, lang) })} <span style={{ color: h.close >= h.open ? UP : DOWN }}>{fmt(h.close, lang)}</span></div>
+          <div>{st("xch.volume")} {fmt(h.volume_kg || 0, lang)} kg{h.trades !== undefined ? ` · ${st("xch.tradesN", { n: h.trades })}` : ""}</div>
         </div>
       )}
     </div>

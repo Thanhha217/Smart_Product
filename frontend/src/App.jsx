@@ -16,7 +16,8 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Order from './pages/Order';
 import CarbonRegistry from './pages/CarbonRegistry';
-import CarbonExchange from './pages/CarbonExchange';
+import CarbonBoard from './pages/CarbonBoard';
+import CarbonSymbol from './pages/CarbonSymbol';
 import { setNavigator } from './webmcp';
 import { GlobalAskAi } from './pages/components/find/AskAiDock';
 import { MockBanner } from './pages/components/common/States';
@@ -57,7 +58,8 @@ export default function App() {
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/orders/:id" element={<Order />} />
-            <Route path="/carbon-exchange" element={<CarbonExchange />} />
+            <Route path="/carbon-exchange" element={<CarbonBoard />} />
+            <Route path="/carbon-exchange/:code" element={<CarbonSymbol />} />
             <Route path="/carbon-registry" element={<CarbonRegistry />} />
             <Route path="/carbon-registry/:serial" element={<CarbonRegistry />} />
           </Route>

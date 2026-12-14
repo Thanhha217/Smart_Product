@@ -5,7 +5,6 @@ import { useCart } from "../../../lib/cart";
 import { useCompare } from "../../../lib/compare";
 import { useHealthSummary } from "../../../lib/health";
 import { useShopText } from "../../../i18n/shop";
-import { useSimSession } from "../../../lib/simSession";
 import LanguageSwitcher from "../header/LanguageSwitcher";
 import Icon from "../ui/Icon";
 
@@ -77,7 +76,6 @@ function Sidebar({ t, onNavigate, drawer = false }) {
 
 function TopBar({ t, onMenu, count }) {
   const st = useShopText();
-  const session = useSimSession();   // test-mode phone sign-in of the simulated exchange
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -161,8 +159,8 @@ function TopBar({ t, onMenu, count }) {
         <div className="hidden xl:flex w-[196px] shrink-0 items-center gap-2.5 pl-1" title={st("shell.guestNote")}>
           <span className="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-[#E4F1E6] text-[#1F5D3A]"><Icon name="user" size={19} /></span>
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[15px] font-semibold">{session ? session.phone_masked : st("shell.guestName")}</span>
-            <span className="block truncate text-[13.5px] text-[#5E6B60]">{st(session ? "shell.testAccount" : "shell.guestNote")}</span>
+            <span className="block truncate text-[15px] font-semibold">{st("shell.guestName")}</span>
+            <span className="block truncate text-[13.5px] text-[#5E6B60]">{st("shell.guestNote")}</span>
           </span>
         </div>
       </div>

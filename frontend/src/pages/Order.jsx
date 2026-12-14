@@ -10,6 +10,7 @@ import { formatKg } from "../lib/format";
 import { EmptyState, ErrorState } from "./components/common/States";
 import TestModeNote from "./components/common/TestModeNote";
 import { OffsetDetails } from "./components/common/CarbonOffset";
+import { getWalletPhone, looksLikeVnMobile, setWalletPhone } from "../lib/phoneWallet";
 
 const STATUS_STYLE = {
   awaiting_confirmation: "bg-[#fff4e5] text-[#92400e]",
@@ -18,8 +19,8 @@ const STATUS_STYLE = {
   draft: "bg-[#efece2] text-[#4b5563]",
 };
 
-// Units issued into this browser's test wallet when the order was confirmed: retire them here
-// (offset done) or trade them on the simulated exchange.
+// Units issued into the test wallet (the phone wallet typed at confirmation, else this browser's)
+// when the order was confirmed: retire them here (offset done) or see them on the exchange.
 function IssuedUnits({ reg, orderId }) {
   const { lang } = useI18n();
   const st = useShopText();
@@ -27,7 +28,7 @@ function IssuedUnits({ reg, orderId }) {
   const retire = async () => {
     setState("busy");
     try {
-      await api.retireSimUnits({ amount_kg: reg.co2e_kg, order_id: orderId });
+      await api.retireSimUnits({ amount_kg: reg.co2e_kg, order_id: orderId, phone: getWalletPhone() });
       setState("done");
     } catch (e) {
       setState(e?.code || "error");
@@ -63,6 +64,7 @@ export default function Order() {
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(false);
+  const [phone, setPhone] = useState(() => getWalletPhone() || "");
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -133,8 +135,22 @@ export default function Order() {
 
       {status === "awaiting_confirmation" && (
         <section className="rounded-2xl border border-[#f3d9a4] bg-[#fff8eb] p-5 flex flex-col gap-3">
+          {offset && (
+            <label className="flex flex-col gap-1 text-[14.5px] text-[#4b5563] max-w-sm">
+              {st("wallet.orderPhone")}
+              <input type="tel" inputMode="tel" autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)}
+                placeholder="0912 345 678" aria-invalid={phone.trim() !== "" && !looksLikeVnMobile(phone)}
+                className="rounded-lg border border-[#d6d0c0] bg-white px-3 py-2 text-[15px]" />
+              <span className="text-[13px]">{phone.trim() !== "" && !looksLikeVnMobile(phone) ? st("wallet.err.invalid_phone") : st("wallet.orderPhoneNote")}</span>
+            </label>
+          )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" disabled={busy} aria-busy={busy} onClick={() => act(api.confirmTestOrder)}>{st("order.confirm")}</button>
+            <button type="button" className="btn-primary" disabled={busy} aria-busy={busy} onClick={() => {
+              const p = phone.trim();
+              if (p && !looksLikeVnMobile(p)) return;
+              if (p) setWalletPhone(p);
+              act((oid) => api.confirmTestOrder(oid, p || undefined));
+            }}>{st("order.confirm")}</button>
             <button type="button" className="btn-secondary" disabled={busy} onClick={() => act(api.cancelTestOrder)}>{st("order.cancel")}</button>
           </div>
           {actionError && <p role="alert" className="text-[14.5px] text-[#b42318]">{t("common.error.title")}</p>}
