@@ -8,12 +8,22 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useI18n } from "../i18n/LanguageContext";
 import { useShopText } from "../i18n/shop";
-import { OWN_SYMBOL, SYMBOLS, boardRow, sampleSessions } from "../lib/sampleMarket";
+import { OWN_SYMBOL, SYMBOLS, boardRow, sampleCandles, sampleSessions } from "../lib/sampleMarket";
 import { SampleNote, fmtDay, fmtNum, signed, tone } from "./CarbonBoard";
 import PriceChart, { DOWN, REF, UP } from "./components/exchange/PriceChart";
 import PhoneWallet from "./components/exchange/PhoneWallet";
 
-const RANGES = { "1m": 22, "3m": Infinity };
+// period → number of sessions; which bar sizes each period offers (15-minute bars over 3 months
+// would be too thin to read)
+const RANGES = { "1w": 5, "1m": 22, "3m": Infinity };
+export const INTERVALS = { "1w": ["15m", "1h", "1d"], "1m": ["15m", "1h", "1d"], "3m": ["1h", "1d"] };
+const CHART_MAX = 400;
+
+// sample bars of the last `sessions` sessions
+export function inRange(candles, days, sessions) {
+  const keep = new Set(days.slice(-Math.min(days.length, sessions)));
+  return candles.filter((c) => keep.has(c.date));
+}
 
 function Toggle({ value, options, onChange, label }) {
   return (
@@ -150,8 +160,10 @@ export default function CarbonSymbol() {
   const meta = SYMBOLS.find((s) => s.code === code);
   const own = code === OWN_SYMBOL;
   const [source, setSource] = useState("sample");
-  const [range, setRange] = useState("3m");
+  const [range, setRangeRaw] = useState("3m");
   const [interval, setIv] = useState("1d");
+  const [sampleIv, setSampleIv] = useState("1h");
+  const setRange = (r) => { setRangeRaw(r); if (!INTERVALS[r].includes(sampleIv)) setSampleIv("1h"); };
   const row = useMemo(() => (meta ? boardRow(code) : null), [code, meta]);
   const sessions = useMemo(() => (meta ? sampleSessions(code) : []), [code, meta]);
 
@@ -164,7 +176,9 @@ export default function CarbonSymbol() {
     );
   }
 
+  const days = sessions.map((d) => d.date);
   const shown = sessions.slice(-Math.min(sessions.length, RANGES[range]));
+  const bars = meta ? inRange(sampleCandles(code, sampleIv), days, RANGES[range]) : [];
   const sourceToggle = own
     ? <Toggle value={source} onChange={setSource} label={st("sym.source")} options={[["sample", st("sym.src.sample")], ["real", st("sym.src.real")]]} />
     : null;
@@ -210,8 +224,10 @@ export default function CarbonSymbol() {
                   <Stat label={st("board.col.range3m")} value={`${fmtNum(row.low_3m, lang)} – ${fmtNum(row.high_3m, lang)}`} />
                 </div>
                 <div className="rounded-lg border border-[#d4d4d4]">
-                  <PriceChart candles={shown} interval="1d" lang={lang} title={st("sym.chart")}
-                    controls={<div className="flex flex-wrap gap-2">{sourceToggle}<Toggle value={range} onChange={setRange} label={st("sym.range")} options={[["1m", st("sym.r.1m")], ["3m", st("sym.r.3m")]]} /></div>} />
+                  <PriceChart candles={bars} interval={sampleIv} max={CHART_MAX} lang={lang} title={st("sym.chart")}
+                    controls={<div className="flex flex-wrap gap-2">{sourceToggle}
+                      <Toggle value={range} onChange={setRange} label={st("sym.range")} options={Object.keys(RANGES).map((k) => [k, st(`sym.r.${k}`)])} />
+                      <Toggle value={sampleIv} onChange={setSampleIv} label={st("sym.interval")} options={INTERVALS[range].map((k) => [k, st(`sym.iv.${k}`)])} /></div>} />
                 </div>
                 <SessionTable rows={sessionRows(sessions).slice(0, shown.length)} lang={lang} st={st} />
               </>

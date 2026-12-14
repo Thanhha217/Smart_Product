@@ -21,9 +21,12 @@ const MIN_GAP = 64;   // chart units between two time labels
 
 const fmt = (n, lang) => new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 3 }).format(n);
 
-function timeLabel(iso, interval, lang) {
-  const opts = interval === "1d" ? { day: "2-digit", month: "2-digit" } : { hour: "2-digit", minute: "2-digit", hour12: false };
-  return new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", opts).format(new Date(iso));
+const TZ = "Asia/Ho_Chi_Minh";
+
+// axis label: the date for daily bars or for intraday bars spread over several days, else the time
+function timeLabel(iso, interval, lang, manyDays = false) {
+  const opts = interval === "1d" || manyDays ? { day: "2-digit", month: "2-digit" } : { hour: "2-digit", minute: "2-digit", hour12: false };
+  return new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { ...opts, timeZone: TZ }).format(new Date(iso));
 }
 
 // y positions for a price range; a flat range is widened so a single price sits in the middle
@@ -40,9 +43,9 @@ export function scale(candles, h = H) {
   };
 }
 
-export default function PriceChart({ candles: all, last = null, interval = "1d", lang, title, controls = null, emptyText }) {
+export default function PriceChart({ candles: all, last = null, interval = "1d", lang, title, controls = null, emptyText, max = SHOW }) {
   const st = useShopText();
-  const candles = (all || []).slice(-SHOW);
+  const candles = (all || []).slice(-max);
   return (
     <section className="flex flex-col min-w-0" aria-label={title || st("xch.chart")}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#e5e5e5]">
@@ -66,7 +69,9 @@ function Plot({ candles, last, interval, lang, st }) {
   const n = candles.length;
   const slots = Math.max(n, 30);
   const slot = (W - PAD.l - PAD.r) / slots;
-  const body = Math.max(3, Math.min(14, slot * 0.62));
+  const body = Math.max(1, Math.min(14, slot * 0.62));
+  const wick = slot < 3 ? 1 : 1.5;
+  const manyDays = interval !== "1d" && Date.parse(candles[n - 1].start) - Date.parse(candles[0].start) > 2 * 86400000;
   const x = (i) => PAD.l + slot * (i + 0.5 + (slots - n));   // newest candle on the right
   const ticks = [0, 1, 2, 3, 4].map((k) => lo + ((hi - lo) * (k + 0.5)) / 5);
   const vmax = Math.max(...candles.map((c) => c.volume_kg || 0), 0.001);
@@ -110,7 +115,7 @@ function Plot({ candles, last, interval, lang, st }) {
           </g>
         ))}
         {candles.map((c, i) => labelled.has(i) && (
-          <text key={c.start} x={x(i)} y={H - 7} fontSize="12" fill={MUTED} textAnchor="middle">{timeLabel(c.start, interval, lang)}</text>
+          <text key={c.start} x={x(i)} y={H - 7} fontSize="12" fill={MUTED} textAnchor="middle">{timeLabel(c.start, interval, lang, manyDays)}</text>
         ))}
         {showLast && <line x1={PAD.l} x2={W - PAD.r} y1={y(last)} y2={y(last)} stroke={lastColor} strokeDasharray="2 3" strokeWidth="1" />}
         {candles.map((c, i) => {
@@ -120,8 +125,8 @@ function Plot({ candles, last, interval, lang, st }) {
           const hgt = Math.max(1.5, Math.abs(y(c.open) - y(c.close)));
           return (
             <g key={c.start} pointerEvents="none">
-              <line x1={x(i)} x2={x(i)} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth="1.5" />
-              <rect x={x(i) - body / 2} y={top} width={body} height={hgt} rx="1" fill={up ? "#ffffff" : color} stroke={color} strokeWidth="1.5" />
+              <line x1={x(i)} x2={x(i)} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth={wick} />
+              <rect x={x(i) - body / 2} y={top} width={body} height={hgt} rx={body > 3 ? 1 : 0} fill={up ? "#ffffff" : color} stroke={color} strokeWidth={wick} />
             </g>
           );
         })}
@@ -141,7 +146,7 @@ function Plot({ candles, last, interval, lang, st }) {
       </svg>
       {h && (
         <div className="pointer-events-none absolute top-2 left-3 rounded-md bg-white/95 border border-[#d4d4d4] shadow-sm px-2.5 py-1.5 text-[12px] text-[#111] font-mono" role="status">
-          <div className="text-[#6b6b6b]">{interval === "1d" ? new Date(h.start).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB") : new Date(h.start).toLocaleString(lang === "vi" ? "vi-VN" : "en-GB")}</div>
+          <div className="text-[#6b6b6b]">{interval === "1d" ? new Date(h.start).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB", { timeZone: TZ }) : new Date(h.start).toLocaleString(lang === "vi" ? "vi-VN" : "en-GB", { timeZone: TZ, hour12: false })}</div>
           <div>{st("sym.ohlc", { o: fmt(h.open, lang), h: fmt(h.high, lang), l: fmt(h.low, lang) })} <span style={{ color: h.close >= h.open ? UP : DOWN }}>{fmt(h.close, lang)}</span></div>
           <div>{st("xch.volume")} {fmt(h.volume_kg || 0, lang)} kg{h.trades !== undefined ? ` · ${st("xch.tradesN", { n: h.trades })}` : ""}</div>
         </div>
