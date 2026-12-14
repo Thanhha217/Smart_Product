@@ -178,3 +178,19 @@ describe("browser wallet secret", () => {
     setWalletPhone(null);
   });
 });
+
+describe("real HNX market panel", () => {
+  it("shows the press figures with their sources and draws no candle from them", async () => {
+    const { HNX_VN2025, SOURCES } = await import("../../../../lib/realMarket");
+    const html = wrap(<CarbonBoard />, "/carbon-exchange");
+    expect(html).toContain("VN2025");
+    expect(html).toContain("130,000 – 136,000");
+    expect(html).toContain("1,210");
+    expect(html).toContain("Month 09/2026");
+    for (const s of Object.values(SOURCES)) expect(html).toContain(s.url.replace(/&/g, "&amp;"));
+    // the trades add up to the stated totals
+    expect(HNX_VN2025.trades.reduce((a, t) => a + t.count, 0)).toBe(HNX_VN2025.trades_total);
+    expect(HNX_VN2025.trades.reduce((a, t) => a + t.volume_t, 0)).toBe(HNX_VN2025.volume_total_t);
+    expect(SYMBOLS.map((s) => s.code)).not.toContain("VN2025");
+  });
+});

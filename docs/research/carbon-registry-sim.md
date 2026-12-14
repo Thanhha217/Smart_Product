@@ -87,3 +87,17 @@ số kg, không có số tiền.
   gram, hash dòng cũ), `test_api.py::test_sim_exchange_through_the_api`, gateway chuyển tiếp đúng một header, Postgres
   tạm. Staging qua tunnel (13/12/2026, 2 trình duyệt): ví A phát hành 200 kg → bán 120 kg giá 950; ví B mua 50 kg giá
   1.000 → khớp 50 kg giá 950 → hủy 20 kg; sổ: 4 dòng, chuỗi hợp lệ.
+
+## Sàn carbon trong nước (HNX) — số liệu thật hiện trên bảng giá (truy cập 14/12/2026)
+
+Hiện trong khung "Thị trường thật" của `/carbon-exchange` (`frontend/src/lib/realMarket.js`), chép đúng từ báo, không suy diễn:
+
+- Sàn vận hành từ 29/06/2026 tại HNX, mã hạn ngạch **VN2025**, ngày giao dịch cuối cùng 24/12/2027, 511.473.846 hạn ngạch được phân bổ — https://doanhnghiepkinhtexanh.vn/hnx-chinh-thuc-van-hanh-san-giao-dich-carbon-trong-nuoc-a50245.html (bài 29/06/2026).
+- Buổi sáng đầu tiên: 6 giao dịch, 1.210 hạn ngạch VN2025, giá 130.000–136.000 đ/tCO₂tđ, tổng hơn 161 triệu đồng; giao dịch thứ 7 vào tháng 9/2026 (không nêu ngày), 100 hạn ngạch, 132.000 đ/tấn; tổng 7 lệnh / 1.310 tấn trong 5 tháng; 0 mã tín chỉ được niêm yết — https://vietstock.vn/2026/12/5-thang-van-hanh-chi-7-giao-dich-khop-khi-nao-san-giao-dich-carbon-moi-nhon-nhip-768-1522615.htm (bài 11/12/2026).
+- Bối cảnh (Quyết định 232/QĐ-TTg, Nghị định 29/2026/NĐ-CP) — https://dantri.com.vn/kinh-doanh/thong-tin-moi-ve-san-giao-dich-carbon-cua-viet-nam-20260704104938617.htm (bài 04/07/2026).
+- 1 hạn ngạch = 01 tấn CO₂ hoặc CO₂ tương đương: Nghị định 06/2022/NĐ-CP sửa đổi bởi Nghị định 119/2025/NĐ-CP, Điều 19 khoản 1 điểm a, đọc qua bản đăng lại trên hoatieu.vn (không phải nguồn chính thức): https://hoatieu.vn/phap-luat/nghi-dinh-119-2025-nd-cp-233114.
+
+Chưa có / chưa khớp:
+- Không có giá mở cửa / cuối phiên theo ngày, không có link bảng giá carbon công khai của HNX trong các bài → không vẽ nến cho VN2025.
+- Bài ngày khai trương ghi giá chào bán thấp nhất 135.000 đ và giá trị buổi sáng "hơn 100 triệu đồng", khác Vietstock (130.000 đ, hơn 161 triệu đồng); trang ghi cả hai.
+- Định nghĩa "tín chỉ các-bon" tại Điều 3 bản hợp nhất hiện hành chưa đọc được (bản hợp nhất 112/VBHN-BNNMT là PDF không trích được chữ; bản 119/2025 trên vanphong.khanhhoa.gov.vn trả 404). Vì vậy ví mô phỏng không ghi "1 tín chỉ = 1 tấn".

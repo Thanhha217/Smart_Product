@@ -9,6 +9,7 @@ import { useShopText } from "../i18n/shop";
 import { FIRST_DAY, LAST_DAY, SEED, boardRows, sessionDays } from "../lib/sampleMarket";
 import { DOWN, REF, UP } from "./components/exchange/PriceChart";
 import PhoneWallet from "./components/exchange/PhoneWallet";
+import RealMarketPanel from "./components/exchange/RealMarketPanel";
 
 export const fmtNum = (n, lang, max = 2) =>
   n === null || n === undefined ? "–" : new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: max }).format(n);
@@ -122,8 +123,11 @@ export default function CarbonBoard() {
             </div>
             <p className="border-t border-[#e5e5e5] px-3 py-2 text-[12px] text-[#6b6b6b]">{st("board.legend")}</p>
           </section>
-          <PhoneWallet />
+          <div className="flex flex-col gap-3">
+            <PhoneWallet />
+          </div>
         </div>
+        <RealMarketPanel />
       </div>
     </main>
   );
