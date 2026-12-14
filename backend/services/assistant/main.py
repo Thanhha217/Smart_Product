@@ -283,9 +283,10 @@ def _exchange(fn):
         return _error(e.status, e.code, e.message)
 
 
-def _trader(secret: str | None, session: str | None):
-    """Signed-in account (X-Sim-Session) first, else this browser's anonymous wallet (X-Sim-Trader).
-    A session header that is no longer valid is an error, not a silent switch to another wallet."""
+def _trader(secret: str | None, session: str | None, phone: str | None = None):
+    """Signed-in account (X-Sim-Session) first, then the test-mode phone wallet (X-Sim-Phone), else
+    this browser's anonymous wallet (X-Sim-Trader).  A session header that is no longer valid, or a
+    phone header that is not a Vietnamese mobile number, is an error, not a silent switch to another wallet."""
     import sim_auth
     import sim_exchange
     if session:
@@ -293,6 +294,11 @@ def _trader(secret: str | None, session: str | None):
         if acct is None:
             raise sim_exchange.ExchangeError("session_expired", "Sign in again", 401)
         return sim_exchange.WalletId(acct["id"])
+    if phone:
+        try:
+            return sim_exchange.WalletId(sim_auth.phone_wallet(store, phone)[0])
+        except sim_auth.AuthError as e:
+            raise sim_exchange.ExchangeError(e.code, e.message, e.status)
     return secret
 
 
@@ -340,6 +346,20 @@ def sim_auth_logout(x_sim_session: str | None = Header(default=None)):
     return {"ok": True}
 
 
+@app.post("/api/sim-wallet/lookup")
+def sim_wallet_lookup(req: PhoneRequest):
+    """TEST MODE e-wallet: the simulated carbon units held by a phone number (no code, no sign-in).
+    The number is not stored; the answer carries only the masked number."""
+    import sim_auth
+    import sim_exchange
+    try:
+        wid, masked = sim_auth.phone_wallet(store, req.phone)
+    except sim_auth.AuthError as e:
+        return _error(e.status, e.code, e.message)
+    w = sim_exchange.wallet(store, sim_exchange.WalletId(wid))
+    return {**w, "phone_masked": masked, "mode": sim_auth.MODE}
+
+
 @app.get("/api/sim-exchange/market")
 def sim_exchange_market(interval: str = "1h"):
     return _exchange(lambda x: x.market(store, interval))
@@ -351,26 +371,30 @@ def sim_exchange_book():
 
 
 @app.get("/api/sim-exchange/wallet")
-def sim_exchange_wallet(x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None)):
-    return _exchange(lambda x: x.wallet(store, _trader(x_sim_trader, x_sim_session)))
+def sim_exchange_wallet(x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.wallet(store, _trader(x_sim_trader, x_sim_session, x_sim_phone)))
 
 
 @app.post("/api/sim-exchange/orders")
 def sim_exchange_place(req: ExchangeOrderRequest, x_sim_trader: str | None = Header(default=None),
-                       x_sim_session: str | None = Header(default=None)):
-    return _exchange(lambda x: x.place_order(store, _trader(x_sim_trader, x_sim_session), req.side, req.amount_kg, req.price_vnd_per_kg))
+                       x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.place_order(store, _trader(x_sim_trader, x_sim_session, x_sim_phone), req.side, req.amount_kg, req.price_vnd_per_kg))
 
 
 @app.post("/api/sim-exchange/orders/{xorder_id}/cancel")
 def sim_exchange_cancel(xorder_id: str, x_sim_trader: str | None = Header(default=None),
-                        x_sim_session: str | None = Header(default=None)):
-    return _exchange(lambda x: x.cancel_order(store, _trader(x_sim_trader, x_sim_session), xorder_id))
+                        x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.cancel_order(store, _trader(x_sim_trader, x_sim_session, x_sim_phone), xorder_id))
 
 
 @app.post("/api/sim-exchange/retire")
 def sim_exchange_retire(req: RetireRequest, x_sim_trader: str | None = Header(default=None),
-                        x_sim_session: str | None = Header(default=None)):
-    return _exchange(lambda x: x.retire(store, _trader(x_sim_trader, x_sim_session), req.amount_kg, req.order_id))
+                        x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.retire(store, _trader(x_sim_trader, x_sim_session, x_sim_phone), req.amount_kg, req.order_id))
 
 
 @app.post("/api/orders/test/offset-quote")
@@ -395,10 +419,11 @@ def get_test_order(order_id: str):
 
 @app.post("/api/orders/test/{order_id}/confirm")
 def confirm_test_order(order_id: str, x_confirm_source: str | None = Header(default=None),
-                       x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None)):
+                       x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
     import sim_exchange
     try:
-        return orders.confirm_order(store, order_id, x_confirm_source, _trader(x_sim_trader, x_sim_session))
+        return orders.confirm_order(store, order_id, x_confirm_source, _trader(x_sim_trader, x_sim_session, x_sim_phone))
     except sim_exchange.ExchangeError as e:
         return _error(e.status, e.code, e.message)
     except orders.OrderError as e:

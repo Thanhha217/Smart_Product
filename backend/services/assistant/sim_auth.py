@@ -10,6 +10,8 @@
   ``SIM_AUTH_PEPPER`` from the environment, or a random value made once and kept in the database.
 * Sessions: a random token kept by the browser (header ``X-Sim-Session``); the server keeps only
   its SHA-256.  The account id is the exchange wallet id (sim_exchange.py).
+* Phone wallet (``phone_wallet``): the exchange pages no longer sign in.  A number typed on the
+  wallet box or the order page opens that number's wallet directly (same account id, no code).
 * Limits chosen for this demo (not taken from any standard): code valid 300 s, 5 wrong tries,
   a new code for the same number after 60 s, session valid 7 days.
 
@@ -128,6 +130,18 @@ def account_for(store: Store, token: str | None) -> dict[str, Any] | None:
         return None
     acct = store.sim_get_account(s["account_id"])
     return {"id": s["account_id"], "phone_masked": (acct or {}).get("phone_masked"), "expires_at": s["expires_at"]}
+
+
+def phone_wallet(store: Store, raw_phone: Any) -> tuple[str, str]:
+    """TEST MODE phone wallet: the wallet of a number is its account id, with no code asked.
+    Anyone who types a number sees (and can use) that number's simulated units; the units are
+    simulated and carry no money, and the page says so.  Returns (wallet id, masked number);
+    the account row (id + masked number only) is kept so the masked number can be shown later."""
+    phone = normalize_phone(raw_phone)
+    key = account_id(store, phone)
+    if store.sim_get_account(key) is None:
+        store.sim_save_account({"id": key, "phone_masked": mask(phone), "created_at": now_iso()})
+    return key, mask(phone)
 
 
 def sign_out(store: Store, token: str | None) -> None:

@@ -241,3 +241,19 @@ def test_sim_exchange_through_the_api():
     book = client.get("/api/sim-exchange/book").json()
     assert book["simulated"] and book["last_price_vnd_per_kg"] == 700
     assert seller not in str(client.get("/api/carbon-registry?limit=200").json())
+
+
+def test_phone_wallet_receives_offset_units_and_shows_them_without_sign_in():
+    o = client.post("/api/orders/test", json={"items": [{"product_id": "2"}], "carbon_offset": True}).json()
+    ok = client.post(f"/api/orders/test/{o['id']}/confirm",
+                     headers={"X-Confirm-Source": "web-ui", "X-Sim-Trader": "browser-0000001", "X-Sim-Phone": "0901 234 567"}).json()
+    kg = o["carbon_offset"]["covered_co2e_kg"]
+    assert ok["carbon_registry"]["type"] == "issue"
+    w = client.post("/api/sim-wallet/lookup", json={"phone": "+84901234567"}).json()
+    assert w["balance_kg"] == kg and w["phone_masked"] == "0901***567" and w["mode"] == "test" and w["simulated"]
+    assert "901234567" not in str(w).replace("0901***567", "")
+    assert client.get("/api/sim-exchange/wallet", headers={"X-Sim-Trader": "browser-0000001"}).json()["balance_kg"] == 0
+    assert client.post("/api/sim-wallet/lookup", json={"phone": "0911111111"}).json()["balance_kg"] == 0
+    bad = client.post("/api/sim-wallet/lookup", json={"phone": "123"})
+    assert bad.status_code == 400 and bad.json()["error"]["code"] == "invalid_phone"
+    assert client.get("/api/sim-exchange/wallet", headers={"X-Sim-Phone": "abc"}).status_code == 400

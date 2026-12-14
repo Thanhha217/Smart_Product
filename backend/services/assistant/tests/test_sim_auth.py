@@ -150,3 +150,18 @@ def test_sql_store_keeps_accounts_sessions_and_one_pepper(tmp_path):
     assert a.account_for(again, out["session"]) == {**out["account"], "expires_at": out["expires_at"]}
     a.sign_out(again, out["session"])
     assert a.account_for(s, out["session"]) is None
+
+
+def test_phone_wallet_is_the_signed_in_account_and_keeps_only_the_masked_number():
+    s = MemoryStore()
+    signed = _sign_in(s, "0912 345 678")
+    wid, masked = a.phone_wallet(s, "+84 912 345 678")
+    assert wid == signed["account"]["id"] and masked == "0912***678"
+    other, _ = a.phone_wallet(s, "0987654321")
+    assert other != wid and "987654321" not in str(s.sim_get_account(other))
+
+
+def test_phone_wallet_refuses_a_number_that_is_not_a_vietnamese_mobile():
+    with pytest.raises(a.AuthError) as err:
+        a.phone_wallet(MemoryStore(), "12345")
+    assert err.value.code == "invalid_phone"

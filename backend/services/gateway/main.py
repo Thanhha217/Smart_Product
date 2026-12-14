@@ -106,9 +106,9 @@ from fastapi.responses import JSONResponse
 
 def _forward(method: str, url: str, request: Request | None = None, json_body=None, timeout: float = 120):
     headers = {}
-    # only these headers pass: the web confirm marker, the simulated-exchange wallet secret and the
-    # test sign-in session
-    for name in ("X-Confirm-Source", "X-Sim-Trader", "X-Sim-Session"):
+    # only these headers pass: the web confirm marker, the simulated-exchange wallet secret, the
+    # test sign-in session and the test-mode phone wallet number
+    for name in ("X-Confirm-Source", "X-Sim-Trader", "X-Sim-Session", "X-Sim-Phone"):
         if request is not None and request.headers.get(name.lower()):
             headers[name] = request.headers[name.lower()]
     params = dict(request.query_params) if request is not None else None
