@@ -295,7 +295,6 @@ const S = {
   "prod.eqCar": { en: "km by petrol car", vi: "km đi ô tô xăng" },
   "prod.eqTrees": { en: "trees absorbing for a year", vi: "cây xanh hấp thụ trong một năm" },
   "search.accessoriesShown": { en: "Show accessories (spare parts, cases, chargers)", vi: "Hiện phụ kiện (linh kiện, ốp, sạc)" },
-  "prod.description": { en: "Store description", vi: "Mô tả từ sàn" },
 };
 
 /** st("search.count", {n: 3}); lists (e.g. search.examples) come back as arrays. */

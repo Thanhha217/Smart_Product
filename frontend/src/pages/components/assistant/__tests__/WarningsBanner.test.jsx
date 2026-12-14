@@ -58,6 +58,11 @@ describe("product page", () => {
     expect(code).toBeTruthy();
     expect(code).not.toMatch(/days_for_return|warranty_duration|prod\.returns/);
   });
+
+  it("shows no store description (uneven length across shops, removed 14/12/2026)", () => {
+    const code = Object.values(sources)[0];
+    expect(code).not.toMatch(/prod\.description|product\?\.description/);
+  });
 });
 
 describe("assistant answer (removed from the chat, 14/12/2026)", () => {
