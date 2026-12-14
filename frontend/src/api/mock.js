@@ -390,7 +390,48 @@ function saveOrders(o) {
   try { localStorage.setItem(ORDERS_KEY, JSON.stringify(o)); } catch { /* ignore */ }
 }
 
-export async function createTestOrder({ items, created_by, note }) {
+// Fixture mode has no registry and no sourced credit price: the simulated offset is unavailable here (rule 1).
+const MOCK_OFFSET = { requested: false, available: false, included: false, reason: "unavailable", priced: false,
+  price_reason: "no_price_source", simulated: true, amount_vnd: null };
+
+export async function getCarbonRegistry() {
+  await delay();
+  return { kind: "simulated", entries: 0, retired_co2e_kg: 0, verify: { ok: true, checked: 0, broken_seq: null }, items: [] };
+}
+
+// Fixture mode has no exchange: an empty book and an empty wallet, and every action is refused.
+export async function getSimBook() {
+  await delay();
+  return { bids: [], asks: [], trades: [], last_price_vnd_per_kg: null, simulated: true };
+}
+
+export async function getSimWallet() {
+  await delay();
+  return { trader: "mock", balance_kg: 0, reserved_kg: 0, available_kg: 0, open_orders: [], history: [], simulated: true };
+}
+
+export async function getSimMarket(interval = "1h") {
+  await delay();
+  return { pair: "CO2e-SIM/VND", interval, last_price_vnd_per_kg: null, change_24h_pct: null, high_24h: null, low_24h: null,
+    volume_24h_kg: 0, trades_24h: 0, trades_total: 0, candles: [], simulated: true };
+}
+
+export async function simUnavailable() {
+  await delay();
+  throw Object.assign(new Error("Not available in fixture mode"), { status: 503, code: "mock_unavailable" });
+}
+
+export async function getCarbonRegistryEntry() {
+  await delay();
+  throw Object.assign(new Error("Not found"), { status: 404, code: "registry_entry_not_found" });
+}
+
+export async function quoteCarbonOffset() {
+  await delay();
+  return { ...MOCK_OFFSET, requested: true };
+}
+
+export async function createTestOrder({ items, created_by, note, carbon_offset = false }) {
   await delay();
   const id = uuid();
   const lines = items.map(({ product_id, quantity }) => {
@@ -405,6 +446,7 @@ export async function createTestOrder({ items, created_by, note }) {
     id, mode: "test", status: "awaiting_confirmation", created_by, created_at: now, confirmed_at: null, note: note || null,
     items: lines, total_vnd, total_co2e_kg: Math.round(total_co2e_kg * 10) / 10,
     baseline_co2e_kg: Math.round(baseline * 10) / 10, saved_co2e_kg: Math.round((baseline - total_co2e_kg) * 10) / 10,
+    carbon_offset: { ...MOCK_OFFSET, requested: !!carbon_offset }, grand_total_vnd: total_vnd,
     confirm_url: `/orders/${id}`, events: [{ at: now, actor: created_by, action: "created" }],
   };
   const all = loadOrders();

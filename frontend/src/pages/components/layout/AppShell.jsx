@@ -18,6 +18,7 @@ const NAV = [
   { to: "/compare", icon: "scale", key: "nav.compare" },
   { to: "/trade-in", icon: "recycle", key: "nav.tradeIn" },
   { to: "/cart", icon: "cart", key: "nav.cartShort" },
+  { to: "/carbon-exchange", icon: "leaf", key: "nav.carbonExchange", also: ["/carbon-registry"] },
   { to: "/system", icon: "server", key: "nav.system" },
 ];
 const TABS = [

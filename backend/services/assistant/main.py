@@ -162,6 +162,11 @@ class OrderRequest(BaseModel):
     items: list[OrderItem]
     created_by: str = "user"
     note: str | None = None
+    carbon_offset: bool = False
+
+
+class OffsetQuoteRequest(BaseModel):
+    items: list[OrderItem]
 
 
 @app.post("/api/assistant")
@@ -232,7 +237,172 @@ def _median(category):
 def create_test_order(req: OrderRequest):
     try:
         return orders.create_order(store, [i.model_dump() for i in req.items], req.created_by,
-                                   _card_or_none, _median, req.note)
+                                   _card_or_none, _median, req.note, with_carbon_offset=req.carbon_offset)
+    except orders.OrderError as e:
+        return _error(e.status, e.code, e.message)
+    except requests.RequestException:
+        return _error(502, "db_search_unavailable", "db-search unavailable")
+
+
+@app.get("/api/carbon-registry")
+def carbon_registry_list(limit: int = 50):
+    """Simulated registry: summary + chain check over every entry, newest entries first."""
+    import carbon_registry
+    entries = store.registry_entries()
+    return {**carbon_registry.summary(entries), "items": list(reversed(entries))[:max(1, min(limit, 200))]}
+
+
+@app.get("/api/carbon-registry/{serial}")
+def carbon_registry_entry(serial: str):
+    import carbon_registry
+    entries = store.registry_entries()
+    found = next((e for e in entries if e["serial"] == serial), None)
+    if found is None:
+        return _error(404, "registry_entry_not_found", "No such entry")
+    # the entry is valid only if the whole chain up to it checks out
+    check = carbon_registry.verify(entries[:found["seq"]])
+    return {**found, "verify": check}
+
+
+class ExchangeOrderRequest(BaseModel):
+    side: str
+    amount_kg: float
+    price_vnd_per_kg: float
+
+
+class RetireRequest(BaseModel):
+    amount_kg: float
+    order_id: str | None = None
+
+
+def _exchange(fn):
+    import sim_exchange
+    try:
+        return fn(sim_exchange)
+    except sim_exchange.ExchangeError as e:
+        return _error(e.status, e.code, e.message)
+
+
+def _trader(secret: str | None, session: str | None, phone: str | None = None):
+    """Signed-in account (X-Sim-Session) first, then the test-mode phone wallet (X-Sim-Phone), else
+    this browser's anonymous wallet (X-Sim-Trader).  A session header that is no longer valid, or a
+    phone header that is not a Vietnamese mobile number, is an error, not a silent switch to another wallet."""
+    import sim_auth
+    import sim_exchange
+    if session:
+        acct = sim_auth.account_for(store, session)
+        if acct is None:
+            raise sim_exchange.ExchangeError("session_expired", "Sign in again", 401)
+        return sim_exchange.WalletId(acct["id"])
+    if phone:
+        try:
+            return sim_exchange.WalletId(sim_auth.phone_wallet(store, phone)[0])
+        except sim_auth.AuthError as e:
+            raise sim_exchange.ExchangeError(e.code, e.message, e.status)
+    return secret
+
+
+class PhoneRequest(BaseModel):
+    phone: str = Field(max_length=20)
+
+
+class VerifyRequest(BaseModel):
+    phone: str = Field(max_length=20)
+    code: str = Field(max_length=10)
+
+
+def _auth(fn):
+    import sim_auth
+    try:
+        return fn(sim_auth)
+    except sim_auth.AuthError as e:
+        return JSONResponse(status_code=e.status, content={"error": {"code": e.code, "message": e.message, **e.extra}})
+
+
+@app.post("/api/sim-auth/request-code")
+def sim_auth_request(req: PhoneRequest):
+    """Test mode: no SMS is sent; the code comes back in the answer and is shown on the screen."""
+    return _auth(lambda a: a.request_code(store, req.phone))
+
+
+@app.post("/api/sim-auth/verify")
+def sim_auth_verify(req: VerifyRequest):
+    return _auth(lambda a: a.verify_code(store, req.phone, req.code))
+
+
+@app.get("/api/sim-auth/me")
+def sim_auth_me(x_sim_session: str | None = Header(default=None)):
+    import sim_auth
+    acct = sim_auth.account_for(store, x_sim_session)
+    if acct is None:
+        return _error(401, "not_signed_in", "Not signed in")
+    return {"account": acct, "mode": sim_auth.MODE}
+
+
+@app.post("/api/sim-auth/logout")
+def sim_auth_logout(x_sim_session: str | None = Header(default=None)):
+    import sim_auth
+    sim_auth.sign_out(store, x_sim_session)
+    return {"ok": True}
+
+
+@app.post("/api/sim-wallet/lookup")
+def sim_wallet_lookup(req: PhoneRequest):
+    """TEST MODE e-wallet: the simulated carbon units held by a phone number (no code, no sign-in).
+    The number is not stored; the answer carries only the masked number."""
+    import sim_auth
+    import sim_exchange
+    try:
+        wid, masked = sim_auth.phone_wallet(store, req.phone)
+    except sim_auth.AuthError as e:
+        return _error(e.status, e.code, e.message)
+    w = sim_exchange.wallet(store, sim_exchange.WalletId(wid))
+    return {**w, "phone_masked": masked, "mode": sim_auth.MODE}
+
+
+@app.get("/api/sim-exchange/market")
+def sim_exchange_market(interval: str = "1h"):
+    return _exchange(lambda x: x.market(store, interval))
+
+
+@app.get("/api/sim-exchange/book")
+def sim_exchange_book():
+    return _exchange(lambda x: x.book(store))
+
+
+@app.get("/api/sim-exchange/wallet")
+def sim_exchange_wallet(x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.wallet(store, _trader(x_sim_trader, x_sim_session, x_sim_phone)))
+
+
+@app.post("/api/sim-exchange/orders")
+def sim_exchange_place(req: ExchangeOrderRequest, x_sim_trader: str | None = Header(default=None),
+                       x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.place_order(store, _trader(x_sim_trader, x_sim_session, x_sim_phone), req.side, req.amount_kg, req.price_vnd_per_kg))
+
+
+@app.post("/api/sim-exchange/orders/{xorder_id}/cancel")
+def sim_exchange_cancel(xorder_id: str, x_sim_trader: str | None = Header(default=None),
+                        x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.cancel_order(store, _trader(x_sim_trader, x_sim_session, x_sim_phone), xorder_id))
+
+
+@app.post("/api/sim-exchange/retire")
+def sim_exchange_retire(req: RetireRequest, x_sim_trader: str | None = Header(default=None),
+                        x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    return _exchange(lambda x: x.retire(store, _trader(x_sim_trader, x_sim_session, x_sim_phone), req.amount_kg, req.order_id))
+
+
+@app.post("/api/orders/test/offset-quote")
+def quote_carbon_offset(req: OffsetQuoteRequest):
+    """What the simulated carbon offset would add to these items (nothing is saved or charged)."""
+    try:
+        summary = orders.summarize([i.model_dump() for i in req.items], _card_or_none, _median)
+        return orders.offset_for(summary)
     except orders.OrderError as e:
         return _error(e.status, e.code, e.message)
     except requests.RequestException:
@@ -248,9 +418,14 @@ def get_test_order(order_id: str):
 
 
 @app.post("/api/orders/test/{order_id}/confirm")
-def confirm_test_order(order_id: str, x_confirm_source: str | None = Header(default=None)):
+def confirm_test_order(order_id: str, x_confirm_source: str | None = Header(default=None),
+                       x_sim_trader: str | None = Header(default=None), x_sim_session: str | None = Header(default=None),
+        x_sim_phone: str | None = Header(default=None)):
+    import sim_exchange
     try:
-        return orders.confirm_order(store, order_id, x_confirm_source)
+        return orders.confirm_order(store, order_id, x_confirm_source, _trader(x_sim_trader, x_sim_session, x_sim_phone))
+    except sim_exchange.ExchangeError as e:
+        return _error(e.status, e.code, e.message)
     except orders.OrderError as e:
         return _error(e.status, e.code, e.message)
 

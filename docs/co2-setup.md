@@ -102,6 +102,13 @@ service (port 8070, API contract: [demo/api-contract.md](demo/api-contract.md)):
 `ASSISTANT_URL`, `ASSISTANT_MODEL` (default `claude-opus-5-5`), `ASSISTANT_TIMEOUT_S`
 (20), `CHECKOUT_MODE` (must be `test`, the service refuses to start otherwise) and the
 secret `ANTHROPIC_API_KEY` (not committed; without it pages use rule-based texts).
+Simulated carbon offset on test orders (`assistant/carbon_offset.py`):
+`CARBON_OFFSET_PRICE_USD_PER_T` + `CARBON_OFFSET_PRICE_SOURCE` (URL) + `CARBON_OFFSET_PRICE_ACCESSED` (date)
++ optional `CARBON_OFFSET_PRICE_LABEL`, and `CARBON_OFFSET_FX_VND_PER_USD` + `CARBON_OFFSET_FX_SOURCE`
++ `CARBON_OFFSET_FX_DATE`. A number without its source and date counts as missing and turns the option
+off. Committed values (13/12/2026): price empty (no sourced price found yet); rate 26,250 VND/USD,
+Vietcombank USD sell rate, feed time 13/12/2026 12:19:12,
+https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx (accessed 13/12/2026).
 The MCP server (`mcp-server`, port 8100) uses `GATEWAY_URL`, `PUBLIC_WEB_URL`,
 `MCP_RATE_LIMIT_PER_MIN` — see [demo/mcp-chatgpt.md](demo/mcp-chatgpt.md).
 

@@ -76,3 +76,20 @@ def test_specs_language_is_passed_to_db_search():
     # English mode asks for ?lang=en; db-search answers with the rows translated
     assert client.get("/api/products/5/specs?lang=en").json()["url"] == "http://db.test/products/5/specs"
     assert calls[-1]["params"] == {"lang": "en"}
+
+
+def test_sim_exchange_wallet_header_is_forwarded_and_nothing_else():
+    client.get("/api/sim-exchange/wallet", headers={"X-Sim-Trader": "abcdef123456", "Authorization": "x"})
+    assert calls[-1]["url"] == "http://assistant.test/api/sim-exchange/wallet"
+    assert calls[-1]["headers"] == {"X-Sim-Trader": "abcdef123456"}
+
+
+def test_sim_session_header_is_forwarded_for_sign_in():
+    client.post("/api/sim-auth/logout", headers={"X-Sim-Session": "s" * 43, "Cookie": "x=1"})
+    assert calls[-1]["url"] == "http://assistant.test/api/sim-auth/logout"
+    assert calls[-1]["headers"] == {"X-Sim-Session": "s" * 43}
+
+
+def test_sim_phone_header_is_forwarded_for_the_test_wallet():
+    client.get("/api/sim-exchange/wallet", headers={"X-Sim-Phone": "0912345678", "Authorization": "x"})
+    assert calls[-1]["headers"] == {"X-Sim-Phone": "0912345678"}
