@@ -18,3 +18,14 @@ airflow/scrapers/logs/
 
 # model weights mounted read-only into clip-provider / etl-worker (CARBONSENSE_MODELS_DIR)
 /models/
+
+# local research notes and measurement data, not pushed
+data/marqo_eval/
+docs/research/2026-12-12-so-lieu-trinh-bay-bgk.md
+docs/research/2026-12-13-log-so-lieu-trinh-bay.md
+docs/research/data/2026-12-07/t7-gpu/
+docs/research/data/2026-12-08/
+docs/research/data/2026-12-09/
+docs/research/data/2026-12-10/
+docs/research/data/2026-12-12/
+docs/research/data/2026-12-14/
