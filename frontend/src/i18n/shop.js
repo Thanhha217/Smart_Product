@@ -258,6 +258,7 @@ const S = {
   "offset.price": { en: "Credit price {price} USD/t (accessed {date})", vi: "Giá chứng chỉ {price} USD/tấn (truy cập {date})" },
   "offset.fx": { en: "Rate {fx} VND/USD ({date})", vi: "Tỷ giá {fx} đ/USD ({date})" },
   "offset.source": { en: "source", vi: "nguồn" },
+  "offset.priceRef": { en: "Reference price: the average of all voluntary credits sold worldwide in 2024, not the price of a credit bought for this order.", vi: "Giá tham khảo: bình quân mọi tín chỉ tự nguyện bán trên thế giới năm 2024, không phải giá của một tín chỉ mua cho đơn này." },
   "offset.note": { en: "Simulated: no credit is issued, bought or retired in any real registry or exchange, and no money is taken. The CO₂ figure is itself an estimate, so this does not make the order carbon neutral.", vi: "Mô phỏng: không phát hành, mua hay hủy tín chỉ nào trên sổ đăng ký hay sàn thật, không thu tiền. Số CO₂ vốn là ước tính nên đơn hàng không vì thế mà \"trung hòa carbon\"." },
   "offset.excluded": { en: "{n} item(s) without a whole-life CO₂ figure are not covered.", vi: "{n} món chưa có số CO₂ vòng đời không được tính." },
   "offset.reason.no_co2": { en: "Not available: these products have no whole-life CO₂ figure yet.", vi: "Không áp dụng: các sản phẩm này chưa có số CO₂ vòng đời." },

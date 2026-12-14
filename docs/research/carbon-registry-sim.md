@@ -27,9 +27,18 @@ không có giá trị pháp lý.
 | Nguồn pháp lý hiển thị | `frontend/src/lib/carbonMarketSources.js` |
 
 Phần tiền (đóng góp VND) tách riêng: chỉ hiện khi có giá tín chỉ **và** tỷ giá, mỗi số kèm nguồn và ngày
-(`CARBON_OFFSET_*`). Ngày 13/12/2026 vẫn chưa có giá có nguồn: Gold Standard Marketplace trả HTTP 429 mọi lần
-thử; trang báo cáo Ecosystem Marketplace 2025 chỉ có % thay đổi, không có USD/tấn. Vì vậy hiện tại chỉ ghi
-số kg, không có số tiền.
+(`CARBON_OFFSET_*`).
+
+**Giá tín chỉ (từ 14/12/2026): 6,34 USD/tCO₂e.**
+- Nguồn: Forest Trends' Ecosystem Marketplace. 2025. *State of the Voluntary Carbon Market 2025*. Washington DC: Forest Trends Association. Bảng 1, trang 6 ("Annual Total Voluntary Carbon Market Transaction Volume, Value, and Price per tCO2e for All Credits, 2023-2024"): năm 2024 giao dịch 84,4 MtCO₂e, 535,1 triệu USD, giá 6,34 USD/tCO₂e (2023: 112,4 MtCO₂e, 754,5 triệu USD, 6,71 USD). PDF: https://3298623.fs1.hubspotusercontent-na1.net/hubfs/3298623/SOVCM%202025/Ecosystem%20Marketplace%20State%20of%20the%20Voluntary%20Carbon%20Market%202025.pdf (truy cập 14/12/2026, đọc bằng `pdftotext`).
+- Ý nghĩa: giá bình quân theo khối lượng của mọi tín chỉ tự nguyện do 82 đơn vị báo cho Ecosystem Marketplace trong năm 2024, lấy từ giao dịch thật. Báo cáo tự nhận khối lượng và giá trị là "cận dưới" của thị trường.
+- Đây là **giá tham khảo**, không phải giá của một tín chỉ cụ thể mua cho đơn hàng; trang đơn ghi rõ điều này.
+- Báo cáo tự lệch nhẹ: phần tóm tắt ghi "$6.37", bảng ghi $6.34. Dùng số trong bảng.
+- Phương án khác đã cân nhắc: giá tín chỉ có nguồn gốc châu Á năm 2024 là 5,74 USD/tCO₂e (cùng báo cáo). Không chọn vì người bù carbon mua trên thị trường toàn cầu.
+- Đã loại: 11,2 USD/tín chỉ "theo thống kê của Đại học Adelaide" trong bài VnExpress 14/10/2024 (https://vnexpress.net/ly-do-gia-tin-chi-carbon-nhay-mua-4785877.html) vì không tìm được số liệu gốc; Gold Standard Marketplace trả HTTP 429 mọi lần thử (13/12/2026).
+- Ghi chú cũ ngày 13/12/2026 nói báo cáo này "chỉ có % thay đổi, không có USD/tấn" là sai: lần đó chỉ đọc trang giới thiệu, chưa đọc file PDF.
+
+Ví dụ: laptop 300 kg CO₂e → 0,3 × 6,34 × 26.250 = 49.927,5 → **49.928 đ**.
 
 ## Căn cứ pháp lý (chỉ những câu đã đọc nguyên văn, truy cập 13/12/2026)
 

@@ -32,6 +32,28 @@ def test_amount_is_kg_over_1000_times_price_times_rate():
     assert o["events"][1]["action"] == "carbon_offset_simulated"
 
 
+def _env_dev():
+    """CARBON_OFFSET_* lines of the committed backend/.env.dev"""
+    from pathlib import Path
+    out = {}
+    for line in (Path(__file__).resolve().parents[3] / ".env.dev").read_text(encoding="utf-8").splitlines():
+        if line.startswith("CARBON_OFFSET_") and "=" in line:
+            k, v = line.split("=", 1)
+            out[k] = v.strip().strip('"')
+    return out
+
+
+def test_committed_config_has_a_sourced_price_and_rate():
+    env = _env_dev()
+    cfg = carbon_offset.config(env)
+    assert cfg["price_usd_per_t"] == 6.34 and cfg["price_accessed"] == "2026-12-14"
+    assert cfg["price_source"].startswith("https://") and "State%20of%20the%20Voluntary%20Carbon%20Market%202025" in cfg["price_source"]
+    assert cfg["fx_vnd_per_usd"] == 26250 and cfg["fx_source"].startswith("https://")
+    # 300 kg / 1000 x 6.34 USD/t x 26,250 VND/USD = 49,927.5 -> 49,928 VND
+    off = _order(env)["carbon_offset"]
+    assert off["priced"] and off["amount_vnd"] == 49928
+
+
 def test_not_requested_changes_nothing():
     o = _order(SOURCED, requested=False)
     assert not o["carbon_offset"]["included"] and o["carbon_offset"]["available"]

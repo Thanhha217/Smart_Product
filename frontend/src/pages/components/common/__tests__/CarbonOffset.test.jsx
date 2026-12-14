@@ -23,6 +23,8 @@ describe("OffsetDetails", () => {
     expect(html).toContain('href="https://example.org/fx"');
     expect(html).toContain("2026-12-13");
     expect(html).toContain("Project X");
+    // a priced amount always says it is a reference price, not the price of a credit bought
+    expect([shopText("offset.priceRef", "en"), shopText("offset.priceRef", "vi")].some((t) => html.includes(t))).toBe(true);
   });
 
   it("without a sourced price: shows the kg to record, no money, and says why", () => {
@@ -32,6 +34,8 @@ describe("OffsetDetails", () => {
     expect([shopText("offset.priceReason.no_price_source", "en"), shopText("offset.priceReason.no_price_source", "vi")]
       .some((t) => html.includes(t))).toBe(true);
     expect(html).toContain('href="/carbon-registry"');
+    expect(html).not.toContain(shopText("offset.priceRef", "en"));
+    expect(html).not.toContain(shopText("offset.priceRef", "vi"));
   });
 
   it("explains why nothing can be recorded when there is no CO2 figure", () => {

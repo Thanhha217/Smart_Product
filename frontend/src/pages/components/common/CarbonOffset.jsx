@@ -42,6 +42,7 @@ export function OffsetDetails({ offset, done = false }) {
             {offset.price_label ? ` · ${offset.price_label}` : ""}
             <SourceLink href={offset.price_source} />
           </p>
+          <p className="text-[13.5px]">{st("offset.priceRef")}</p>
           <p>
             {st("offset.fx", { fx: formatKg(offset.fx_vnd_per_usd, lang), date: offset.fx_date })}
             <SourceLink href={offset.fx_source} />
