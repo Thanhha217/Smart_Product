@@ -22,7 +22,7 @@ const mount = async (warnings, lang = "en") => {
 };
 afterEach(() => { act(() => root.unmount()); container.remove(); localStorage.clear(); });
 
-const CODES = ["llm_unavailable", "explanation_timeout", "number_check_failed", "over_budget_alternatives",
+const CODES = ["llm_unavailable", "explanation_timeout", "over_budget_alternatives",
   "unsupported_category", "compare_product_not_found", "outside_price_range", "no_spec_data:battery", "no_spec_data:water", "no_spec_data:design"];
 
 describe("WarningsBanner", () => {
@@ -38,6 +38,14 @@ describe("WarningsBanner", () => {
     expect(await mount(["no_spec_data:water"], "vi")).toContain("chống nước");
   });
 
+  it("does not show the removed-AI-sentence notice (removed from the chat, 14/12/2026)", async () => {
+    expect(await mount(["number_check_failed"])).toBe("");
+    act(() => root.unmount()); container.remove();
+    const text = await mount(["number_check_failed", "llm_unavailable"]);
+    expect(text.match(/⚠/g)).toHaveLength(1);
+    expect(text).not.toMatch(/quoted numbers/);
+  });
+
   it("keeps an unknown code as it is instead of hiding it", async () => {
     expect(await mount(["something_new"])).toContain("something_new");
   });
@@ -50,4 +58,14 @@ describe("product page", () => {
     expect(code).toBeTruthy();
     expect(code).not.toMatch(/days_for_return|warranty_duration|prod\.returns/);
   });
+});
+
+describe("assistant answer (removed from the chat, 14/12/2026)", () => {
+  const files = import.meta.glob(["../PageRenderer.jsx", "../../find/ChatAnswer.jsx"], { query: "?raw", import: "default", eager: true });
+  it.each(Object.keys(files))("%s shows no 'What I understood' panel and no model/latency line", (path) => {
+    const code = files[path];
+    expect(code).not.toMatch(/PlanPanel|What I understood|planSource/);
+    expect(code).not.toMatch(/page\.meta/);
+  });
+  it("covers both answer views", () => expect(Object.keys(files)).toHaveLength(2));
 });

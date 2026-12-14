@@ -12,7 +12,7 @@ import { formatPrice, normalizeProduct } from "../../../lib/data";
 import { formatKg } from "../../../lib/format";
 import { addToCart } from "../../../lib/cart";
 import { assistantShareUrl } from "../../../lib/askAi";
-import { PlanPanel, WarningsBanner } from "../assistant/PageRenderer";
+import { WarningsBanner } from "../assistant/PageRenderer";
 import { SECTION_COMPONENTS } from "../assistant/sections/Sections";
 import ProductThumb from "../common/ProductThumb";
 import Icon from "../ui/Icon";
@@ -43,7 +43,7 @@ function ProductRow({ raw, reason, best, lang }) {
   );
 }
 
-export default function ChatAnswer({ turn, onAsk, onEdit, busy }) {
+export default function ChatAnswer({ turn }) {
   const { t, lang } = useI18n();
   const L3 = tri(lang);
   const X = explore(lang);
@@ -76,8 +76,6 @@ export default function ChatAnswer({ turn, onAsk, onEdit, busy }) {
         <p className="whitespace-pre-line text-[15px] leading-relaxed text-[#1E2B22]">{page.summary || t("page.noSummary")}</p>
         <p className="mt-1.5 text-[12px] leading-snug text-[#6B7468]">{t("assistant.disclaimer")}</p>
       </div>
-
-      <PlanPanel plan={page.plan} onAsk={onAsk} busy={busy} onEdit={onEdit} compact />
 
       {recIds.length > 0 ? (
         <section aria-label={t("page.recommendations")}>
@@ -122,11 +120,6 @@ export default function ChatAnswer({ turn, onAsk, onEdit, busy }) {
         </div>
       )}
 
-      {page.meta && (
-        <p className="text-right text-[11.5px] text-[#9AA096]">
-          {t("page.meta", { model: page.meta.model || "–", ms: page.meta.latency_ms ?? "–", fails: page.meta.number_check_failures ?? 0 })}
-        </p>
-      )}
     </div>
   );
 }
