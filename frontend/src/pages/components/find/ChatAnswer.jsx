@@ -11,7 +11,6 @@ import { explore } from "../../../i18n/explore";
 import { formatPrice, normalizeProduct } from "../../../lib/data";
 import { formatKg } from "../../../lib/format";
 import { addToCart } from "../../../lib/cart";
-import { assistantShareUrl } from "../../../lib/askAi";
 import { WarningsBanner } from "../assistant/PageRenderer";
 import { SECTION_COMPONENTS } from "../assistant/sections/Sections";
 import ProductThumb from "../common/ProductThumb";
@@ -49,7 +48,6 @@ export default function ChatAnswer({ turn }) {
   const X = explore(lang);
   const [details, setDetails] = useState(false);
   const [added, setAdded] = useState(false);
-  const [copied, setCopied] = useState(false);
   const page = turn.page;
   const products = page.products || {};
   const rec = page.sections?.find((s) => s.type === "recommendations");
@@ -57,16 +55,6 @@ export default function ChatAnswer({ turn }) {
   const best = products[recIds[0]];
   const others = (page.sections || []).filter((s) => s.type !== "recommendations" && SECTION_COMPONENTS[s.type]);
 
-  const share = async () => {
-    const url = assistantShareUrl(turn.id);
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt(t("action.copyPrompt"), url);
-    }
-  };
   const pill = "inline-flex items-center gap-1.5 rounded-full border border-[#E1DCCD] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1E2B22] hover:border-[#2E7D4F]";
 
   return (
@@ -96,9 +84,6 @@ export default function ChatAnswer({ turn }) {
           <button type="button" className={pill} onClick={() => { addToCart(best, 1); setAdded(true); }}>
             <Icon name="cart" size={14} />{added ? t("cart.added") : t("cart.addTest")}
           </button>
-        )}
-        {turn.id && (
-          <button type="button" className={pill} onClick={share}><Icon name="link" size={14} />{copied ? t("action.copied") : t("action.share")}</button>
         )}
       </div>
 

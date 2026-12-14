@@ -162,8 +162,9 @@ Chi tiết: [research/results-co2-eval.md](research/results-co2-eval.md), dữ l
   khung "Tôi hiểu bạn đang cần" (`PlanPanel`) và dòng `page.meta` (model · ms · số câu sai số) ở cả `ChatAnswer` lẫn `PageRenderer`;
   backend vẫn trả `plan` và `meta` trong page spec,
   danh sách món đề xuất gọn (ảnh, tên → `/product/:id`, kg = `co2e_kg` của dòng sản phẩm, giá, lý do), nút So sánh / Thêm vào
-  giỏ thử / Chia sẻ (chép link `/assistant/:id`), "Chi tiết" mở các phần còn lại bằng `SECTION_COMPONENTS` (công thức, vòng
-  đời, biểu đồ, thống kê, tiết kiệm, nguồn). Không tính lại số nào.
+  giỏ thử (nút Chia sẻ đã bỏ 14/12/2026 vì dẫn sang trang `/assistant/:id` cũ), "Chi tiết" mở các phần còn lại bằng `SECTION_COMPONENTS` (công thức, vòng
+  đời, biểu đồ, thống kê, tiết kiệm, nguồn). Không tính lại số nào. Dòng công thức (`expression`, backend chỉ gửi tiếng Việt) hiện bản tiếng Anh
+  theo `method` khi trang ở tiếng Anh (`formulaExpression` trong `co2/FormulaCard.jsx`).
 - Hỏi tiếp: câu gõ sau một câu trả lời được gửi kèm `parent_id` = id câu trả lời trước (backend đã hỗ trợ sẵn: ghép
   "câu cũ — câu mới"); dòng "Hỏi tiếp câu: …" có nút "Câu mới" để hỏi riêng; "Cuộc trò chuyện mới" xóa hết. Câu do một trang
   đưa vào (`openAskAi`) luôn hỏi riêng, không kèm `parent_id`.
@@ -322,8 +323,8 @@ Tool: `search_products`, `get_product_co2`, `compare_products`, `explain_co2_met
 | `clip-provider`: `pytest tests` (trong image clip-provider, cần open_clip; test trọng số thật chỉ chạy khi `MARQO_MODEL_DIR` có tệp, không thì bỏ qua; `test_b32_weights.py` = ViT-B-32 đọc từ ổ mô hình) | 28 (27 + 1 bỏ qua) |
 | `db-search`: `pytest tests` (cả thư mục; danh sách cũ 77 test bỏ sót `test_fitness.py`, `test_looks_like.py`; `test_relaxed_search.py` = tìm không rỗng T18b) | 103 |
 | `mcp-server`: `pytest` (cài `requirements-dev.txt`: pytest-asyncio) | 23 |
-| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 161 |
-| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 217 |
+| `frontend`: `npm run test` (vitest, chỉ file trong `__tests__`) + `npm run build` | 171 |
+| `frontend`: `npx vitest run` (mọi file `*.test.*`, kể cả `src/lib/*.test.js`) | 227 |
 - `etl-worker/tests/test_category_matcher.py`: 4 test `TestParserIntegration` **đã hỏng từ trước** (không liên quan CO₂).
 - Số hãng do partner thu (12/2026): dựng bằng `scripts/research/build_partner_reference_seed.py`, đã gộp vào `carbon_reference.json`. Mẫu `exact_model_match` mang `product_urls` → bước B1 theo đúng tin bán (`green/manufacturer_matches.py`), trước luật trùng tên. Tính lại CO₂ không đụng FAISS: `python -m tools.recompute_co2` (chỉ báo cáo) / `--apply` (cần `pg_dump` trước). Kết quả và kiểm định: [research/partner-pcf-recompute.md](research/partner-pcf-recompute.md).
 - Dọn database (T4, 06/12): `etl-worker/tools/clean_db.py` — audit chỉ đọc; `--apply` (cần `pg_dump` ngày hôm nay) bỏ trùng theo (URL, sàn), giá 0 → NULL, tạo unique index `ux_product_url_platform` + `ux_image_product_url`; sau đó `tools.backfill --keep-co2` dựng lại FAISS. Kết quả: [research/t4-db-cleanup.md](research/t4-db-cleanup.md). etl-worker không còn thêm lại vector FAISS/ảnh khi cào lại một sản phẩm.
