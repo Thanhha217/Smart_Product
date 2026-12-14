@@ -4,6 +4,22 @@ import { useI18n } from "../../../i18n/LanguageContext";
 import { formatKg } from "../../../lib/format";
 import { SectionCard } from "./Co2Bits";
 
+// The backend sends the expression in Vietnamese only (etl-worker green/explain.py TITLES); the
+// English page shows the same expression in English, keyed by method.
+const EXPRESSION_EN = {
+  manufacturer: "CO₂ = the manufacturer's published figure for this exact model",
+  neighbor_average: "CO₂ = (Σ CO₂ of similar models) ÷ n",
+  llm_estimate: "CO₂ = AI(average of similar models)",
+  lifecycle_formula: "CO₂ = E_production + L × (kWh/year × EF_VN + refrigerant leak) + E_end-of-life",
+  category_model: "CO₂ = median (category or brand) × (inch ÷ reference inch)^b",
+  eeio_price: "CO₂ = price ÷ exchange rate × (CPI 2022 ÷ CPI now) × industry factor",
+};
+
+export function formulaExpression(formula, lang) {
+  if (!formula?.expression) return "";
+  return lang === "vi" ? formula.expression : (EXPRESSION_EN[formula.method] || formula.expression);
+}
+
 // The formula of the method actually used, with the real numbers substituted step by step.
 export default function FormulaCard({ formula, productName, defaultOpen = false }) {
   const { t, lang } = useI18n();
@@ -25,7 +41,7 @@ export default function FormulaCard({ formula, productName, defaultOpen = false 
         )}
       </div>
       {formula.expression && (
-        <p className="font-mono text-sm md:text-base bg-primary-100 rounded-xl px-3 py-2 overflow-x-auto">{formula.expression}</p>
+        <p className="font-mono text-sm md:text-base bg-primary-100 rounded-xl px-3 py-2 overflow-x-auto">{formulaExpression(formula, lang)}</p>
       )}
       <p className="text-2xl font-black text-green-700">
         {noFigure ? t("co2.none") : `= ${formatKg(formula.result_kg, lang)} kg CO₂e`}

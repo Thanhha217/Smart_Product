@@ -90,7 +90,6 @@ export default function Product() {
   const scope = co2Scope(product);
   const kind = co2Kind(product);
   const explanation = text(lang === "vi" ? (item?.product?.co2e_explanation_vi || item?.product?.co2e_explanation) : item?.product?.co2e_explanation);
-  const description = text(item?.product?.description);
   const relatedItems = related ? normalizeList(related.items).filter((p) => p.product_id !== product.product_id) : [];
   const greener = related ? normalizeProduct(related.greener_alternative) : null;
   const categoryLabel = product.category ? (st(`cat.${product.category}`) !== `cat.${product.category}` ? st(`cat.${product.category}`) : null) : null;
@@ -211,12 +210,6 @@ export default function Product() {
         </section>
       )}
 
-      {description && description.length > 20 && (
-        <details className="rounded-2xl bg-white border border-[#ebe6d8] p-5">
-          <summary className="cursor-pointer text-[16px] font-semibold">{st("prod.description")}</summary>
-          <p className="mt-3 whitespace-pre-line text-[15px] text-[#374151]">{description.slice(0, 2000)}</p>
-        </details>
-      )}
     </main>
   );
 }

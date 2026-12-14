@@ -10,6 +10,7 @@ import { formatKg, formatNum } from "../../../lib/format";
 import { shortName } from "../../../lib/shortName";
 import Icon from "../ui/Icon";
 import Co2BookLink from "../story/Co2BookLink";
+import { formulaExpression } from "./FormulaCard";
 
 export const RUNG_OF = { manufacturer: 0, neighbor_average: 1, llm_estimate: 1, category_model: 2, lifecycle_formula: 2, eeio_price: 2 };
 const CONF = [0.9, 0.5, 0.35, null];
@@ -78,7 +79,7 @@ function productCase(co2, L3, lang) {
   }
   if (active === 2) {
     found[2] = [...steps.map((s) => `${lbl(s)}: ${s.expr}`), ...(steps.some((s) => /kết quả|result/i.test(lbl(s))) ? [] : [`CO₂ = ${formatKg(p.co2e_kg, lang)} kg`])];
-    if (f.method !== "category_model") found[2].unshift(f.expression || "");
+    if (f.method !== "category_model") found[2].unshift(formulaExpression(f, lang));
   }
   return {
     kind: has ? "product" : "uncomputed", active, kg: has ? p.co2e_kg : null,
